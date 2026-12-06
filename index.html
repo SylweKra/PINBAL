@@ -23,6 +23,7 @@
       box-sizing: border-box;
       user-select: none;
       -webkit-user-select: none;
+      -webkit-touch-callout: none;
       image-rendering: pixelated;
     }
 
@@ -33,8 +34,7 @@
       font-family: 'Chakra Petch', sans-serif;
       font-weight: 600;
       overflow: hidden;
-      touch-action: none;
-      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
     }
 
     .font-pixel {
@@ -50,12 +50,14 @@
       font-family: 'Pixelify Sans', sans-serif;
     }
 
+    /* Font ad alta leggibilità per scritte gialle/oro */
     .font-yellow-legible {
       font-family: 'Chakra Petch', sans-serif;
       font-weight: 700;
       letter-spacing: 0.04em;
     }
 
+    /* Effetto CRT da vecchio schermo a tubo catodico */
     @keyframes crtFlicker {
       0%, 100% { opacity: 0.96; }
       50% { opacity: 1; }
@@ -105,6 +107,7 @@
       box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.82), 0 0 24px rgba(0, 0, 0, 0.95);
     }
 
+    /* Box retrò squadrati */
     .grit-box {
       background-color: var(--bg-panel);
       border: 2px solid var(--border-rust);
@@ -112,6 +115,7 @@
       border-radius: 4px;
     }
 
+    /* Sfondo texturizzato completo per la schermata Albero Abilità */
     .skill-tree-bg {
       background-color: #060606;
       background-image:
@@ -121,6 +125,7 @@
       background-size: 100% 100%, 24px 24px, 24px 24px;
     }
 
+    /* Pulsanti retrò arcade */
     .btn-blood {
       background: #421313;
       border: 2px solid #732626;
@@ -139,6 +144,10 @@
     .btn-blood:active:not(:disabled) {
       transform: translateY(3px);
       box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.35), 0 1px 0 #170505, 1px 1px 0 #000000;
+    }
+    .btn-blood:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
 
     .btn-grit {
@@ -160,23 +169,67 @@
       transform: translateY(3px);
       box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.45), 0 1px 0 #080706, 1px 1px 0 #000000;
     }
+    .btn-grit:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
 
+    /* Animazioni contapunti stile Balatro */
     @keyframes popBlue {
       0% { transform: scale(1) rotate(0deg); box-shadow: 0 0 0 rgba(54, 86, 110, 0); }
-      35% { transform: scale(1.1) rotate(-2deg); box-shadow: 0 0 12px rgba(54, 86, 110, 0.45); }
+      35% { transform: scale(1.08) rotate(-1.5deg); box-shadow: 0 0 12px rgba(54, 86, 110, 0.45); }
       100% { transform: scale(1) rotate(0deg); box-shadow: 0 0 0 rgba(54, 86, 110, 0); }
     }
     .score-pop-blue {
       animation: popBlue 0.26s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    @keyframes popRed {
-      0% { transform: scale(1) rotate(0deg); box-shadow: 0 0 0 rgba(112, 42, 42, 0); }
-      35% { transform: scale(1.12) rotate(2deg); box-shadow: 0 0 12px rgba(112, 42, 42, 0.45); }
-      100% { transform: scale(1) rotate(0deg); box-shadow: 0 0 0 rgba(112, 42, 42, 0); }
+    /* Nuovo effetto di scansione e impulso sul riquadro Moltiplicatore */
+    @keyframes multBoxFlash {
+      0% { box-shadow: 0 0 0 rgba(239, 68, 68, 0), 2px 2px 0 #000; filter: brightness(1); }
+      30% { box-shadow: 0 0 18px rgba(244, 63, 94, 0.65), inset 0 0 14px rgba(251, 113, 133, 0.35), 2px 2px 0 #000; filter: brightness(1.22); }
+      100% { box-shadow: 0 0 0 rgba(239, 68, 68, 0), 2px 2px 0 #000; filter: brightness(1); }
     }
-    .score-pop-red {
-      animation: popRed 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    .mult-box-pulse {
+      animation: multBoxFlash 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes multSweepLine {
+      0% { transform: translateX(-120%) skewX(-18deg); opacity: 0.9; }
+      100% { transform: translateX(260%) skewX(-18deg); opacity: 0; }
+    }
+    .mult-sweep-active {
+      animation: multSweepLine 0.38s ease-out forwards;
+    }
+
+    @keyframes xOperatorKick {
+      0% { transform: scale(1) rotate(0deg); color: #b83b3b; }
+      35% { transform: scale(1.45) rotate(12deg); color: #fde047; text-shadow: 0 0 10px rgba(253, 224, 71, 0.7); }
+      100% { transform: scale(1) rotate(0deg); color: #b83b3b; }
+    }
+    .x-operator-kick {
+      animation: xOperatorKick 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Fasce cromatiche del Moltiplicatore in base al valore */
+    .mult-tier-1 {
+      background-color: #2b1010;
+      border-color: #732d2d;
+    }
+    .mult-tier-2 {
+      background-color: #361016;
+      border-color: #be123c;
+      box-shadow: 0 0 10px rgba(190, 18, 60, 0.28), 2px 2px 0 #000;
+    }
+    .mult-tier-3 {
+      background-color: #331129;
+      border-color: #d946ef;
+      box-shadow: 0 0 14px rgba(217, 70, 239, 0.35), 2px 2px 0 #000;
+    }
+    .mult-tier-4 {
+      background-color: #301c0b;
+      border-color: #f59e0b;
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.45), 2px 2px 0 #000;
     }
 
     @keyframes totalSurge {
@@ -198,9 +251,22 @@
       animation: totalBank 0.45s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
+    /* Ingrandimento dinamico dei numeri */
+    .score-num-dynamic {
+      display: inline-block;
+      transform-origin: center right;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s ease, text-shadow 0.18s ease;
+    }
+
+    .mult-num-dynamic {
+      display: inline-block;
+      transform-origin: center left;
+      transition: transform 0.13s cubic-bezier(0.18, 1.4, 0.32, 1), color 0.18s ease, text-shadow 0.18s ease;
+    }
+
     @keyframes deltaRise {
-      0% { opacity: 1; transform: translateY(0) scale(1.1); }
-      100% { opacity: 0; transform: translateY(-15px) scale(0.95); }
+      0% { opacity: 1; transform: translateY(0) scale(1.18); }
+      100% { opacity: 0; transform: translateY(-16px) scale(0.95); }
     }
     .delta-anim {
       animation: deltaRise 0.55s ease-out forwards;
@@ -268,6 +334,7 @@
       text-shadow: 4px 4px 0 #000000, -1px -1px 0 #240707;
     }
 
+    /* Slider audio retrò */
     input[type="range"].retro-slider {
       -webkit-appearance: none;
       appearance: none;
@@ -300,39 +367,44 @@
   </style>
 </head>
 <body class="w-screen h-screen flex flex-col md:flex-row overflow-hidden bg-[#040404] text-[#b8b0a2]">
+  <!-- Overlay CRT Tubo Catodico + Fascia di Scansione -->
   <div class="crt-overlay fixed inset-0 z-50"></div>
   <div class="crt-scanbar"></div>
 
-  <!-- SIDEBAR SINISTRA -->
-  <aside class="w-full md:w-[345px] lg:w-[375px] shrink-0 bg-[#090808] border-b-2 md:border-b-0 md:border-r-2 border-[#26221d] p-2 sm:p-3 flex flex-col justify-between gap-1.5 sm:gap-2.5 max-h-[26vh] md:max-h-full overflow-y-auto z-10">
+  <!-- ===================================================================== -->
+  <!-- SIDEBAR SINISTRA STILE BALATRO                                        -->
+  <!-- ===================================================================== -->
+  <aside class="w-full md:w-[345px] lg:w-[375px] shrink-0 bg-[#090808] border-b-2 md:border-b-0 md:border-r-2 border-[#26221d] p-2 sm:p-3 flex flex-col justify-between gap-1.5 sm:gap-2.5 max-h-[30vh] md:max-h-full overflow-y-auto z-10">
+    <!-- Sezione Superiore: Scheda Boss con Numero Romano Illuminato -->
     <div class="flex flex-col gap-1.5 sm:gap-2.5">
-      <div id="boss-card" class="grit-box crt-bezel p-2 sm:p-3 border-[#3b2c1d] bg-[#0e0d0c]">
-        <div class="flex items-center gap-2 sm:gap-3">
-          <div id="boss-badge" class="w-10 h-10 sm:w-16 sm:h-16 bg-[#12191f] border-2 border-[#3b5363] shadow-[2px_2px_0_#000] flex flex-col items-center justify-center shrink-0 text-center">
-            <span id="boss-roman-numeral" class="font-pixel font-bold text-base sm:text-2xl text-[#8ab4d0] leading-none">I</span>
-            <span id="boss-badge-sub" class="font-pixel text-[8px] sm:text-[10px] text-[#7a9bb0] leading-tight mt-0.5 sm:mt-1">BOSS</span>
+      <div id="boss-card" class="grit-box crt-bezel p-2.5 sm:p-3.5 border-[#3b2c1d] bg-[#0e0d0c]">
+        <div class="flex items-center gap-2.5 sm:gap-3.5">
+          <div id="boss-badge" class="w-12 h-12 sm:w-[72px] sm:h-[72px] bg-[#12191f] border-2 border-[#3b5363] shadow-[2px_2px_0_#000] flex flex-col items-center justify-center shrink-0 text-center">
+            <span id="boss-roman-numeral" class="font-pixel font-bold text-xl sm:text-3xl text-[#8ab4d0] leading-none">I</span>
+            <span id="boss-badge-sub" class="font-pixel text-[9px] sm:text-[11px] text-[#7a9bb0] leading-tight mt-1">BOSS</span>
           </div>
 
           <div class="min-w-0 flex-1">
             <div class="flex items-center justify-between gap-1">
-              <span id="boss-tier-label" class="font-pixel text-[10px] sm:text-xs text-[#9c8147] truncate">MINIBOSS I</span>
-              <span id="boss-ante-roman" class="font-pixel text-[10px] sm:text-xs text-[#7a7267] shrink-0">ANTE I</span>
+              <span id="boss-tier-label" class="font-pixel text-[11px] sm:text-xs text-[#9c8147] truncate">MINIBOSS I</span>
+              <span id="boss-ante-roman" class="font-pixel text-[11px] sm:text-xs text-[#7a7267] shrink-0">ANTE I</span>
             </div>
-            <div id="boss-name" class="font-pixel font-bold text-xs sm:text-base text-[#dbd3c7] truncate mt-0.5">
+            <div id="boss-name" class="font-pixel font-bold text-sm sm:text-xl text-[#efe7db] leading-snug break-words mt-0.5">
               IL SENTINELLA
             </div>
-            <div class="flex items-baseline gap-1.5 sm:gap-2 mt-0.5 sm:mt-1">
-              <span class="text-xs sm:text-sm text-[#857d70]">Obiettivo:</span>
-              <span id="boss-target" class="font-pixel font-bold text-xs sm:text-lg text-[#c94a4a] truncate">
+            <div class="flex flex-wrap items-baseline gap-1.5 sm:gap-2 mt-1 bg-[#140d0d] border border-[#4a1d1d] px-2 py-1">
+              <span class="font-pixel text-[10px] sm:text-xs text-[#b88989] uppercase">OBIETTIVO:</span>
+              <span id="boss-target" class="font-pixel font-bold text-base sm:text-2xl text-[#ff5252] leading-none drop-shadow-[0_0_8px_rgba(220,38,38,0.45)]">
                 1,000
               </span>
             </div>
-            <div id="boss-reward-badge" class="hidden sm:block font-pixel text-[11px] text-[#b38b46] mt-0.5">
+            <div id="boss-reward-badge" class="inline-block font-yellow-legible text-xs sm:text-sm text-[#fde047] bg-[#1c160b] border border-[#78551e] px-2 py-0.5 mt-1.5">
               PREMIO: +2 PT VITTORIA
             </div>
           </div>
         </div>
 
+        <!-- Barra Progressione Tappe Boss con Numeri Romani I -> II -> III -->
         <div class="hidden sm:block mt-2.5 pt-2.5 border-t border-[#211e1a]">
           <div class="grid grid-cols-3 gap-1.5 font-pixel text-xs">
             <div id="step-m1" class="py-1 text-center bg-[#261414] border border-[#8c2b2b] text-[#e0b865]">I</div>
@@ -346,6 +418,7 @@
         </div>
       </div>
 
+      <!-- Banner Maledizione Boss Finale -->
       <div id="curse-banner" class="hidden grit-box p-2 sm:p-2.5 border-[#7a2222] bg-[#1a0b0b]">
         <div class="flex items-center gap-1.5 font-pixel text-xs text-[#e05858]">
           <span>☠ MALEDIZIONE BOSS III:</span>
@@ -356,6 +429,15 @@
         </div>
       </div>
 
+      <!-- Banner Laser Ante IV+ -->
+      <div id="laser-warning-banner" class="hidden grit-box p-2 border-[#991b1b] bg-[#1c0909]">
+        <div class="flex items-center justify-between font-pixel text-[11px] text-[#fca5a5]">
+          <span>⚡ BARRIERE LASER ATTIVE</span>
+          <span class="text-[#ef4444]">ANTE IV+</span>
+        </div>
+      </div>
+
+      <!-- Banner Potere Sfera Verde Attivo -->
       <div id="active-power-banner" class="hidden grit-box p-2 sm:p-2.5 border-[#277353] bg-[#0b1a13]">
         <div class="flex items-center justify-between font-pixel text-xs text-[#59b88e]">
           <span id="active-power-name">VELOCITÀ POTENZIATA</span>
@@ -363,55 +445,67 @@
         </div>
       </div>
 
-      <div id="total-score-box" class="hidden md:flex relative grit-box px-3.5 py-2.5 items-center justify-between bg-[#0e0d0c]">
-        <span id="total-score-bank-badge" class="pointer-events-none absolute -top-3 right-3 px-1.5 py-0.5 bg-[#1a150b] border border-[#8c6223] font-pixel text-[10px] text-[#e0b865] opacity-0"></span>
-        <span class="text-base sm:text-lg font-bold text-[#8a8275] uppercase tracking-wider">Punteggio</span>
-        <div class="flex items-center gap-2.5">
+      <!-- Punteggio Totale Manche (Desktop) -->
+      <div id="total-score-box" class="hidden md:flex relative overflow-hidden grit-box px-3.5 py-3 items-center justify-between bg-[#0e0d0c]">
+        <span id="total-score-bank-badge" class="pointer-events-none absolute -top-3 right-3 z-20 px-1.5 py-0.5 bg-[#1a150b] border border-[#8c6223] font-pixel text-[10px] text-[#e0b865] opacity-0"></span>
+        <div class="relative z-10 flex flex-col">
+          <span class="text-base sm:text-lg font-bold text-[#8a8275] uppercase tracking-wider leading-none drop-shadow-[1px_1px_0_#000]">Punteggio</span>
+        </div>
+        <div class="relative z-10 flex items-center gap-2.5">
           <span id="total-score-diamond" class="inline-block w-3.5 h-3.5 rotate-45 bg-[#b38b46] border border-[#d6cec2] transition-transform duration-300"></span>
-          <span id="hud-total-score" class="font-pixel font-bold text-lg sm:text-xl text-[#e0d8cc]">0</span>
+          <span id="hud-total-score" class="score-num-dynamic font-pixel font-bold text-xl sm:text-2xl text-[#e0d8cc]">0</span>
         </div>
       </div>
 
+      <!-- Formula Balatro: PUNTI x MOLTIPLICATORE (Desktop) -->
       <div class="hidden md:grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-        <div id="chips-box" class="relative bg-[#101b26] border-2 border-[#35546e] shadow-[2px_2px_0_#000] px-3 py-2 text-right transition-transform">
+        <div id="chips-box" class="relative bg-[#101b26] border-2 border-[#35546e] shadow-[2px_2px_0_#000] px-3 py-2.5 text-right transition-transform">
           <span id="chips-delta" class="pointer-events-none absolute -top-3.5 right-2 font-pixel text-xs text-[#8ab8de] opacity-0"></span>
-          <div class="font-pixel text-[11px] text-[#7ca3c2] text-left">PUNTI</div>
-          <div id="hud-chips" class="font-pixel font-bold text-lg sm:text-xl text-[#dce6f0] mt-0.5">0</div>
+          <div class="relative z-10 font-pixel text-[11px] text-[#7ca3c2] text-left">PUNTI</div>
+          <div id="hud-chips" class="relative z-10 score-num-dynamic font-pixel font-bold text-lg sm:text-xl text-[#dce6f0] mt-0.5">0</div>
         </div>
 
-        <div class="font-pixel font-bold text-base text-[#b83b3b] px-0.5">X</div>
+        <div id="x-operator-badge" class="font-pixel font-bold text-lg text-[#b83b3b] px-0.5 inline-block">X</div>
 
-        <div id="mult-box" class="relative bg-[#2b1010] border-2 border-[#732d2d] shadow-[2px_2px_0_#000] px-3 py-2 text-left transition-transform">
-          <span id="mult-delta" class="pointer-events-none absolute -top-3.5 left-2 font-pixel text-xs text-[#e08b8b] opacity-0"></span>
-          <div class="font-pixel text-[11px] text-[#c27c7c]">MOLT</div>
-          <div id="hud-mult" class="font-pixel font-bold text-lg sm:text-xl text-[#f0dcdc] mt-0.5">1</div>
+        <div id="mult-box" class="relative overflow-hidden mult-tier-1 border-2 shadow-[2px_2px_0_#000] px-3 py-2.5 text-left transition-colors duration-200">
+          <span id="mult-sweep-bar" class="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/30 to-transparent opacity-0"></span>
+          <span id="mult-delta" class="pointer-events-none absolute -top-3.5 left-2 font-pixel text-xs text-[#fde047] opacity-0"></span>
+          <div class="relative z-10 flex items-center justify-between">
+            <span class="font-pixel text-[11px] text-[#c27c7c]">MOLT</span>
+            <span id="mult-tier-tag" class="font-pixel text-[9px] text-[#a66b6b] tracking-wider">BASE</span>
+          </div>
+          <div class="relative z-10 mt-0.5 flex items-baseline gap-0.5">
+            <span id="hud-mult" class="mult-num-dynamic font-pixel font-bold text-xl sm:text-2xl text-[#f5e1e1]">1</span>
+            <span class="font-pixel text-xs text-[#d68c8c]">x</span>
+          </div>
         </div>
       </div>
     </div>
 
+    <!-- Sezione Inferiore: Risorse, Ante/Manche e Pulsanti Azione -->
     <div class="flex flex-col gap-1.5 sm:gap-2">
       <div class="grid grid-cols-3 gap-1.5 sm:gap-2 text-center">
-        <div class="grit-box py-1 sm:py-2 px-1">
+        <div class="grit-box py-1.5 sm:py-2 px-1">
           <div class="text-[10px] sm:text-xs font-bold text-[#7a7267]">PALLINE</div>
           <div id="hud-balls" class="font-pixel font-bold text-xs sm:text-base text-[#7ca3c2] mt-0.5">1/1</div>
         </div>
-        <div class="grit-box py-1 sm:py-2 px-1">
+        <div class="grit-box py-1.5 sm:py-2 px-1">
           <div class="text-[10px] sm:text-xs font-bold text-[#7a7267]">PT VITT.</div>
-          <div id="hud-upgrade-pts" class="font-yellow-legible text-xs sm:text-lg text-[#fde047] mt-0.5">0</div>
+          <div id="hud-upgrade-pts" class="font-yellow-legible text-sm sm:text-lg text-[#fde047] mt-0.5">0</div>
         </div>
-        <div class="grit-box py-1 sm:py-2 px-1">
+        <div class="grit-box py-1.5 sm:py-2 px-1">
           <div class="text-[10px] sm:text-xs font-bold text-[#7a7267] flex items-center justify-center gap-1">
             <span>SIGILLI</span>
-            <svg viewBox="0 0 16 16" class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#facc15]" fill="none">
+            <svg viewBox="0 0 16 16" class="w-3.5 h-3.5 text-[#facc15]" fill="none">
               <polygon points="8,1.5 14.5,8 8,14.5 1.5,8" stroke="currentColor" stroke-width="1.8" fill="#422006"/>
               <circle cx="8" cy="8" r="2.2" fill="#fef08a"/>
             </svg>
           </div>
-          <div id="hud-crowns" class="font-yellow-legible text-xs sm:text-lg text-[#facc15] mt-0.5">0</div>
+          <div id="hud-crowns" class="font-yellow-legible text-sm sm:text-lg text-[#facc15] mt-0.5">0</div>
         </div>
       </div>
 
-      <div class="hidden sm:grid grid-cols-3 gap-2 text-center">
+      <div class="hidden md:grid grid-cols-3 gap-2 text-center">
         <div class="grit-box py-2 px-1.5">
           <div class="text-xs font-bold text-[#7a7267]">SOLDI</div>
           <div id="hud-money" class="font-pixel font-bold text-sm sm:text-base text-[#59a382] mt-0.5">$0</div>
@@ -422,48 +516,46 @@
         </div>
         <div class="grit-box py-2 px-1.5">
           <div class="text-xs font-bold text-[#7a7267]">BOSS</div>
-          <div id="hud-manche" class="font-yellow-legible text-sm sm:text-lg text-[#fde047] mt-0.5">I / III</div>
+          <div id="hud-manche" class="font-yellow-legible text-base sm:text-lg text-[#fde047] mt-0.5">I / III</div>
         </div>
       </div>
 
+      <!-- Pulsante Salta Boss ($20) visibile quando l'abilità è sbloccata -->
+      <button id="btn-skip-boss" type="button" class="hidden btn-grit py-2 px-2 font-yellow-legible text-xs sm:text-sm text-[#fde047] border-[#9e712b]">
+        ⏭ SALTA BOSS ($20)
+      </button>
+
       <div class="grid grid-cols-3 gap-1.5 sm:gap-2 pt-0.5">
-        <button id="btn-open-tree-hud" type="button" class="btn-blood py-1.5 sm:py-2.5 px-1.5 font-pixel font-bold text-[10px] sm:text-xs tracking-wider">
+        <button id="btn-open-tree-hud" type="button" class="btn-blood py-2 sm:py-2.5 px-1.5 font-pixel font-bold text-[11px] sm:text-xs tracking-wider">
           ABILITÀ
         </button>
-        <button id="btn-skip-boss-hud" type="button" class="hidden btn-grit py-1.5 sm:py-2.5 px-1.5 font-pixel font-bold text-[10px] sm:text-xs tracking-wider border-[#8c6223] text-[#fde047]">
-          SALTA $20
-        </button>
-        <button id="btn-open-settings-hud" type="button" class="btn-grit py-1.5 sm:py-2.5 px-1.5 font-pixel font-bold text-[10px] sm:text-xs tracking-wider">
+        <button id="btn-open-settings-hud" type="button" class="btn-grit py-2 sm:py-2.5 px-1.5 font-pixel font-bold text-[11px] sm:text-xs tracking-wider">
           VOLUMI
         </button>
-        <button id="btn-toggle-sound" type="button" class="btn-grit py-1.5 sm:py-2.5 px-1.5 font-pixel font-bold text-[10px] sm:text-xs tracking-wider">
+        <button id="btn-toggle-sound" type="button" class="btn-grit py-2 sm:py-2.5 px-1.5 font-pixel font-bold text-[11px] sm:text-xs tracking-wider">
           AUDIO: ON
         </button>
       </div>
     </div>
   </aside>
 
-  <!-- AREA PRINCIPALE DESTRA: SPAZIO ESTESO INTORNO AL FLIPPER PER MOBILE -->
-  <main id="play-main-stage" class="relative flex-1 min-h-0 flex flex-col items-center justify-center p-1 sm:p-2 bg-[#040404] overflow-hidden">
-    <div id="table-banner" class="hidden pointer-events-none absolute top-3 sm:top-4 z-20 px-3 sm:px-4 py-1.5 sm:py-2 bg-[#0e0d0b]/95 border-2 border-[#8c6223] shadow-[3px_3px_0_#000]">
-      <span id="banner-text" class="font-yellow-legible text-xs sm:text-base text-[#fde047] tracking-wider">
-        PALLINA LANCIATA!
-      </span>
-    </div>
-
+  <!-- ===================================================================== -->
+  <!-- AREA PRINCIPALE DESTRA: TAVOLO DA FLIPPER 2D & CONTROLLI TOUCH        -->
+  <!-- ===================================================================== -->
+  <main class="relative flex-1 h-full flex flex-col items-center justify-center p-1 sm:p-2 bg-[#040404] overflow-hidden">
     <!-- HUD compatto integrato nello spazio intorno al flipper su telefono -->
     <div class="md:hidden w-full flex items-center justify-between gap-1.5 px-1.5 py-1 z-20 shrink-0">
-      <div class="bg-[#0e0d0c]/95 border border-[#2e2923] px-2 py-1 flex items-center gap-1.5">
-        <span class="font-pixel text-[9px] text-[#8a8275]">TOT</span>
-        <span id="mobile-hud-total-score" class="font-pixel font-bold text-xs text-[#e0d8cc]">0</span>
+      <div id="mobile-total-score-box" class="relative overflow-hidden bg-[#0e0d0c]/95 border border-[#2e2923] px-2 py-1 flex items-center gap-1.5">
+        <span class="relative z-10 font-pixel text-[9px] text-[#8a8275]">TOT</span>
+        <span id="mobile-hud-total-score" class="relative z-10 score-num-dynamic font-pixel font-bold text-xs text-[#e0d8cc]">0</span>
       </div>
       <div class="bg-[#101b26]/95 border border-[#35546e] px-2 py-1 flex items-center gap-1">
         <span class="font-pixel text-[9px] text-[#7ca3c2]">PT</span>
-        <span id="mobile-hud-chips" class="font-pixel font-bold text-xs text-[#dce6f0]">0</span>
+        <span id="mobile-hud-chips" class="score-num-dynamic font-pixel font-bold text-xs text-[#dce6f0]">0</span>
       </div>
-      <div class="bg-[#2b1010]/95 border border-[#732d2d] px-2.5 py-1 flex items-center gap-1 shadow-[0_0_10px_rgba(185,28,28,0.3)]">
+      <div id="mobile-mult-box" class="mult-tier-1 border px-2.5 py-1 flex items-center gap-1 transition-colors duration-200">
         <span class="font-yellow-legible text-[10px] text-[#fca5a5]">MOLT</span>
-        <span id="mobile-hud-mult" class="font-yellow-legible text-sm text-[#fde047]">1x</span>
+        <span id="mobile-hud-mult" class="mult-num-dynamic font-yellow-legible text-sm text-[#fde047]" style="transform-origin: center;">1x</span>
       </div>
       <div class="bg-[#0e0d0c]/95 border border-[#263b2f] px-2 py-1 flex items-center gap-1">
         <span class="font-pixel text-[9px] text-[#59a382]">$</span>
@@ -471,23 +563,33 @@
       </div>
     </div>
 
-    <!-- Badge laterali flottanti sullo spazio ai lati del flipper su schermi stretti -->
-    <div class="md:hidden pointer-events-none absolute left-1.5 bottom-4 z-20 bg-[#2b1010]/90 border border-[#8c2b2b] px-2 py-1.5 shadow-[2px_2px_0_#000] text-center">
-      <div class="font-pixel text-[8px] text-[#e08b8b]">MOLT</div>
-      <div id="mobile-side-mult" class="font-yellow-legible text-sm text-[#fde047] leading-none mt-0.5">1x</div>
+    <div id="table-banner" class="hidden pointer-events-none absolute top-11 md:top-4 z-20 px-4 py-2 bg-[#0e0d0b]/95 border-2 border-[#8c6223] shadow-[3px_3px_0_#000]">
+      <span id="banner-text" class="font-yellow-legible text-sm sm:text-base text-[#fde047] tracking-wider">
+        PALLINA LANCIATA!
+      </span>
     </div>
 
-    <div class="md:hidden pointer-events-none absolute right-1.5 bottom-4 z-20 bg-[#17120a]/90 border border-[#8c6223] px-2 py-1.5 shadow-[2px_2px_0_#000] text-center">
-      <div class="font-pixel text-[8px] text-[#d4ad63]">MOLLA</div>
-      <div id="mobile-plunger-hint" class="font-pixel text-[9px] text-[#fde047] leading-none mt-0.5">TIRO</div>
-    </div>
+    <!-- Area Touch Completa: occupa tutto lo spazio attorno al flipper su mobile -->
+    <div id="playfield-touch-zone" class="relative flex-1 w-full flex items-center justify-center min-h-0">
+      <!-- Badge Moltiplicatore laterale nello spazio intorno al flipper su mobile -->
+      <div id="mobile-side-mult-box" class="md:hidden pointer-events-none absolute left-1.5 top-1/2 -translate-y-1/2 z-10 flex flex-col items-center mult-tier-1 border px-1.5 py-2 shadow-[2px_2px_0_#000] transition-colors duration-200">
+        <span class="font-pixel text-[8px] text-[#c27c7c]">MOLT</span>
+        <span id="mobile-side-mult" class="mult-num-dynamic font-yellow-legible text-sm text-[#fde047] mt-0.5" style="transform-origin: center;">1x</span>
+      </div>
 
-    <div class="relative flex-1 w-full flex items-center justify-center min-h-0">
-      <canvas id="pinball-canvas" class="crt-bezel border-2 sm:border-4 border-[#26221d] shadow-[0_0_40px_rgba(0,0,0,0.95)] bg-[#080808]"></canvas>
+      <!-- Indicatore touch destra (molla / paletta destra) su mobile -->
+      <div class="md:hidden pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 z-10 flex flex-col items-center bg-[#12110f]/90 border border-[#38322a] px-1.5 py-2 shadow-[2px_2px_0_#000]">
+        <span id="mobile-plunger-hint" class="font-pixel text-[8px] text-[#d4ad63]">TIRO</span>
+        <span class="font-pixel text-[9px] text-[#9e9587] mt-0.5">▼</span>
+      </div>
+
+      <canvas id="pinball-canvas" class="crt-bezel border-4 border-[#26221d] shadow-[0_0_40px_rgba(0,0,0,0.95)] bg-[#080808]"></canvas>
     </div>
   </main>
 
-  <!-- MODALE 1: RIEPILOGO FINE ROUND -->
+  <!-- ===================================================================== -->
+  <!-- MODALE 1: RIEPILOGO FINE ROUND                                        -->
+  <!-- ===================================================================== -->
   <div id="modal-round-summary" class="hidden fixed inset-0 z-30 bg-black/90 flex items-center justify-center p-4">
     <div class="grit-box crt-bezel w-full max-w-lg p-6 text-center border-2 border-[#8c6223] shadow-[6px_6px_0_#000]">
       <div class="font-pixel text-xs text-[#59b38c] tracking-widest mb-1">
@@ -507,7 +609,7 @@
           <span id="summary-score" class="font-yellow-legible text-base sm:text-lg text-[#fde047]">1,450</span>
         </div>
         <div id="summary-formula" class="text-right font-pixel text-xs text-[#8ab8de] border-t border-[#211e1a] pt-2">
-          PALLINA IN DISCESA NEL DRAIN
+          ULTIMO COLPO INCASSATO
         </div>
       </div>
 
@@ -525,7 +627,9 @@
     </div>
   </div>
 
-  <!-- MODALE 2: ALBERO DELLE ABILITÀ -->
+  <!-- ===================================================================== -->
+  <!-- MODALE 2: ALBERO DELLE ABILITÀ A STELLA A TUTTO SCHERMO               -->
+  <!-- ===================================================================== -->
   <div id="modal-skill-tree" class="hidden fixed inset-0 z-30 skill-tree-bg flex flex-col justify-between overflow-hidden">
     <div class="w-full bg-[#11100f] border-b-2 border-[#36312b] px-4 py-3 flex flex-wrap items-center justify-between gap-3 shrink-0 shadow-[0_4px_0_#000]">
       <div>
@@ -585,7 +689,9 @@
     </div>
   </div>
 
-  <!-- MODALE 3: MAIN MENU & PERSONAL BEST -->
+  <!-- ===================================================================== -->
+  <!-- MODALE 3: MAIN MENU SU SFONDO NERO + PERSONAL BEST                    -->
+  <!-- ===================================================================== -->
   <div id="modal-overlay" class="fixed inset-0 z-40 bg-[#000000] flex items-center justify-center p-4 overflow-y-auto">
     <div id="main-menu-view" class="w-full max-w-xl flex flex-col items-center text-center my-auto py-2">
       <div class="relative w-full flex items-center justify-center">
@@ -608,6 +714,7 @@
         </button>
       </div>
 
+      <!-- Pannello Personal Best & Storico Run -->
       <div class="grit-box crt-bezel w-full p-3.5 text-left border-[#4a3920] bg-[#0b0a09]">
         <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#24201b]">
           <span class="font-yellow-legible text-sm sm:text-base text-[#fde047]">★ PERSONAL BEST // MIGLIOR RUN</span>
@@ -645,6 +752,7 @@
       </div>
     </div>
 
+    <!-- Vista Game Over / Schermata Uscita -->
     <div id="gameover-view" class="hidden grit-box crt-bezel w-full max-w-md p-6 text-center border-2 border-[#4d1e1e] shadow-[6px_6px_0_#000]">
       <div id="overlay-subtitle" class="font-pixel text-xs text-[#b83b3b] tracking-widest mb-2">
         PALLINE ESAURITE // SCONFITTA
@@ -680,7 +788,9 @@
     </div>
   </div>
 
-  <!-- MODALE 4: PAUSA -->
+  <!-- ===================================================================== -->
+  <!-- MODALE 4: MENU DI PAUSA (TASTO ESC - MUSICA SILENZIATA)               -->
+  <!-- ===================================================================== -->
   <div id="modal-pause" class="hidden fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4">
     <div class="grit-box crt-bezel w-full max-w-sm p-6 text-center border-2 border-[#8c6223] shadow-[6px_6px_0_#000]">
       <div class="font-yellow-legible text-xs text-[#fde047] tracking-widest mb-1">
@@ -703,11 +813,13 @@
     </div>
   </div>
 
-  <!-- MODALE 5: IMPOSTAZIONI AUDIO -->
+  <!-- ===================================================================== -->
+  <!-- MODALE 5: IMPOSTAZIONI VOLUMI & SCHERMO INTERO                        -->
+  <!-- ===================================================================== -->
   <div id="modal-audio-settings" class="hidden fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4">
     <div class="grit-box crt-bezel w-full max-w-md p-6 border-2 border-[#8c6223] shadow-[6px_6px_0_#000]">
       <div class="font-yellow-legible text-xs text-[#fde047] tracking-widest mb-1">
-        REGOLAZIONE SUONI
+        REGOLAZIONE SUONI & SCHERMO
       </div>
       <h2 class="font-pixel font-bold text-xl text-[#e0d8cc] mb-5">
         IMPOSTAZIONI AUDIO
@@ -725,7 +837,7 @@
         <div>
           <div class="flex justify-between font-pixel text-xs mb-1.5">
             <span class="text-[#8ab8de]">VOLUME MUSICA</span>
-            <span id="val-music-vol" class="font-pixel text-[#8ab8de]">100%</span>
+            <span id="val-music-vol" class="text-[#8ab8de]">100%</span>
           </div>
           <input id="slider-music-vol" type="range" min="0" max="100" value="100" class="retro-slider" />
         </div>
@@ -733,18 +845,18 @@
         <div>
           <div class="flex justify-between font-pixel text-xs mb-1.5">
             <span class="text-[#e08b8b]">VOLUME EFFETTI</span>
-            <span id="val-sfx-vol" class="font-pixel text-[#e08b8b]">75%</span>
+            <span id="val-sfx-vol" class="text-[#e08b8b]">72%</span>
           </div>
-          <input id="slider-sfx-vol" type="range" min="0" max="100" value="75" class="retro-slider" />
+          <input id="slider-sfx-vol" type="range" min="0" max="100" value="72" class="retro-slider" />
         </div>
 
-        <div class="pt-2 border-t border-[#24201b] flex items-center justify-between gap-3">
+        <div class="pt-2 border-t border-[#26231e] flex items-center justify-between">
           <div>
-            <div class="font-pixel text-xs text-[#e0d8cc]">SCHERMO INTERO</div>
-            <div id="fullscreen-status-hint" class="text-xs text-[#8a8275] mt-0.5">Attivo all'ingresso quando consentito</div>
+            <div class="font-pixel text-xs text-[#d6cec2]">SCHERMO INTERO</div>
+            <div class="text-xs text-[#8a8275]">Attiva/disattiva fullscreen automatico</div>
           </div>
-          <button id="btn-toggle-fullscreen" type="button" class="btn-grit px-3.5 py-2 font-pixel font-bold text-xs tracking-wider shrink-0">
-            FULLSCREEN: ON
+          <button id="btn-toggle-fullscreen" type="button" class="btn-grit px-3.5 py-2 font-yellow-legible text-xs text-[#fde047]">
+            AUTO: ON
           </button>
         </div>
       </div>
@@ -757,126 +869,11 @@
 
   <script>
     /**
-     * Gestione Fullscreen automatico all'ingresso e controllo da Impostazioni
+     * =========================================================================
+     * AUDIO ENGINE RETRÒ: MUSICA INVARIATA, EFFETTI LEGGERMENTE PIÙ BASSI
+     * + SUONO MECCANICO DI A-CAPO + LASER + CONTROLLI VOLUMI SEPARATI
+     * =========================================================================
      */
-    const fullscreenManager = {
-      autoEnabled: true,
-      attemptedInitial: false,
-
-      isFullscreen() {
-        return Boolean(
-          document.fullscreenElement ||
-          document.webkitFullscreenElement ||
-          document.mozFullScreenElement ||
-          document.msFullscreenElement
-        );
-      },
-
-      async enter() {
-        if (this.isFullscreen()) {
-          this.syncUI();
-          return true;
-        }
-        const root = document.documentElement;
-        try {
-          if (root.requestFullscreen) {
-            await root.requestFullscreen();
-          } else if (root.webkitRequestFullscreen) {
-            await root.webkitRequestFullscreen();
-          } else if (root.mozRequestFullScreen) {
-            await root.mozRequestFullScreen();
-          } else if (root.msRequestFullscreen) {
-            await root.msRequestFullscreen();
-          }
-          this.syncUI();
-          return true;
-        } catch (err) {
-          this.syncUI();
-          return false;
-        }
-      },
-
-      async exit() {
-        if (!this.isFullscreen()) {
-          this.syncUI();
-          return true;
-        }
-        try {
-          if (document.exitFullscreen) {
-            await document.exitFullscreen();
-          } else if (document.webkitExitFullscreen) {
-            await document.webkitExitFullscreen();
-          } else if (document.mozCancelFullScreen) {
-            await document.mozCancelFullScreen();
-          } else if (document.msExitFullscreen) {
-            await document.msExitFullscreen();
-          }
-          this.syncUI();
-          return true;
-        } catch (err) {
-          this.syncUI();
-          return false;
-        }
-      },
-
-      async tryAutoEnterOnEntry() {
-        if (!this.autoEnabled) return;
-        await this.enter();
-      },
-
-      async toggleFromSettings() {
-        if (this.isFullscreen() || this.autoEnabled) {
-          this.autoEnabled = false;
-          await this.exit();
-        } else {
-          this.autoEnabled = true;
-          await this.enter();
-        }
-        this.syncUI();
-      },
-
-      syncUI() {
-        const btn = document.getElementById('btn-toggle-fullscreen');
-        const hint = document.getElementById('fullscreen-status-hint');
-        const activeNow = this.isFullscreen();
-        if (btn) {
-          if (activeNow) {
-            btn.textContent = 'FULLSCREEN: ON';
-          } else if (this.autoEnabled) {
-            btn.textContent = 'AUTO: ON';
-          } else {
-            btn.textContent = 'FULLSCREEN: OFF';
-          }
-        }
-        if (hint) {
-          if (activeNow) {
-            hint.textContent = 'Schermo intero attivo · Clicca per disattivare';
-          } else if (this.autoEnabled) {
-            hint.textContent = 'Si attiva al primo tocco/clic · Clicca per toglierlo';
-          } else {
-            hint.textContent = 'Disattivato manualmente · Clicca per attivare';
-          }
-        }
-      }
-    };
-
-    ['fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange', 'MSFullscreenChange'].forEach((evtName) => {
-      document.addEventListener(evtName, () => {
-        fullscreenManager.syncUI();
-        resizeCanvas();
-        if (gameState.phase === 'SKILL_TREE') drawTreeConnections();
-      });
-    });
-
-    function unlockInitialFullscreenOnce() {
-      if (fullscreenManager.attemptedInitial) return;
-      fullscreenManager.attemptedInitial = true;
-      fullscreenManager.tryAutoEnterOnEntry();
-    }
-
-    window.addEventListener('pointerdown', unlockInitialFullscreenOnce, { once: true });
-    window.addEventListener('keydown', unlockInitialFullscreenOnce, { once: true });
-
     class RetroAudio {
       constructor() {
         this.ctx = null;
@@ -950,15 +947,18 @@
 
           if (this.bossMode) {
             if (idx % 2 === 0) {
-              this.playTone(bossBass[bar], 'sawtooth', 0.18, 0.0085, null, 'music');
+              const bFreq = bossBass[bar];
+              this.playTone(bFreq, 'sawtooth', 0.18, 0.0085, null, 'music');
             }
-            this.playTone(bossLead[idx], 'triangle', 0.19, 0.0085, null, 'music');
+            const lFreq = bossLead[idx];
+            this.playTone(lFreq, 'triangle', 0.19, 0.0085, null, 'music');
             if (idx % 4 === 0) {
               this.playTone(55, 'sine', 0.22, 0.013, 32, 'music');
             }
           } else {
             if (idx % 4 === 0) {
-              this.playTone(normalBass[bar], 'sine', 0.42, 0.011, null, 'music');
+              const bFreq = normalBass[bar];
+              this.playTone(bFreq, 'sine', 0.42, 0.011, null, 'music');
             }
             const mFreq = normalMelody[idx];
             this.playTone(mFreq, 'triangle', 0.24, 0.0075, null, 'music');
@@ -1014,6 +1014,11 @@
         }, 225);
       }
 
+      playLaserZap() {
+        this.playTone(920, 'sawtooth', 0.18, 0.11, 110, 'sfx');
+        setTimeout(() => this.playTone(460, 'square', 0.14, 0.09, 65, 'sfx'), 45);
+      }
+
       playFlipper() {
         this.playTone(170, 'square', 0.07, 0.075, 310, 'sfx');
       }
@@ -1047,16 +1052,6 @@
         setTimeout(() => this.playTone(140, 'triangle', 0.22, 0.07, 420, 'sfx'), 180);
       }
 
-      playLaserZap() {
-        this.playTone(720, 'sawtooth', 0.14, 0.11, 130, 'sfx');
-        setTimeout(() => this.playTone(340, 'square', 0.16, 0.09, 68, 'sfx'), 65);
-      }
-
-      playMultiballSpawn() {
-        this.playTone(523.25, 'triangle', 0.1, 0.09, 783.99, 'sfx');
-        setTimeout(() => this.playTone(783.99, 'triangle', 0.14, 0.09, 1046.5, 'sfx'), 80);
-      }
-
       playLaunch(power) {
         this.playTone(110, 'sawtooth', 0.24, 0.085, 240 + power * 280, 'sfx');
       }
@@ -1080,7 +1075,69 @@
 
     const audio = new RetroAudio();
 
-    const PB_STORAGE_KEY = 'pinball_roguelike_pb_v1';
+    /**
+     * =========================================================================
+     * FULLSCREEN AUTOMATICO & CONTROLLO NELLE IMPOSTAZIONI
+     * =========================================================================
+     */
+    const fullscreenPrefs = {
+      autoEnabled: true
+    };
+
+    function updateFullscreenButtonLabel() {
+      const btn = document.getElementById('btn-toggle-fullscreen');
+      if (!btn) return;
+      const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      if (isFs) {
+        btn.textContent = 'ATTIVO (ON)';
+      } else {
+        btn.textContent = fullscreenPrefs.autoEnabled ? 'AUTO: ON' : 'DISATTIVO';
+      }
+    }
+
+    function requestAppFullscreen() {
+      if (!fullscreenPrefs.autoEnabled) return;
+      const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      if (isFs) return;
+      const el = document.documentElement;
+      try {
+        if (el.requestFullscreen) {
+          el.requestFullscreen().catch(() => {});
+        } else if (el.webkitRequestFullscreen) {
+          el.webkitRequestFullscreen();
+        }
+      } catch (e) {}
+    }
+
+    function exitAppFullscreen() {
+      try {
+        if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
+      } catch (e) {}
+    }
+
+    document.addEventListener('fullscreenchange', () => {
+      updateFullscreenButtonLabel();
+      resizeCanvas();
+    });
+
+    function handleFirstGestureFullscreen() {
+      requestAppFullscreen();
+      window.removeEventListener('pointerdown', handleFirstGestureFullscreen);
+      window.removeEventListener('keydown', handleFirstGestureFullscreen);
+    }
+    window.addEventListener('pointerdown', handleFirstGestureFullscreen, { passive: true });
+    window.addEventListener('keydown', handleFirstGestureFullscreen, { passive: true });
+
+    /**
+     * =========================================================================
+     * STATO DI GIOCO, PROBABILITÀ/COOLDOWN ABILITÀ & PERSONAL BEST
+     * =========================================================================
+     */
+    const PB_STORAGE_KEY = 'pinball_roguelike_pb_v2';
 
     const gameState = {
       phase: 'TITLE',
@@ -1104,6 +1161,11 @@
       totalBouncesThisRound: 0,
       activeCurse: null,
       activeGreenPower: null,
+      oneShotFireTriggeredThisShot: false,
+      phoenixUsedThisRun: false,
+      multPulseBoost: 0,
+      chipsPulseBoost: 0,
+      totalPulseBoost: 0,
       skillCooldowns: {
         rampMastery: 0,
         tunnelEcho: 0,
@@ -1115,10 +1177,14 @@
         rustedMint: 0,
         bumperPower: 0,
         flipperFrenzy: 0,
+        infernoCore: 0,
+        midasMagnet: 0,
+        chainSpark: 0,
         greenMultiball: 0,
         giantGreenBall: 0,
         luckyBallCrown: 0,
-        multiballEcho: 0
+        multiballEcho: 0,
+        dragonBreath: 0
       },
       skills: {
         extraBalls: 0,
@@ -1132,6 +1198,10 @@
         rustedMint: 0,
         bumperPower: 0,
         flipperFrenzy: 0,
+        infernoCore: 0,
+        midasMagnet: 0,
+        chainSpark: 0,
+        pocketInterest: 0,
         ballSaver: 0,
         skipBoss: 0,
         greenOrbsUnlock: 0,
@@ -1140,7 +1210,10 @@
         giantGreenBall: 0,
         luckyBallCrown: 0,
         royalMultiplier: 0,
-        multiballEcho: 0
+        multiballEcho: 0,
+        dragonBreath: 0,
+        cosmicOrbit: 0,
+        phoenixRebirth: 0
       }
     };
 
@@ -1155,10 +1228,14 @@
       rustedMint: { chance: [0.45, 0.65, 0.85], cooldown: 5.0 },
       bumperPower: { chance: [0.35, 0.55, 0.75], cooldown: 3.5 },
       flipperFrenzy: { chance: [0.35, 0.50, 0.70], cooldown: 4.0 },
+      infernoCore: { chance: [0.65, 0.85, 1.0], cooldown: 3.0 },
+      midasMagnet: { chance: [0.50, 0.75, 0.95], cooldown: 4.0 },
+      chainSpark: { chance: [0.40, 0.65, 0.85], cooldown: 4.5 },
       greenMultiball: { chance: [0.45, 0.70], cooldown: 16.0 },
       giantGreenBall: { chance: [0.40, 0.65], cooldown: 18.0 },
       luckyBallCrown: { chance: [0.22, 0.36], cooldown: 3.0 },
-      multiballEcho: { chance: [0.55, 0.80], cooldown: 9.0 }
+      multiballEcho: { chance: [0.55, 0.80], cooldown: 9.0 },
+      dragonBreath: { chance: [0.60, 0.85], cooldown: 2.0 }
     };
 
     function tryTriggerSkill(skillId) {
@@ -1167,21 +1244,12 @@
       const rule = SKILL_PROC_RULES[skillId];
       if (!rule) return true;
       if ((gameState.skillCooldowns[skillId] || 0) > 0) return false;
-
-      const idx = Math.min(lvl - 1, rule.chance.length - 1);
-      const prob = rule.chance[idx];
-      if (Math.random() > prob) return false;
-
-      gameState.skillCooldowns[skillId] = rule.cooldown;
-      return true;
-    }
-
-    function updateSkillCooldowns(dt) {
-      Object.keys(gameState.skillCooldowns).forEach((k) => {
-        if (gameState.skillCooldowns[k] > 0) {
-          gameState.skillCooldowns[k] = Math.max(0, gameState.skillCooldowns[k] - dt);
-        }
-      });
+      const chance = rule.chance[Math.min(lvl - 1, rule.chance.length - 1)] || 0.5;
+      if (Math.random() <= chance) {
+        gameState.skillCooldowns[skillId] = rule.cooldown;
+        return true;
+      }
+      return false;
     }
 
     const ROMAN_NUMERALS = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
@@ -1286,10 +1354,38 @@
     }
 
     const GREEN_ORB_POWERS = [
-      { id: 'SPEED_BOOST', name: 'VELOCITÀ POTENZIATA', banner: 'VELOCITÀ POTENZIATA!', trailColor: 'rgba(56, 189, 248, 0.75)', ballTint: '#38bdf8', duration: 10 },
-      { id: 'LUCKY_BALL', name: 'PALLA FORTUNATA', banner: 'PALLA FORTUNATA! 2X', trailColor: 'rgba(250, 204, 21, 0.75)', ballTint: '#facc15', duration: 11 },
-      { id: 'MAGNET_CORE', name: 'NUCLEO MAGNETICO', banner: 'NUCLEO MAGNETICO!', trailColor: 'rgba(52, 211, 153, 0.75)', ballTint: '#34d399', duration: 10 },
-      { id: 'MULT_SURGE', name: 'SOVRACCARICO MOLT', banner: 'SOVRACCARICO +MOLT!', trailColor: 'rgba(248, 113, 113, 0.75)', ballTint: '#f87171', duration: 9 }
+      {
+        id: 'SPEED_BOOST',
+        name: 'VELOCITÀ POTENZIATA',
+        banner: 'VELOCITÀ POTENZIATA!',
+        trailColor: 'rgba(56, 189, 248, 0.75)',
+        ballTint: '#38bdf8',
+        duration: 10
+      },
+      {
+        id: 'LUCKY_BALL',
+        name: 'PALLA FORTUNATA',
+        banner: 'PALLA FORTUNATA! 2X',
+        trailColor: 'rgba(250, 204, 21, 0.75)',
+        ballTint: '#facc15',
+        duration: 11
+      },
+      {
+        id: 'MAGNET_CORE',
+        name: 'NUCLEO MAGNETICO',
+        banner: 'NUCLEO MAGNETICO!',
+        trailColor: 'rgba(52, 211, 153, 0.75)',
+        ballTint: '#34d399',
+        duration: 10
+      },
+      {
+        id: 'MULT_SURGE',
+        name: 'SOVRACCARICO MOLT',
+        banner: 'SOVRACCARICO +MOLT!',
+        trailColor: 'rgba(248, 113, 113, 0.75)',
+        ballTint: '#f87171',
+        duration: 9
+      }
     ];
 
     const SKILL_DEFINITIONS = {
@@ -1302,7 +1398,7 @@
         accent: '#e2d9c8',
         glow: 'rgba(226, 217, 200, 0.45)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><circle cx="8" cy="8" r="5.5" fill="#d6cfc2" stroke="#141311" stroke-width="1.5"/><rect x="5.5" y="5.5" width="2.5" height="2.5" fill="#ffffff"/></svg>`,
-        desc: (lvl) => `Cuore della stella: aumenta le palline iniziali per ogni Boss da ${lvl + 1} a ${lvl + 2} (max 4) e apre i rami della costellazione.`
+        desc: (lvl) => `Porta le palline iniziali per Boss a ${lvl + 2} (max 4) e sblocca i rami dell'albero.`
       },
       rampMastery: {
         id: 'rampMastery',
@@ -1313,7 +1409,7 @@
         accent: '#f59e0b',
         glow: 'rgba(245, 158, 11, 0.48)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><path d="M3 13 C3 6, 7 3, 13 3" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/><path d="M10 2 L13.5 3 L12 6.5" stroke="#fef08a" stroke-width="1.5"/></svg>`,
-        desc: (lvl) => `[Prob. ${[45, 65, 85][Math.min(lvl, 2)]}% · CD 8s] La rampa curva a sinistra può assegnare +${(lvl + 1) * 180} Punti bonus e +${lvl + 1}x Moltiplicatore extra!`
+        desc: (lvl) => `La rampa può dare +${(lvl + 1) * 180} Punti e +${lvl + 1}x Molt extra.`
       },
       tunnelEcho: {
         id: 'tunnelEcho',
@@ -1324,7 +1420,7 @@
         accent: '#2dd4bf',
         glow: 'rgba(45, 212, 191, 0.48)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><circle cx="8" cy="8" r="5.5" stroke="#2dd4bf" stroke-width="1.8"/><circle cx="8" cy="8" r="2.5" stroke="#ccfbf1" stroke-width="1.4"/></svg>`,
-        desc: (lvl) => `[Prob. ${[45, 65, 85][Math.min(lvl, 2)]}% · CD 8s] Uscire dal tunnel sotterraneo può rilasciare +${(lvl + 1) * 160} Punti e +${lvl + 1}x Moltiplicatore.`
+        desc: (lvl) => `Uscire dal tunnel può dare +${(lvl + 1) * 160} Punti e +${lvl + 1}x Molt.`
       },
       slingshotOverdrive: {
         id: 'slingshotOverdrive',
@@ -1335,7 +1431,20 @@
         accent: '#fb923c',
         glow: 'rgba(251, 146, 60, 0.48)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><path d="M4 3 L12 13" stroke="#fb923c" stroke-width="2.4" stroke-linecap="round"/><path d="M9 4 L6 8 L10 8 L7 12" stroke="#fed7aa" stroke-width="1.4"/></svg>`,
-        desc: (lvl) => `[Prob. ${[35, 50, 70][Math.min(lvl, 2)]}% · CD 4.5s] Le fionde laterali possono scattare dando +${(lvl + 1) * 75} Punti extra e +${lvl >= 1 ? 1 : 0}x Molt!`
+        desc: (lvl) => lvl === 0
+          ? `Potenzia le fionde laterali: +75 Punti extra per colpo.`
+          : `Potenzia le fionde laterali: +${(lvl + 1) * 75} Punti e +1x Molt extra.`
+      },
+      chainSpark: {
+        id: 'chainSpark',
+        title: 'SCINTILLA A CATENA',
+        maxLevel: 3,
+        currency: 'victory',
+        costs: [2, 3, 4],
+        accent: '#38bdf8',
+        glow: 'rgba(56, 189, 248, 0.55)',
+        icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><path d="M9 1.5 L4 8.5 H8 L7 14.5 L12.5 7 H8.5 Z" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1"/></svg>`,
+        desc: (lvl) => `Colpire un fungo può attivare un secondo fungo per +${(lvl + 1) * 130} Punti e +1x Molt.`
       },
       densePellets: {
         id: 'densePellets',
@@ -1346,7 +1455,7 @@
         accent: '#38bdf8',
         glow: 'rgba(56, 189, 248, 0.48)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><circle cx="5" cy="5" r="2" fill="#e0f2fe"/><circle cx="11" cy="5" r="2" fill="#e0f2fe"/><circle cx="8" cy="11" r="2.2" fill="#38bdf8"/></svg>`,
-        desc: (lvl) => `[Prob. ${[40, 60, 80][Math.min(lvl, 2)]}% · CD 2.5s] Le sfere bianche possono attivare +${(lvl + 1) * 35} Punti extra e respawn più rapido.`
+        desc: (lvl) => `Le sfere bianche riappaiono prima e possono dare +${(lvl + 1) * 35} Punti extra.`
       },
       pelletSynergy: {
         id: 'pelletSynergy',
@@ -1357,7 +1466,7 @@
         accent: '#818cf8',
         glow: 'rgba(129, 140, 248, 0.48)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><circle cx="4" cy="8" r="2" fill="#c7d2fe"/><path d="M6.5 8 H9.5" stroke="#818cf8" stroke-width="1.8"/><circle cx="12" cy="8" r="2.4" fill="#f87171"/></svg>`,
-        desc: (lvl) => `[Prob. ${lvl === 0 ? '55' : '80'}% · CD 6s] Ogni ${lvl === 0 ? '6' : '4'} sfere bianche raccolte può assegnare +1x Moltiplicatore!`
+        desc: (lvl) => `Ogni ${lvl === 0 ? '6' : '4'} sfere bianche raccolte può dare +1x Molt.`
       },
       comboGears: {
         id: 'comboGears',
@@ -1368,7 +1477,7 @@
         accent: '#f87171',
         glow: 'rgba(248, 113, 113, 0.48)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><circle cx="8" cy="8" r="4.5" stroke="#f87171" stroke-width="2"/><path d="M8 1.5 V3.5 M8 12.5 V14.5 M1.5 8 H3.5 M12.5 8 H14.5" stroke="#fecaca" stroke-width="1.8"/></svg>`,
-        desc: (lvl) => `[Prob. ${[45, 65, 85][Math.min(lvl, 2)]}% · CD 7s] Passare in rampa o tunnel può aggiungere +${lvl + 1}x extra al Moltiplicatore.`
+        desc: (lvl) => `Rampa e tunnel possono dare +${lvl + 1}x Molt extra.`
       },
       goldenMultiplier: {
         id: 'goldenMultiplier',
@@ -1379,7 +1488,7 @@
         accent: '#facc15',
         glow: 'rgba(250, 204, 21, 0.48)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><circle cx="4.5" cy="8" r="2.3" fill="#facc15"/><path d="M7.2 8 H9.5" stroke="#eab308" stroke-width="1.8"/><path d="M11 5.5 L14 10.5 M14 5.5 L11 10.5" stroke="#f87171" stroke-width="1.8"/></svg>`,
-        desc: (lvl) => `[Prob. ${lvl === 0 ? '50' : '75'}% · CD 6.5s] Raccogliere una sfera dorata ($) può assegnare anche +${lvl + 1}x Moltiplicatore!`
+        desc: (lvl) => `Le sfere dorate ($) possono dare anche +${lvl + 1}x Molt.`
       },
       rustedMint: {
         id: 'rustedMint',
@@ -1390,7 +1499,18 @@
         accent: '#eab308',
         glow: 'rgba(234, 179, 8, 0.45)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><circle cx="8" cy="8" r="5.5" fill="#92400e" stroke="#eab308" stroke-width="1.4"/><text x="8" y="10.5" text-anchor="middle" fill="#fef3c7" font-size="8" font-family="monospace" font-weight="bold">$</text></svg>`,
-        desc: (lvl) => `[Prob. ${[45, 65, 85][Math.min(lvl, 2)]}% · CD 5s] Le sfere dorate possono fruttare +$${lvl + 1} extra e +${(lvl + 1) * 60} Punti.`
+        desc: (lvl) => `Le sfere dorate ($) possono dare +$${lvl + 1} e +${(lvl + 1) * 60} Punti extra.`
+      },
+      midasMagnet: {
+        id: 'midasMagnet',
+        title: 'CALAMITA AUREA',
+        maxLevel: 3,
+        currency: 'victory',
+        costs: [1, 2, 3],
+        accent: '#fbbf24',
+        glow: 'rgba(251, 191, 36, 0.5)',
+        icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><path d="M4 3 V9 C4 11.5 12 11.5 12 9 V3" stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round"/><rect x="2.8" y="2.5" width="2.4" height="2" fill="#ef4444"/><rect x="10.8" y="2.5" width="2.4" height="2" fill="#ef4444"/></svg>`,
+        desc: (lvl) => `Attira le sfere dorate ($) vicine e può dare +${(lvl + 1) * 95} Punti.`
       },
       bumperPower: {
         id: 'bumperPower',
@@ -1401,7 +1521,7 @@
         accent: '#ef4444',
         glow: 'rgba(239, 68, 68, 0.48)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><circle cx="8" cy="8" r="6" fill="#7f1d1d" stroke="#ef4444" stroke-width="1.5"/><circle cx="8" cy="8" r="2.5" fill="#fbbf24"/></svg>`,
-        desc: (lvl) => `[Prob. ${[35, 55, 75][Math.min(lvl, 2)]}% · CD 3.5s] I funghi possono rilasciare una scarica da +${(lvl + 1) * 90} Punti ad ogni rimbalzo.`
+        desc: (lvl) => `I funghi possono dare +${(lvl + 1) * 90} Punti extra al rimbalzo.`
       },
       flipperFrenzy: {
         id: 'flipperFrenzy',
@@ -1412,7 +1532,18 @@
         accent: '#f43f5e',
         glow: 'rgba(244, 63, 94, 0.48)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><path d="M2 11 L7 13.5 L8 12 L3.5 9 Z" fill="#f43f5e"/><path d="M14 11 L9 13.5 L8 12 L12.5 9 Z" fill="#f43f5e"/><path d="M8 3 L9.5 6.5 L6.5 6.5 Z" fill="#fecdd3"/></svg>`,
-        desc: (lvl) => `[Prob. ${[35, 50, 70][Math.min(lvl, 2)]}% · CD 4s] Colpire la pallina al volo con le palette può dare +${lvl + 1}x Molt e +${(lvl + 1) * 40} Punti.`
+        desc: (lvl) => `Colpire la pallina con le palette può dare +${(lvl + 1) * 40} Punti e +${lvl + 1}x Molt.`
+      },
+      infernoCore: {
+        id: 'infernoCore',
+        title: 'NUCLEO SOVRACCARICO',
+        maxLevel: 3,
+        currency: 'victory',
+        costs: [2, 3, 4],
+        accent: '#f97316',
+        glow: 'rgba(249, 115, 22, 0.58)',
+        icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><path d="M8 1.5 C9.5 4.5, 13 6, 12.5 10.5 C12.2 13, 10 14.5 8 14.5 C6 14.5 3.8 13 3.5 10.5 C3 6.5 6 5.5 6.5 3.5 C7 5 7.5 4.5 8 1.5 Z" fill="#ea580c" stroke="#fde047" stroke-width="1.2"/></svg>`,
+        desc: (lvl) => `Sopra metà obiettivo del Boss, i colpi possono dare +${(lvl + 1) * 180} Punti extra.`
       },
       ballSaver: {
         id: 'ballSaver',
@@ -1423,7 +1554,18 @@
         accent: '#60a5fa',
         glow: 'rgba(96, 165, 250, 0.48)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><path d="M3 3 H13 V8 C13 11.5 8 14 8 14 C8 14 3 11.5 3 8 Z" fill="#1e3a8a" stroke="#60a5fa" stroke-width="1.4"/><path d="M6 8 L7.5 9.5 L10.5 6.5" stroke="#bfdbfe" stroke-width="1.5"/></svg>`,
-        desc: (lvl) => `Recupera automaticamente la prima pallina persa in ogni Boss (LV 2: anche una seconda con 50% prob.).`
+        desc: () => `Salva la prima pallina persa in ogni Boss (LV 2: chance di salvarne anche una seconda).`
+      },
+      pocketInterest: {
+        id: 'pocketInterest',
+        title: 'RENDITA DEL TAVOLO',
+        maxLevel: 2,
+        currency: 'victory',
+        costs: [2, 4],
+        accent: '#10b981',
+        glow: 'rgba(16, 185, 129, 0.5)',
+        icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><rect x="2.5" y="4.5" width="11" height="7.5" rx="1.5" fill="#064e3b" stroke="#34d399" stroke-width="1.4"/><circle cx="8" cy="8.2" r="2" fill="#a7f3d0"/></svg>`,
+        desc: (lvl) => `Vinto un Boss, ottieni +$${(lvl + 1) * 3} e inizi il successivo con +${(lvl + 1) * 120} Punti.`
       },
       skipBoss: {
         id: 'skipBoss',
@@ -1434,7 +1576,7 @@
         accent: '#f59e0b',
         glow: 'rgba(245, 158, 11, 0.55)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><path d="M3 4 L9 8 L3 12 Z" fill="#f59e0b" stroke="#fef08a" stroke-width="1.2"/><path d="M9.5 4 L14 8 L9.5 12 Z" fill="#fbbf24"/></svg>`,
-        desc: () => `Puoi saltare un boss una sola volta pagando 20$ (soldi) durante la partita.`
+        desc: () => `Permette di saltare un Boss una volta a partita pagando $20.`
       },
       greenOrbsUnlock: {
         id: 'greenOrbsUnlock',
@@ -1445,7 +1587,7 @@
         accent: '#34d399',
         glow: 'rgba(52, 211, 153, 0.55)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><circle cx="8" cy="8" r="5.5" fill="#065f46" stroke="#34d399" stroke-width="1.5"/><path d="M8 4 L9.5 7 L12.5 8 L9.5 9.5 L8 12.5 L6.5 9.5 L3.5 8 L6.5 7 Z" fill="#a7f3d0"/></svg>`,
-        desc: (lvl) => `[SIGILLO] Fa apparire ${lvl === 0 ? '3 Sfere Verdi' : '5 Sfere Verdi'} sul tavolo che attivano Velocità Potenziata, Palla Fortunata e Magnete!`
+        desc: (lvl) => `Genera ${lvl === 0 ? '3' : '5'} Sfere Verdi sul tavolo che attivano poteri casuali.`
       },
       greenPowerMastery: {
         id: 'greenPowerMastery',
@@ -1456,7 +1598,7 @@
         accent: '#10b981',
         glow: 'rgba(16, 185, 129, 0.55)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><polygon points="8,1.5 14,5 14,11 8,14.5 2,11 2,5" fill="#047857" stroke="#6ee7b7" stroke-width="1.4"/><path d="M8 4.5 V11.5 M4.5 8 H11.5" stroke="#ecfdf5" stroke-width="1.6"/></svg>`,
-        desc: (lvl) => `[ALBERO VERDE] Potenzia tutti i poteri delle Sfere Verdi: +${(lvl + 1) * 4}s durata, +${(lvl + 1) * 250} Punti e +${lvl + 1}x Moltiplicatore!`
+        desc: (lvl) => `Potenzia le Sfere Verdi: +${(lvl + 1) * 4}s durata e +${(lvl + 1) * 250} Punti.`
       },
       greenMultiball: {
         id: 'greenMultiball',
@@ -1467,7 +1609,7 @@
         accent: '#4ade80',
         glow: 'rgba(74, 222, 128, 0.6)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><circle cx="8" cy="8" r="5.5" fill="#065f46" stroke="#4ade80" stroke-width="1.5"/><circle cx="5.5" cy="6.5" r="1.8" fill="#dcfce7"/><circle cx="10.5" cy="9.5" r="1.8" fill="#86efac"/></svg>`,
-        desc: (lvl) => `[Prob. ${lvl === 0 ? '45' : '70'}% · CD 16s] Raccogliendo una sfera verde può portare fino a 3 palline in campo (${lvl === 0 ? 'fino a 2 alla volta' : 'fino a 3 palline insieme'})!`
+        desc: (lvl) => `Le Sfere Verdi possono attivare fino a ${lvl === 0 ? '2' : '3'} palline in campo.`
       },
       giantGreenBall: {
         id: 'giantGreenBall',
@@ -1478,7 +1620,7 @@
         accent: '#22c55e',
         glow: 'rgba(34, 197, 94, 0.62)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><circle cx="8" cy="8" r="6.3" fill="#052e16" stroke="#22c55e" stroke-width="1.6"/><circle cx="6.2" cy="6.2" r="2.2" fill="#bbf7d0"/></svg>`,
-        desc: (lvl) => `[Prob. ${lvl === 0 ? '40' : '65'}% · CD 18s] Una sfera verde può trasformare la pallina in Palla Gigante!`
+        desc: () => `Le Sfere Verdi possono ingrandire temporaneamente la pallina.`
       },
       luckyBallCrown: {
         id: 'luckyBallCrown',
@@ -1489,7 +1631,7 @@
         accent: '#fde047',
         glow: 'rgba(253, 224, 71, 0.55)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><path d="M8 2 L9.8 5.8 L14 6.4 L11 9.3 L11.7 13.5 L8 11.5 L4.3 13.5 L5 9.3 L2 6.4 L6.2 5.8 Z" fill="#eab308" stroke="#fef08a" stroke-width="1"/></svg>`,
-        desc: (lvl) => `[Prob. ${lvl === 0 ? '22' : '36'}% · CD 3s] Ogni rimbalzo può attivare un Colpo Fortunato (Punti raddoppiati + scia dorata)!`
+        desc: () => `I colpi possono attivare un Colpo Fortunato che raddoppia i Punti.`
       },
       royalMultiplier: {
         id: 'royalMultiplier',
@@ -1500,7 +1642,7 @@
         accent: '#fbbf24',
         glow: 'rgba(251, 191, 36, 0.55)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><polygon points="8,1.5 14.5,8 8,14.5 1.5,8" fill="#92400e" stroke="#fde047" stroke-width="1.4"/><polygon points="8,4.5 11.5,8 8,11.5 4.5,8" fill="#fef08a"/></svg>`,
-        desc: (lvl) => `[SIGILLO] Inizi ogni scontro Boss con +${(lvl + 1) * 3}x Moltiplicatore base già attivo!`
+        desc: (lvl) => `Inizi ogni Boss con +${(lvl + 1) * 3}x Molt base.`
       },
       multiballEcho: {
         id: 'multiballEcho',
@@ -1511,7 +1653,40 @@
         accent: '#c084fc',
         glow: 'rgba(192, 132, 252, 0.55)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><circle cx="5" cy="6" r="2.5" fill="#e9d5ff"/><circle cx="11" cy="10" r="2.5" fill="#c084fc"/><path d="M3 12 L13 4" stroke="#fde047" stroke-width="1.4"/></svg>`,
-        desc: (lvl) => `[Prob. ${lvl === 0 ? '55' : '80'}% · CD 9s] Ogni ${lvl === 0 ? '14' : '10'} rimbalzi può scatenare una scarica da +400 Punti e +1x Moltiplicatore!`
+        desc: (lvl) => `Ogni ${lvl === 0 ? '14' : '10'} rimbalzi può dare +400 Punti e +1x Molt.`
+      },
+      dragonBreath: {
+        id: 'dragonBreath',
+        title: 'FURIA DEL DRAGO',
+        maxLevel: 2,
+        currency: 'crown',
+        costs: [1, 2],
+        accent: '#fb7185',
+        glow: 'rgba(251, 113, 133, 0.6)',
+        icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><path d="M2 12 C4 6, 9 3, 14 4 C11 7, 12 10, 9 13 C7 11, 5 13, 2 12 Z" fill="#e11d48" stroke="#fde047" stroke-width="1.2"/></svg>`,
+        desc: (lvl) => `Raggiunto l'obiettivo del Boss, i colpi possono dare +${(lvl + 1) * 350} Punti extra.`
+      },
+      cosmicOrbit: {
+        id: 'cosmicOrbit',
+        title: 'ORBITA COSMICA',
+        maxLevel: 2,
+        currency: 'crown',
+        costs: [1, 2],
+        accent: '#a78bfa',
+        glow: 'rgba(167, 139, 250, 0.58)',
+        icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><circle cx="8" cy="8" r="3" fill="#ddd6fe"/><ellipse cx="8" cy="8" rx="6.5" ry="2.6" transform="rotate(-25 8 8)" stroke="#a78bfa" stroke-width="1.4"/></svg>`,
+        desc: (lvl) => `Sfere rigenerate il ${lvl === 0 ? '50%' : '100%'} più velocemente e +${(lvl + 1) * 25} Punti dalle sfere bianche.`
+      },
+      phoenixRebirth: {
+        id: 'phoenixRebirth',
+        title: 'RINASCITA DELLA FENICE',
+        maxLevel: 2,
+        currency: 'crown',
+        costs: [1, 2],
+        accent: '#f97316',
+        glow: 'rgba(249, 115, 22, 0.65)',
+        icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><path d="M8 2 L11 6 L14.5 5 L12 10 L8 14 L4 10 L1.5 5 L5 6 Z" fill="#ea580c" stroke="#fef08a" stroke-width="1.2"/></svg>`,
+        desc: (lvl) => `Se perdi l'ultima pallina ad almeno il ${lvl === 0 ? '65%' : '45%'} dell'obiettivo, ottieni +1 pallina e +3x Molt (1 volta per partita).`
       }
     };
 
@@ -1537,7 +1712,17 @@
       const name = pool[m - 1] || `GUARDIANO ${a}-${m}`;
 
       const stepIndex = (a - 1) * 3 + (m - 1);
-      const baseTable = [1000, 1800, 3000, 5200, 8800, 15000, 25000, 65000, 150000];
+      const baseTable = [
+        1000,   // Ante I - Boss I
+        1800,   // Ante I - Boss II
+        3000,   // Ante I - Boss III
+        5200,   // Ante II - Boss I
+        8800,   // Ante II - Boss II
+        15000,  // Ante II - Boss III
+        25000,  // Ante III - Boss I
+        65000,  // Ante III - Boss II
+        150000  // Ante III - Boss III
+      ];
 
       let rawTarget;
       if (stepIndex < baseTable.length) {
@@ -1551,140 +1736,108 @@
       const target = Math.round(rawTarget / roundStep) * roundStep;
 
       const tierName = m === 1 ? 'MINIBOSS I' : m === 2 ? 'MEDIUM BOSS II' : 'BOSS FINALE III';
+      const rewardPts = m === 1 ? 2 : m === 2 ? 3 : 4;
       const isFinalBoss = m === 3;
-      const rewardPts = isFinalBoss ? 3 : 2;
 
       return {
         ante: a,
-        anteRoman: toRoman(a),
         manche: m,
         roman: toRoman(m),
+        anteRoman: toRoman(a),
         name,
         tierName,
         target,
-        isFinalBoss,
-        rewardPts
+        rewardPts,
+        isFinalBoss
       };
     }
 
-    const TABLE_W = 458;
-    const TABLE_H = 684;
+    /**
+     * =========================================================================
+     * CONFIGURAZIONE CANVAS & FISICA 2D DEL FLIPPER (ALLUNGATO IN ALTO)
+     * =========================================================================
+     */
     const canvas = document.getElementById('pinball-canvas');
     const ctx = canvas.getContext('2d');
 
+    const TABLE_W = 446;
+    const TABLE_H = 680;
+    const NORMAL_BALL_RADIUS = 8;
+    const GIANT_BALL_RADIUS = 13;
+
     function resizeCanvas() {
-      if (!canvas) return;
       const parent = canvas.parentElement;
-      const availW = parent ? parent.clientWidth : window.innerWidth;
-      const availH = parent ? parent.clientHeight : window.innerHeight;
+      if (!parent) return;
+      const rect = parent.getBoundingClientRect();
+      const availW = Math.max(220, rect.width - 8);
+      const availH = Math.max(280, rect.height - 8);
+
       const aspect = TABLE_W / TABLE_H;
-
-      let targetW = Math.max(240, availW - 12);
-      let targetH = targetW / aspect;
-
-      if (targetH > Math.max(280, availH - 12)) {
-        targetH = Math.max(280, availH - 12);
-        targetW = targetH * aspect;
+      let drawW = availW;
+      let drawH = drawW / aspect;
+      if (drawH > availH) {
+        drawH = availH;
+        drawW = drawH * aspect;
       }
 
+      canvas.style.width = `${Math.floor(drawW)}px`;
+      canvas.style.height = `${Math.floor(drawH)}px`;
       canvas.width = TABLE_W;
       canvas.height = TABLE_H;
-      canvas.style.width = `${Math.floor(targetW)}px`;
-      canvas.style.height = `${Math.floor(targetH)}px`;
     }
 
-    window.addEventListener('resize', () => {
-      resizeCanvas();
-      if (gameState.phase === 'SKILL_TREE') {
-        drawTreeConnections();
-      }
-    });
+    window.addEventListener('resize', resizeCanvas);
 
     const ball = {
       x: 415,
       y: 572,
       vx: 0,
       vy: 0,
-      radius: 8,
-      baseRadius: 8,
-      giantActive: false,
-      giantTimer: 0,
-      giantStallTimer: 0,
+      radius: NORMAL_BALL_RADIUS,
       inLane: true,
       waitingOnPlunger: true,
       inTunnel: false,
       tunnelTimer: 0,
       onRamp: false,
-      rampProgress: 0
+      rampProgress: 0,
+      giantActive: false,
+      giantStallTimer: 0,
+      giantSafetyTimer: 0
     };
+
     let extraBalls = [];
 
-    const laserBarriers = [
-      { x1: 112, y1: 174, x2: 150, y2: 174, active: true, phase: 0, period: 3.4, duty: 0.62 },
-      { x1: 274, y1: 174, x2: 312, y2: 174, active: true, phase: 1.7, period: 3.4, duty: 0.62 },
-      { x1: 184, y1: 322, x2: 240, y2: 322, active: true, phase: 0.8, period: 3.8, duty: 0.58 }
-    ];
-
-    function getActiveTableBallCount() {
-      const mainActive = (!ball.waitingOnPlunger && !ball.inTunnel && !gameState.ballDraining) ? 1 : 0;
-      return mainActive + extraBalls.length;
-    }
-
-    function setGiantBallState(enabled, radiusPx = 13.5) {
-      if (enabled) {
-        // Verifica che il raggio non ecceda la larghezza della corsia di lancio (432 - 398 = 34px -> max raggio 15.5px)
-        const safeRadius = Math.min(15.2, Math.max(11, radiusPx));
-        ball.giantActive = true;
-        ball.radius = safeRadius;
-        ball.giantTimer = 26.0;
-        ball.giantStallTimer = 0;
-        if (ball.inLane) {
-          ball.x = Math.min(432 - ball.radius - 1, Math.max(398 + ball.radius + 1, 415));
-        }
-      } else {
-        ball.giantActive = false;
-        ball.radius = ball.baseRadius;
-        ball.giantTimer = 0;
-        ball.giantStallTimer = 0;
-      }
-    }
-
-    function spawnGreenMultiball() {
-      const maxSimultaneous = gameState.skills.greenMultiball >= 2 ? 3 : 2;
-      let spawned = 0;
-
-      while (getActiveTableBallCount() < maxSimultaneous) {
-        const angle = -Math.PI * 0.2 - Math.random() * Math.PI * 0.6;
-        const speed = 390 + Math.random() * 115;
-        const spawnX = 148 + Math.random() * 130;
-        const spawnY = 230 + Math.random() * 85;
-
-        extraBalls.push({
-          x: spawnX,
-          y: spawnY,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 135,
-          radius: 8,
-          inTunnel: false,
-          tunnelTimer: 0,
-          trail: []
-        });
-        spawned++;
-      }
-
-      if (spawned > 0) {
-        audio.playMultiballSpawn();
-        showBanner(`MULTIPALLA VERDE! (${getActiveTableBallCount()} PALLE)`);
-        spawnShockwave(ball.x, ball.y, '#4ade80', 52);
-        spawnParticles(ball.x, ball.y, '#4ade80', 20);
-      }
-    }
-
-    const plunger = { x: 415, baseY: 586, maxPull: 64, pull: 0, charging: false };
+    const plunger = {
+      x: 415,
+      baseY: 586,
+      maxPull: 64,
+      pull: 0,
+      charging: false
+    };
 
     const flippers = [
-      { side: 'left', px: 94, py: 594, length: 76, restAngle: 0.40, activeAngle: -0.48, angle: 0.40, angularVel: 0, pressed: false },
-      { side: 'right', px: 330, py: 594, length: 76, restAngle: Math.PI - 0.40, activeAngle: Math.PI + 0.48, angle: Math.PI - 0.40, angularVel: 0, pressed: false }
+      {
+        side: 'left',
+        px: 94,
+        py: 594,
+        length: 76,
+        restAngle: 0.40,
+        activeAngle: -0.48,
+        angle: 0.40,
+        angularVel: 0,
+        pressed: false
+      },
+      {
+        side: 'right',
+        px: 330,
+        py: 594,
+        length: 76,
+        restAngle: Math.PI - 0.40,
+        activeAngle: Math.PI + 0.48,
+        angle: Math.PI - 0.40,
+        angularVel: 0,
+        pressed: false
+      }
     ];
 
     const bumpers = [
@@ -1703,10 +1856,23 @@
       entryX: 76,
       entryY: 360,
       entryRadius: 22,
-      path: [{ x: 76, y: 360 }, { x: 52, y: 245 }, { x: 62, y: 108 }, { x: 128, y: 68 }, { x: 204, y: 66 }, { x: 248, y: 94 }]
+      path: [
+        { x: 76, y: 360 },
+        { x: 52, y: 245 },
+        { x: 62, y: 108 },
+        { x: 128, y: 68 },
+        { x: 204, y: 66 },
+        { x: 248, y: 94 }
+      ]
     };
 
-    const tunnel = { inX: 350, inY: 344, outX: 88, outY: 142, radius: 18 };
+    const tunnel = {
+      inX: 350,
+      inY: 344,
+      outX: 88,
+      outY: 142,
+      radius: 18
+    };
 
     const walls = [
       { x1: 26, y1: 664, x2: 26, y2: 38 },
@@ -1726,6 +1892,22 @@
       { x1: 360, y1: 552, x2: 330, y2: 594 }
     ];
 
+    // Barriere laser stile Jetpack Joyride attive dall'Ante IV+
+    const laserBarriers = [
+      { x1: 110, y1: 190, x2: 182, y2: 190, period: 4.4, phase: 0.0, activeRatio: 0.42 },
+      { x1: 242, y1: 260, x2: 316, y2: 260, period: 4.4, phase: 1.5, activeRatio: 0.42 },
+      { x1: 162, y1: 416, x2: 262, y2: 416, period: 5.0, phase: 2.9, activeRatio: 0.38 }
+    ];
+    let laserClock = 0;
+
+    function getLaserState(laser) {
+      const cyclePos = ((laserClock + laser.phase) % laser.period) / laser.period;
+      const warnStart = 1 - laser.activeRatio - 0.16;
+      if (cyclePos >= 1 - laser.activeRatio) return 'ACTIVE';
+      if (cyclePos >= warnStart) return 'WARNING';
+      return 'OFF';
+    }
+
     let pellets = [];
     let goldSpheres = [];
     let greenSpheres = [];
@@ -1734,55 +1916,6 @@
     let shockwaves = [];
     let ballTrail = [];
     let hitstopTimer = 0;
-    let laserClock = 0;
-
-    function updateLasers(dt) {
-      laserClock += dt;
-      laserBarriers.forEach((l) => {
-        const t = ((laserClock + l.phase) % l.period) / l.period;
-        l.active = t < l.duty;
-      });
-    }
-
-    function checkLaserCollision(b) {
-      if (gameState.ante < 4 || b.inLane || b.inTunnel || gameState.ballDraining) return false;
-      for (let i = 0; i < laserBarriers.length; i++) {
-        const l = laserBarriers[i];
-        if (!l.active) continue;
-        const cp = closestPointOnSegment(b.x, b.y, l.x1, l.y1, l.x2, l.y2);
-        const dist = Math.hypot(b.x - cp.x, b.y - cp.y);
-        if (dist < b.radius + 3.5) {
-          return { hit: true, x: cp.x, y: cp.y };
-        }
-      }
-      return false;
-    }
-
-    function destroyPrimaryBallByLaser(hx, hy) {
-      if (gameState.ballDraining) return;
-      audio.playLaserZap();
-      spawnShockwave(hx, hy, '#ef4444', 54);
-      spawnParticles(hx, hy, '#f87171', 22);
-      spawnFloatingText(hx, hy - 14, 'LASER!', '#ff4747');
-      showBanner('PALLINA DISTRUTTA DAL LASER!');
-
-      if (extraBalls.length > 0) {
-        const promoted = extraBalls.shift();
-        ball.x = promoted.x;
-        ball.y = promoted.y;
-        ball.vx = promoted.vx;
-        ball.vy = promoted.vy;
-        ball.inLane = false;
-        ball.waitingOnPlunger = false;
-        ball.inTunnel = false;
-        ball.onRamp = false;
-        ballTrail = promoted.trail || [];
-        updateHUD();
-        return;
-      }
-
-      handleBallDrain();
-    }
 
     function initCollectibles() {
       pellets = [];
@@ -1831,7 +1964,12 @@
         });
       });
 
-      if (gameState.skills.greenOrbsUnlock >= 1) {
+      const hasAnyGreenSkill =
+        gameState.skills.greenOrbsUnlock >= 1 ||
+        gameState.skills.greenMultiball >= 1 ||
+        gameState.skills.giantGreenBall >= 1;
+
+      if (hasAnyGreenSkill) {
         const greenCoords = [
           { x: 212, y: 116 },
           { x: 108, y: 256 },
@@ -1853,22 +1991,52 @@
       }
     }
 
+    function setGiantBallState(active) {
+      ball.giantActive = active;
+      ball.radius = active ? GIANT_BALL_RADIUS : NORMAL_BALL_RADIUS;
+      ball.giantStallTimer = 0;
+      ball.giantSafetyTimer = active ? 24.0 : 0;
+    }
+
+    function spawnGreenExtraBalls() {
+      const mbLvl = gameState.skills.greenMultiball || 0;
+      if (mbLvl <= 0) return false;
+      const maxTotalBalls = mbLvl >= 2 ? 3 : 2;
+      const currentActive = (gameState.ballDraining ? 0 : 1) + extraBalls.length;
+      const toSpawn = Math.max(0, maxTotalBalls - currentActive);
+      if (toSpawn <= 0) return false;
+
+      for (let i = 0; i < toSpawn; i++) {
+        const angleSpread = (i === 0 ? -1 : 1) * (0.45 + Math.random() * 0.35);
+        const speed = 380 + Math.random() * 90;
+        extraBalls.push({
+          x: Math.max(55, Math.min(370, ball.x + (i === 0 ? -14 : 14))),
+          y: Math.max(85, Math.min(460, ball.y - 8)),
+          vx: Math.sin(angleSpread) * speed,
+          vy: -Math.abs(Math.cos(angleSpread) * speed),
+          radius: NORMAL_BALL_RADIUS,
+          trail: []
+        });
+      }
+      return true;
+    }
+
     function resetBallToPlunger() {
       ball.x = 415;
       ball.y = 572;
       ball.vx = 0;
       ball.vy = 0;
-      setGiantBallState(false);
       ball.inLane = true;
       ball.waitingOnPlunger = true;
       ball.inTunnel = false;
       ball.tunnelTimer = 0;
       ball.onRamp = false;
       ball.rampProgress = 0;
+      setGiantBallState(false);
+      extraBalls = [];
       plunger.pull = 0;
       plunger.charging = false;
       ballTrail = [];
-      extraBalls = [];
     }
 
     function releasePlunger() {
@@ -1889,16 +2057,46 @@
       }
       plunger.charging = false;
       plunger.pull = 0;
+      updateHUD();
     }
 
+    /**
+     * =========================================================================
+     * FEEDBACK VISIVO CONTAPUNTI & CONTROLLO OBIETTIVO TIRO
+     * =========================================================================
+     */
     function triggerScoreBoxPop(boxId, deltaId, text) {
       const box = document.getElementById(boxId);
       const delta = document.getElementById(deltaId);
-      if (box) {
-        box.classList.remove('score-pop-blue', 'score-pop-red');
-        void box.offsetWidth;
-        box.classList.add(boxId === 'chips-box' ? 'score-pop-blue' : 'score-pop-red');
+
+      if (boxId === 'mult-box') {
+        if (box) {
+          box.classList.remove('mult-box-pulse');
+          void box.offsetWidth;
+          box.classList.add('mult-box-pulse');
+        }
+        const sweep = document.getElementById('mult-sweep-bar');
+        if (sweep) {
+          sweep.classList.remove('mult-sweep-active');
+          void sweep.offsetWidth;
+          sweep.classList.add('mult-sweep-active');
+        }
+        const xOp = document.getElementById('x-operator-badge');
+        if (xOp) {
+          xOp.classList.remove('x-operator-kick');
+          void xOp.offsetWidth;
+          xOp.classList.add('x-operator-kick');
+        }
+        gameState.multPulseBoost = 0.38;
+      } else if (boxId === 'chips-box') {
+        if (box) {
+          box.classList.remove('score-pop-blue');
+          void box.offsetWidth;
+          box.classList.add('score-pop-blue');
+        }
+        gameState.chipsPulseBoost = 0.24;
       }
+
       if (delta && text) {
         delta.textContent = text;
         delta.classList.remove('delta-anim');
@@ -1911,6 +2109,8 @@
       const box = document.getElementById('total-score-box');
       const diamond = document.getElementById('total-score-diamond');
       const badge = document.getElementById('total-score-bank-badge');
+
+      gameState.totalPulseBoost = mode === 'bank' ? 0.34 : 0.22;
 
       if (box) {
         box.classList.remove('total-score-surge', 'total-score-bank');
@@ -1935,6 +2135,101 @@
       return gameState.bankedScore + (gameState.chips * gameState.mult);
     }
 
+    function getShotFireRatio() {
+      const enc = getCurrentEncounter();
+      const shotScore = gameState.chips * gameState.mult;
+      return shotScore / Math.max(1, enc.target);
+    }
+
+    function checkOneShotFireState(spawnCelebration = false) {
+      const fireRatio = getShotFireRatio();
+      if (fireRatio >= 1.0) {
+        if (!gameState.oneShotFireTriggeredThisShot) {
+          gameState.oneShotFireTriggeredThisShot = true;
+          if (spawnCelebration) {
+            showBanner('OBIETTIVO RAGGIUNTO!');
+          }
+        }
+      } else if (fireRatio < 0.35) {
+        gameState.oneShotFireTriggeredThisShot = false;
+      }
+    }
+
+    function applyDynamicScoreScaling(dt = 0) {
+      if (dt > 0) {
+        gameState.multPulseBoost = Math.max(0, gameState.multPulseBoost - dt * 1.9);
+        gameState.chipsPulseBoost = Math.max(0, gameState.chipsPulseBoost - dt * 1.6);
+        gameState.totalPulseBoost = Math.max(0, gameState.totalPulseBoost - dt * 1.6);
+      }
+
+      const total = getLiveRoundTotal();
+      const chips = gameState.chips;
+      const mult = gameState.mult;
+
+      // Ingrandimento progressivo dei numeri + impulso elastico quando aumentano
+      const baseTotalScale = Math.min(1.28, 1 + Math.log10(Math.max(1, total)) * 0.048);
+      const baseChipsScale = Math.min(1.26, 1 + Math.log10(Math.max(1, chips)) * 0.046);
+      const baseMultScale = Math.min(1.42, 1 + Math.max(0, mult - 1) * 0.032);
+
+      const totalScale = Math.min(1.45, baseTotalScale + gameState.totalPulseBoost);
+      const chipsScale = Math.min(1.42, baseChipsScale + gameState.chipsPulseBoost);
+      const multScale = Math.min(1.68, baseMultScale + gameState.multPulseBoost);
+
+      const totalEl = document.getElementById('hud-total-score');
+      const chipsEl = document.getElementById('hud-chips');
+      const multEl = document.getElementById('hud-mult');
+      const mTotalEl = document.getElementById('mobile-hud-total-score');
+      const mChipsEl = document.getElementById('mobile-hud-chips');
+      const mMultEl = document.getElementById('mobile-hud-mult');
+      const mSideMultEl = document.getElementById('mobile-side-mult');
+
+      if (totalEl) totalEl.style.transform = `scale(${totalScale.toFixed(3)})`;
+      if (chipsEl) chipsEl.style.transform = `scale(${chipsScale.toFixed(3)})`;
+      if (multEl) {
+        multEl.style.transform = `scale(${multScale.toFixed(3)})`;
+        multEl.style.color = mult >= 15 ? '#fde047' : mult >= 8 ? '#f5d0fe' : mult >= 4 ? '#fda4af' : '#f5e1e1';
+      }
+      if (mTotalEl) mTotalEl.style.transform = `scale(${Math.min(1.22, totalScale).toFixed(3)})`;
+      if (mChipsEl) mChipsEl.style.transform = `scale(${Math.min(1.20, chipsScale).toFixed(3)})`;
+      if (mMultEl) mMultEl.style.transform = `scale(${Math.min(1.36, multScale).toFixed(3)})`;
+      if (mSideMultEl) mSideMultEl.style.transform = `scale(${Math.min(1.38, multScale).toFixed(3)})`;
+
+      // Aggiornamento stile progressivo del riquadro Moltiplicatore
+      const multBox = document.getElementById('mult-box');
+      const mMultBox = document.getElementById('mobile-mult-box');
+      const mSideMultBox = document.getElementById('mobile-side-mult-box');
+      const tierTag = document.getElementById('mult-tier-tag');
+
+      let tierClass = 'mult-tier-1';
+      let tierText = 'BASE';
+      let tierTextColor = '#a66b6b';
+
+      if (mult >= 15) {
+        tierClass = 'mult-tier-4';
+        tierText = 'ESTREMO';
+        tierTextColor = '#fde047';
+      } else if (mult >= 8) {
+        tierClass = 'mult-tier-3';
+        tierText = 'OVERDRIVE';
+        tierTextColor = '#f0abfc';
+      } else if (mult >= 4) {
+        tierClass = 'mult-tier-2';
+        tierText = 'COMBO';
+        tierTextColor = '#fda4af';
+      }
+
+      [multBox, mMultBox, mSideMultBox].forEach((el) => {
+        if (!el) return;
+        el.classList.remove('mult-tier-1', 'mult-tier-2', 'mult-tier-3', 'mult-tier-4');
+        el.classList.add(tierClass);
+      });
+
+      if (tierTag) {
+        tierTag.textContent = tierText;
+        tierTag.style.color = tierTextColor;
+      }
+    }
+
     function addChips(amount, x, y, color = '#7cc4ff', labelOverride = null) {
       let finalAmt = Math.round(amount);
 
@@ -1948,6 +2243,16 @@
         spawnFloatingText(x, y - 16, 'FORTUNA 2X!', '#fde047');
       }
 
+      if (getShotFireRatio() >= 0.5 && tryTriggerSkill('infernoCore')) {
+        finalAmt += gameState.skills.infernoCore * 180;
+        color = '#fb923c';
+      }
+
+      if (gameState.oneShotFireTriggeredThisShot && tryTriggerSkill('dragonBreath')) {
+        finalAmt += gameState.skills.dragonBreath * 350;
+        color = '#fb7185';
+      }
+
       gameState.chips = Math.max(0, gameState.chips + finalAmt);
       const sign = finalAmt >= 0 ? '+' : '';
       spawnFloatingText(x, y, labelOverride || `${sign}${finalAmt}`, color);
@@ -1955,17 +2260,19 @@
       if (Math.abs(finalAmt) >= 250) {
         triggerTotalScoreEffect('surge');
       }
+      checkOneShotFireState(true);
       updateHUD();
     }
 
-    function addMult(amount, x, y, color = '#ff9999') {
+    function addMult(amount, x, y, color = '#fde047') {
       const finalMult = Math.round(amount);
       if (finalMult === 0) return;
       gameState.mult = Math.max(1, gameState.mult + finalMult);
       const sign = finalMult >= 0 ? '+' : '';
-      spawnFloatingText(x, y - 12, `${sign}${finalMult}x`, color);
+      spawnFloatingText(x, y - 14, `${sign}${finalMult}x`, color);
       triggerScoreBoxPop('mult-box', 'mult-delta', `${sign}${finalMult}x`);
       triggerTotalScoreEffect('surge');
+      checkOneShotFireState(true);
       updateHUD();
     }
 
@@ -1982,6 +2289,8 @@
       gameState.chips = 0;
       gameState.mult = 1 + (gameState.skills.royalMultiplier * 3);
       gameState.pelletComboCounter = 0;
+      gameState.oneShotFireTriggeredThisShot = false;
+      checkOneShotFireState(false);
       updateHUD();
       return shotGain;
     }
@@ -1992,62 +2301,119 @@
         const diff = realTotal - gameState.displayedTotalScore;
         const step = Math.sign(diff) * Math.max(1, Math.ceil(Math.abs(diff) * Math.min(1, dt * 14)));
         gameState.displayedTotalScore += step;
+        const formatted = gameState.displayedTotalScore.toLocaleString('it-IT');
         const totalEl = document.getElementById('hud-total-score');
-        if (totalEl) {
-          totalEl.textContent = gameState.displayedTotalScore.toLocaleString('it-IT');
-        }
-        const mobTotalEl = document.getElementById('mobile-hud-total-score');
-        if (mobTotalEl) {
-          mobTotalEl.textContent = gameState.displayedTotalScore.toLocaleString('it-IT');
-        }
+        const mTotalEl = document.getElementById('mobile-hud-total-score');
+        if (totalEl) totalEl.textContent = formatted;
+        if (mTotalEl) mTotalEl.textContent = formatted;
       }
+      applyDynamicScoreScaling(dt);
+    }
+
+    function skipCurrentBossWithMoney() {
+      if (gameState.phase !== 'PLAYING') return;
+      if (gameState.skills.skipBoss < 1 || gameState.skipBossUsed || gameState.money < 20) return;
+
+      gameState.money -= 20;
+      gameState.skipBossUsed = true;
+      extraBalls = [];
+      setGiantBallState(false);
+      audio.playCarriageReturn();
+      const enc = getCurrentEncounter();
+      const totalScore = Math.max(getLiveRoundTotal(), enc.target);
+      gameState.bankedScore = totalScore;
+      gameState.chips = 0;
+      updateHUD();
+      showBanner(`BOSS ${enc.roman} SALTATO (-$20)!`);
+      openRoundSummary(enc, totalScore, 0);
     }
 
     function updateHUD() {
       const enc = getCurrentEncounter();
       const totalScore = getLiveRoundTotal();
+      const targetReached = totalScore >= enc.target;
 
-      document.getElementById('hud-chips').textContent = gameState.chips.toLocaleString('it-IT');
-      document.getElementById('hud-mult').textContent = gameState.mult.toLocaleString('it-IT');
+      const chipsFormatted = gameState.chips.toLocaleString('it-IT');
+      const multFormatted = gameState.mult.toLocaleString('it-IT');
+
+      document.getElementById('hud-chips').textContent = chipsFormatted;
+      document.getElementById('hud-mult').textContent = multFormatted;
       document.getElementById('hud-balls').textContent = `${Math.max(0, gameState.ballsRemaining)}/${gameState.maxBallsPerRound}`;
       document.getElementById('hud-upgrade-pts').textContent = gameState.upgradePoints;
       document.getElementById('hud-crowns').textContent = gameState.crowns;
-      const moneyEl = document.getElementById('hud-money');
-      if (moneyEl) moneyEl.textContent = `$${gameState.money}`;
-      const anteEl = document.getElementById('hud-ante');
-      if (anteEl) anteEl.textContent = `${toRoman(gameState.ante)}/VIII`;
-      const mancheEl = document.getElementById('hud-manche');
-      if (mancheEl) mancheEl.textContent = `${toRoman(gameState.manche)} / III`;
+      document.getElementById('hud-money').textContent = `$${gameState.money}`;
+      document.getElementById('hud-ante').textContent = `${toRoman(gameState.ante)}/VIII`;
+      document.getElementById('hud-manche').textContent = `${toRoman(gameState.manche)} / III`;
 
-      const mobChipsEl = document.getElementById('mobile-hud-chips');
-      if (mobChipsEl) mobChipsEl.textContent = gameState.chips.toLocaleString('it-IT');
-      const mobMultEl = document.getElementById('mobile-hud-mult');
-      if (mobMultEl) mobMultEl.textContent = `${gameState.mult.toLocaleString('it-IT')}x`;
-      const mobSideMultEl = document.getElementById('mobile-side-mult');
-      if (mobSideMultEl) mobSideMultEl.textContent = `${gameState.mult.toLocaleString('it-IT')}x`;
-      const mobMoneyEl = document.getElementById('mobile-hud-money');
-      if (mobMoneyEl) mobMoneyEl.textContent = `${gameState.money}`;
-      const mobTotalEl = document.getElementById('mobile-hud-total-score');
-      if (mobTotalEl) mobTotalEl.textContent = gameState.displayedTotalScore.toLocaleString('it-IT');
-      const mobPlungerHint = document.getElementById('mobile-plunger-hint');
-      if (mobPlungerHint) {
-        mobPlungerHint.textContent = ball.waitingOnPlunger ? 'TIRO' : 'ATTIVO';
+      // Aggiornamento HUD compatto Mobile
+      const mChips = document.getElementById('mobile-hud-chips');
+      const mMult = document.getElementById('mobile-hud-mult');
+      const mSideMult = document.getElementById('mobile-side-mult');
+      const mMoney = document.getElementById('mobile-hud-money');
+      const mPlungerHint = document.getElementById('mobile-plunger-hint');
+      if (mChips) mChips.textContent = chipsFormatted;
+      if (mMult) mMult.textContent = `${multFormatted}x`;
+      if (mSideMult) mSideMult.textContent = `${multFormatted}x`;
+      if (mMoney) mMoney.textContent = gameState.money;
+      if (mPlungerHint) {
+        mPlungerHint.textContent = ball.waitingOnPlunger ? 'TIRO' : 'DX';
+        mPlungerHint.style.color = ball.waitingOnPlunger ? '#fde047' : '#d6cec2';
+      }
+
+      applyDynamicScoreScaling(0);
+
+      // Pulsante Salta Boss ($20)
+      const skipBtn = document.getElementById('btn-skip-boss');
+      if (skipBtn) {
+        if (gameState.skills.skipBoss >= 1 && !gameState.skipBossUsed) {
+          skipBtn.classList.remove('hidden');
+          skipBtn.disabled = gameState.money < 20;
+          skipBtn.textContent = gameState.money >= 20
+            ? '⏭ SALTA BOSS ($20)'
+            : `⏭ SALTA BOSS ($${gameState.money}/$20)`;
+        } else {
+          skipBtn.classList.add('hidden');
+        }
       }
 
       document.getElementById('boss-tier-label').textContent = enc.tierName;
       document.getElementById('boss-ante-roman').textContent = `ANTE ${enc.anteRoman}`;
       document.getElementById('boss-name').textContent = enc.name;
-      document.getElementById('boss-target').textContent = enc.target.toLocaleString('it-IT');
+      document.getElementById('boss-target').textContent = targetReached
+        ? `✓ ${enc.target.toLocaleString('it-IT')}`
+        : enc.target.toLocaleString('it-IT');
       document.getElementById('boss-reward-badge').textContent = enc.isFinalBoss
         ? `PREMIO: +${enc.rewardPts} PT & 1 SIGILLO ◆`
         : `PREMIO: +${enc.rewardPts} PT VITTORIA`;
 
-      const skipBtn = document.getElementById('btn-skip-boss-hud');
-      if (skipBtn) {
-        const canShowSkip = gameState.skills.skipBoss >= 1 && !gameState.skipBossUsed && gameState.phase === 'PLAYING';
-        skipBtn.classList.toggle('hidden', !canShowSkip);
-        skipBtn.disabled = gameState.money < 20;
-        skipBtn.style.opacity = gameState.money >= 20 ? '1' : '0.45';
+      const badge = document.getElementById('boss-badge');
+      const romanNumEl = document.getElementById('boss-roman-numeral');
+      const badgeSub = document.getElementById('boss-badge-sub');
+      const bossCard = document.getElementById('boss-card');
+
+      romanNumEl.textContent = enc.roman;
+      romanNumEl.classList.remove('boss-roman-glow');
+      canvas.classList.remove('boss-table-glow');
+
+      if (enc.manche === 1) {
+        bossCard.className = 'grit-box crt-bezel p-2.5 sm:p-3.5 border-[#3b2c1d] bg-[#0e0d0c]';
+        badge.className = 'w-12 h-12 sm:w-[72px] sm:h-[72px] bg-[#142029] border-2 border-[#476478] shadow-[2px_2px_0_#000] flex flex-col items-center justify-center shrink-0 text-center';
+        romanNumEl.className = 'font-pixel font-bold text-xl sm:text-3xl text-[#8ab4d0] leading-none';
+        badgeSub.textContent = 'BOSS';
+        badgeSub.className = 'font-pixel text-[9px] sm:text-[11px] text-[#7a9bb0] leading-tight mt-1';
+      } else if (enc.manche === 2) {
+        bossCard.className = 'grit-box crt-bezel p-2.5 sm:p-3.5 border-[#5c4321] bg-[#120f0c]';
+        badge.className = 'w-12 h-12 sm:w-[72px] sm:h-[72px] bg-[#261e13] border-2 border-[#8c6223] shadow-[2px_2px_0_#000] flex flex-col items-center justify-center shrink-0 text-center';
+        romanNumEl.className = 'font-yellow-legible text-2xl sm:text-4xl text-[#fde047] leading-none';
+        badgeSub.textContent = 'BOSS';
+        badgeSub.className = 'font-yellow-legible text-[10px] sm:text-xs text-[#fde047] leading-tight mt-1';
+      } else {
+        bossCard.className = 'grit-box crt-bezel p-2.5 sm:p-3.5 border-[#8f2424] bg-[#170b0b]';
+        badge.className = 'w-12 h-12 sm:w-[72px] sm:h-[72px] bg-[#2e0d0d] border-2 border-[#dc2626] boss-roman-glow flex flex-col items-center justify-center shrink-0 text-center';
+        romanNumEl.className = 'font-pixel font-bold text-xl sm:text-3xl text-[#ff4747] boss-roman-glow leading-none border-0 shadow-none';
+        badgeSub.textContent = 'FINALE';
+        badgeSub.className = 'font-pixel text-[9px] sm:text-[11px] text-[#fca5a5] leading-tight mt-1';
+        canvas.classList.add('boss-table-glow');
       }
 
       const steps = [
@@ -2063,9 +2429,11 @@
           s.el.className = 'py-1 text-center bg-[#121f17] border border-[#2a7a58] text-[#59b38c] font-bold';
         } else if (s.num === gameState.manche) {
           s.el.textContent = s.roman;
-          s.el.className = s.num === 3
-            ? 'py-1 text-center bg-[#330d0d] border border-[#dc2626] text-[#ff4747] font-bold boss-roman-glow'
-            : 'py-1 text-center bg-[#261414] border border-[#8c2b2b] text-[#e0b865] font-bold';
+          if (s.num === 3) {
+            s.el.className = 'py-1 text-center bg-[#330d0d] border border-[#dc2626] text-[#ff4747] font-bold boss-roman-glow';
+          } else {
+            s.el.className = 'py-1 text-center bg-[#261414] border border-[#8c2b2b] font-yellow-legible text-[#fde047]';
+          }
         } else {
           s.el.textContent = s.roman;
           s.el.className = s.num === 3
@@ -2091,6 +2459,15 @@
         curseBanner.classList.add('hidden');
       }
 
+      const laserBanner = document.getElementById('laser-warning-banner');
+      if (laserBanner) {
+        if (gameState.ante >= 4) {
+          laserBanner.classList.remove('hidden');
+        } else {
+          laserBanner.classList.add('hidden');
+        }
+      }
+
       const powerBanner = document.getElementById('active-power-banner');
       if (gameState.activeGreenPower) {
         powerBanner.classList.remove('hidden');
@@ -2110,6 +2487,9 @@
       if (enc.isFinalBoss) {
         gameState.crowns += 1;
       }
+      if (gameState.skills.pocketInterest > 0) {
+        gameState.money += gameState.skills.pocketInterest * 3;
+      }
       updateHUD();
 
       document.getElementById('summary-boss-title').textContent = `BOSS ${enc.roman}: ${enc.name}`;
@@ -2123,7 +2503,7 @@
 
       for (let i = 0; i < enc.rewardPts; i++) {
         const orb = document.createElement('div');
-        orb.className = 'victory-orb-pop w-11 h-11 rounded-full bg-gradient-to-br from-[#fce38a] via-[#d49b35] to-[#6e470b] border-2 border-[#fff3c4] shadow-[0_0_12px_rgba(212,155,53,0.6),2px_2px_0_#000] flex items-center justify-center font-pixel font-bold text-sm text-[#1a1103]';
+        orb.className = 'victory-orb-pop w-11 h-11 rounded-full bg-gradient-to-br from-[#fef08a] via-[#eab308] to-[#713f12] border-2 border-[#fffbeb] shadow-[0_0_12px_rgba(234,179,8,0.6),2px_2px_0_#000] flex items-center justify-center font-yellow-legible text-base text-[#1a1103]';
         orb.style.animationDelay = `${i * 0.14}s`;
         orb.textContent = '+1';
         container.appendChild(orb);
@@ -2144,6 +2524,11 @@
       document.getElementById('modal-round-summary').classList.remove('hidden');
     }
 
+    /**
+     * =========================================================================
+     * COSTELLAZIONE ABILITÀ A STELLA CON COLORI E EFFETTI PERSONALIZZATI
+     * =========================================================================
+     */
     function updateTreeTooltip(skillId) {
       const def = SKILL_DEFINITIONS[skillId];
       if (!def) return;
@@ -2198,7 +2583,7 @@
         gameState.skipBossUnlocked = true;
       }
 
-      if (skillId === 'greenOrbsUnlock' && gameState.phase === 'SKILL_TREE') {
+      if ((skillId === 'greenOrbsUnlock' || skillId === 'greenMultiball' || skillId === 'giantGreenBall') && gameState.phase === 'SKILL_TREE') {
         initCollectibles();
       }
 
@@ -2212,17 +2597,22 @@
       const lvl = gameState.skills[skillId] || 0;
       const isMax = lvl >= def.maxLevel;
       const cost = isMax ? 0 : def.costs[lvl];
-      const canAfford = !isMax && (def.currency === 'crown' ? gameState.crowns >= cost : gameState.upgradePoints >= cost);
+      const canAfford = !isMax && (def.currency === 'crown'
+        ? gameState.crowns >= cost
+        : gameState.upgradePoints >= cost);
 
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.dataset.skillId = skillId;
 
       let borderClass = 'border-[#332f29] bg-[#12110f]';
-      if (isMax) borderClass = 'border-[#2e8560] bg-[#0f1f18]';
-      else if (canAfford) borderClass = 'node-available bg-[#171410]';
+      if (isMax) {
+        borderClass = 'border-[#2e8560] bg-[#0f1f18]';
+      } else if (canAfford) {
+        borderClass = 'node-available bg-[#171410]';
+      }
 
-      btn.className = `node-appear relative w-16 h-16 sm:w-[72px] sm:h-[72px] border-2 ${borderClass} shadow-[3px_3px_0_#000] flex flex-col items-center justify-center transition-transform hover:scale-110 focus:outline-none ${extraClasses}`;
+      btn.className = `node-appear relative w-14 h-14 sm:w-[70px] sm:h-[70px] border-2 ${borderClass} shadow-[3px_3px_0_#000] flex flex-col items-center justify-center transition-transform hover:scale-110 focus:outline-none ${extraClasses}`;
       if (def.accent) {
         btn.style.borderColor = isMax ? def.accent : (canAfford ? def.accent : '#38322a');
         btn.style.boxShadow = (lvl > 0 || canAfford)
@@ -2232,7 +2622,7 @@
 
       btn.innerHTML = `
         ${def.icon}
-        <span class="absolute -bottom-2.5 px-1.5 py-0.5 bg-[#080807] border border-[#36312b] font-pixel text-[10px] leading-none ${isMax ? 'text-[#59b38c]' : 'text-[#d4ad63]'}" style="${def.accent && !isMax ? `color:${def.accent}` : ''}">
+        <span class="absolute -bottom-2.5 px-1.5 py-0.5 bg-[#080807] border border-[#36312b] font-yellow-legible text-[10px] leading-none ${isMax ? 'text-[#59b38c]' : 'text-[#fde047]'}" style="${def.accent && !isMax ? `color:${def.accent}` : ''}">
           ${isMax ? 'MAX' : `${lvl}/${def.maxLevel}`}
         </span>
       `;
@@ -2259,13 +2649,33 @@
       svg.innerHTML = '';
 
       const pairs = [
-        ['extraBalls', 'rampMastery'], ['extraBalls', 'tunnelEcho'], ['extraBalls', 'slingshotOverdrive'],
-        ['extraBalls', 'densePellets'], ['extraBalls', 'comboGears'], ['extraBalls', 'rustedMint'],
-        ['densePellets', 'pelletSynergy'], ['pelletSynergy', 'comboGears'], ['comboGears', 'goldenMultiplier'],
-        ['goldenMultiplier', 'rustedMint'], ['densePellets', 'bumperPower'], ['comboGears', 'flipperFrenzy'],
-        ['rustedMint', 'ballSaver'], ['ballSaver', 'skipBoss'], ['bumperPower', 'greenOrbsUnlock'],
-        ['greenOrbsUnlock', 'greenPowerMastery'], ['flipperFrenzy', 'luckyBallCrown'], ['flipperFrenzy', 'royalMultiplier'],
-        ['ballSaver', 'multiballEcho']
+        ['extraBalls', 'rampMastery'],
+        ['extraBalls', 'tunnelEcho'],
+        ['extraBalls', 'slingshotOverdrive'],
+        ['extraBalls', 'chainSpark'],
+        ['extraBalls', 'densePellets'],
+        ['extraBalls', 'comboGears'],
+        ['extraBalls', 'rustedMint'],
+        ['densePellets', 'pelletSynergy'],
+        ['pelletSynergy', 'comboGears'],
+        ['comboGears', 'goldenMultiplier'],
+        ['goldenMultiplier', 'rustedMint'],
+        ['rustedMint', 'midasMagnet'],
+        ['densePellets', 'bumperPower'],
+        ['comboGears', 'flipperFrenzy'],
+        ['flipperFrenzy', 'infernoCore'],
+        ['rustedMint', 'ballSaver'],
+        ['ballSaver', 'pocketInterest'],
+        ['ballSaver', 'skipBoss'],
+        ['bumperPower', 'greenOrbsUnlock'],
+        ['greenOrbsUnlock', 'greenPowerMastery'],
+        ['greenOrbsUnlock', 'greenMultiball'],
+        ['greenOrbsUnlock', 'giantGreenBall'],
+        ['flipperFrenzy', 'luckyBallCrown'],
+        ['flipperFrenzy', 'royalMultiplier'],
+        ['infernoCore', 'dragonBreath'],
+        ['ballSaver', 'multiballEcho'],
+        ['cosmicOrbit', 'phoenixRebirth']
       ];
 
       pairs.forEach(([fromId, toId]) => {
@@ -2303,15 +2713,22 @@
       container.innerHTML = '';
 
       const coreUnlocked = gameState.skills.extraBalls >= 1;
-      const midInvested = gameState.skills.densePellets >= 1 || gameState.skills.comboGears >= 1 || gameState.skills.rustedMint >= 1;
-      const upperInvested = gameState.skills.rampMastery >= 1 || gameState.skills.tunnelEcho >= 1 || gameState.skills.slingshotOverdrive >= 1;
+      const midInvested =
+        gameState.skills.densePellets >= 1 ||
+        gameState.skills.comboGears >= 1 ||
+        gameState.skills.rustedMint >= 1;
+      const upperInvested =
+        gameState.skills.rampMastery >= 1 ||
+        gameState.skills.tunnelEcho >= 1 ||
+        gameState.skills.slingshotOverdrive >= 1;
 
       if (coreUnlocked) {
         const topRow = document.createElement('div');
-        topRow.className = 'flex items-center justify-center gap-10 sm:gap-20';
+        topRow.className = 'flex flex-wrap items-center justify-center gap-6 sm:gap-14';
         topRow.appendChild(createSkillNodeElement('rampMastery'));
-        topRow.appendChild(createSkillNodeElement('tunnelEcho', '-translate-y-2'));
+        topRow.appendChild(createSkillNodeElement('tunnelEcho', '-translate-y-1.5'));
         topRow.appendChild(createSkillNodeElement('slingshotOverdrive'));
+        topRow.appendChild(createSkillNodeElement('chainSpark', '-translate-y-1.5'));
         container.appendChild(topRow);
       }
 
@@ -2322,21 +2739,24 @@
 
       if (coreUnlocked) {
         const midRow = document.createElement('div');
-        midRow.className = 'flex flex-wrap items-center justify-center gap-4 sm:gap-8';
+        midRow.className = 'flex flex-wrap items-center justify-center gap-3 sm:gap-6';
         midRow.appendChild(createSkillNodeElement('densePellets'));
         midRow.appendChild(createSkillNodeElement('pelletSynergy', 'scale-90'));
         midRow.appendChild(createSkillNodeElement('comboGears'));
         midRow.appendChild(createSkillNodeElement('goldenMultiplier', 'scale-90'));
         midRow.appendChild(createSkillNodeElement('rustedMint'));
+        midRow.appendChild(createSkillNodeElement('midasMagnet', 'scale-95'));
         container.appendChild(midRow);
       }
 
       if (coreUnlocked && (midInvested || upperInvested)) {
         const lowRow = document.createElement('div');
-        lowRow.className = 'flex flex-wrap items-center justify-center gap-8 sm:gap-16';
+        lowRow.className = 'flex flex-wrap items-center justify-center gap-5 sm:gap-10';
         lowRow.appendChild(createSkillNodeElement('bumperPower'));
         lowRow.appendChild(createSkillNodeElement('flipperFrenzy'));
+        lowRow.appendChild(createSkillNodeElement('infernoCore'));
         lowRow.appendChild(createSkillNodeElement('ballSaver'));
+        lowRow.appendChild(createSkillNodeElement('pocketInterest'));
         lowRow.appendChild(createSkillNodeElement('skipBoss'));
         container.appendChild(lowRow);
       }
@@ -2349,6 +2769,9 @@
         gameState.skills.luckyBallCrown > 0 ||
         gameState.skills.royalMultiplier > 0 ||
         gameState.skills.multiballEcho > 0 ||
+        gameState.skills.dragonBreath > 0 ||
+        gameState.skills.cosmicOrbit > 0 ||
+        gameState.skills.phoenixRebirth > 0 ||
         (midInvested && upperInvested);
 
       if (coreUnlocked && crownUnlocked) {
@@ -2358,16 +2781,19 @@
         container.appendChild(divider);
 
         const crownRow = document.createElement('div');
-        crownRow.className = 'flex flex-wrap items-center justify-center gap-8 sm:gap-14';
+        crownRow.className = 'flex flex-wrap items-center justify-center gap-4 sm:gap-8';
         crownRow.appendChild(createSkillNodeElement('greenOrbsUnlock'));
         if (gameState.skills.greenOrbsUnlock >= 1) {
           crownRow.appendChild(createSkillNodeElement('greenPowerMastery'));
-          crownRow.appendChild(createSkillNodeElement('greenMultiball'));
-          crownRow.appendChild(createSkillNodeElement('giantGreenBall'));
         }
+        crownRow.appendChild(createSkillNodeElement('greenMultiball'));
+        crownRow.appendChild(createSkillNodeElement('giantGreenBall'));
         crownRow.appendChild(createSkillNodeElement('luckyBallCrown'));
         crownRow.appendChild(createSkillNodeElement('royalMultiplier'));
         crownRow.appendChild(createSkillNodeElement('multiballEcho'));
+        crownRow.appendChild(createSkillNodeElement('dragonBreath'));
+        crownRow.appendChild(createSkillNodeElement('cosmicOrbit'));
+        crownRow.appendChild(createSkillNodeElement('phoenixRebirth'));
         container.appendChild(crownRow);
       }
 
@@ -2401,15 +2827,22 @@
       document.getElementById('modal-skill-tree').classList.remove('hidden');
     }
 
+    /**
+     * =========================================================================
+     * AVVIO SCONTRO, RESET PUNTEGGIO & GESTIONE DRAIN / LASER
+     * =========================================================================
+     */
     function startEncounter() {
       gameState.bankedScore = 0;
-      gameState.chips = 0;
+      gameState.chips = gameState.skills.pocketInterest > 0 ? gameState.skills.pocketInterest * 120 : 0;
       gameState.mult = 1 + (gameState.skills.royalMultiplier * 3);
-      gameState.displayedTotalScore = 0;
+      gameState.displayedTotalScore = gameState.chips * gameState.mult;
+      gameState.oneShotFireTriggeredThisShot = false;
+
       const totalEl = document.getElementById('hud-total-score');
-      if (totalEl) totalEl.textContent = '0';
-      const mobTotalEl = document.getElementById('mobile-hud-total-score');
-      if (mobTotalEl) mobTotalEl.textContent = '0';
+      const mTotalEl = document.getElementById('mobile-hud-total-score');
+      if (totalEl) totalEl.textContent = gameState.displayedTotalScore.toLocaleString('it-IT');
+      if (mTotalEl) mTotalEl.textContent = gameState.displayedTotalScore.toLocaleString('it-IT');
 
       gameState.maxBallsPerRound = 1 + gameState.skills.extraBalls;
       gameState.ballsRemaining = gameState.maxBallsPerRound;
@@ -2421,7 +2854,6 @@
       Object.keys(gameState.skillCooldowns).forEach((k) => {
         gameState.skillCooldowns[k] = 0;
       });
-      extraBalls = [];
 
       const enc = getCurrentEncounter();
       if (enc.isFinalBoss) {
@@ -2431,12 +2863,17 @@
       } else {
         gameState.activeCurse = null;
         audio.setBossMusicMode(false);
-        showBanner(`BOSS ${enc.roman}: ${enc.name}`);
+        if (gameState.ante >= 4) {
+          showBanner(`BOSS ${enc.roman} · ATTENZIONE AI LASER!`);
+        } else {
+          showBanner(`BOSS ${enc.roman}: ${enc.name}`);
+        }
       }
 
       initCollectibles();
       resetBallToPlunger();
       gameState.phase = 'PLAYING';
+      checkOneShotFireState(false);
       updateHUD();
     }
 
@@ -2450,8 +2887,12 @@
       gameState.maxBallsPerRound = 1;
       gameState.skipBossUnlocked = false;
       gameState.skipBossUsed = false;
+      gameState.phoenixUsedThisRun = false;
       Object.keys(gameState.skills).forEach((k) => {
         gameState.skills[k] = 0;
+      });
+      Object.keys(gameState.skillCooldowns).forEach((k) => {
+        gameState.skillCooldowns[k] = 0;
       });
 
       document.getElementById('modal-overlay').classList.add('hidden');
@@ -2460,7 +2901,7 @@
       document.getElementById('modal-pause').classList.add('hidden');
       document.getElementById('new-record-badge').classList.add('hidden');
 
-      fullscreenManager.tryAutoEnterOnEntry();
+      requestAppFullscreen();
       audio.init();
       audio.setPausedMute(false);
       audio.playCarriageReturn();
@@ -2468,11 +2909,46 @@
       startEncounter();
     }
 
-    function handleBallDrain() {
+    function handleBallDrain(destroyedByLaser = false) {
       if (gameState.ballDraining || gameState.phase !== 'PLAYING') return;
+
+      // Se ci sono palline extra della multipalla ancora in campo, promuoviamo una di esse a pallina principale
+      if (extraBalls.length > 0) {
+        const promoted = extraBalls.shift();
+        if (destroyedByLaser) {
+          audio.playLaserZap();
+          spawnShockwave(ball.x, ball.y, '#ef4444', 36);
+          spawnParticles(ball.x, ball.y, '#ef4444', 16);
+          showBanner('PALLA DISTRUTTA DAL LASER!');
+        } else {
+          audio.playDrain();
+        }
+        ball.x = promoted.x;
+        ball.y = promoted.y;
+        ball.vx = promoted.vx;
+        ball.vy = promoted.vy;
+        ball.inLane = false;
+        ball.waitingOnPlunger = false;
+        ball.inTunnel = false;
+        ball.onRamp = false;
+        setGiantBallState(false);
+        ballTrail = promoted.trail || [];
+        updateHUD();
+        return;
+      }
+
       gameState.ballDraining = true;
       gameState.activeGreenPower = null;
-      audio.playDrain();
+      setGiantBallState(false);
+
+      if (destroyedByLaser) {
+        audio.playLaserZap();
+        spawnShockwave(ball.x, ball.y, '#ef4444', 44);
+        spawnParticles(ball.x, ball.y, '#ef4444', 20);
+        showBanner('DISTRUTTA DAL LASER!');
+      } else {
+        audio.playDrain();
+      }
 
       const lastShotGain = bankCurrentShotScore();
       const enc = getCurrentEncounter();
@@ -2520,7 +2996,19 @@
           resetBallToPlunger();
           updateHUD();
         } else {
-          triggerGameOver();
+          // Controllo Rinascita della Fenice prima del Game Over
+          const phoenixLvl = gameState.skills.phoenixRebirth || 0;
+          const thresholdRatio = phoenixLvl === 1 ? 0.65 : 0.45;
+          if (phoenixLvl >= 1 && !gameState.phoenixUsedThisRun && totalScore >= enc.target * thresholdRatio) {
+            gameState.phoenixUsedThisRun = true;
+            gameState.ballsRemaining = 1;
+            addMult(3, TABLE_W / 2, TABLE_H / 2, '#f97316');
+            showBanner('RINASCITA DELLA FENICE! +1 PALLA');
+            resetBallToPlunger();
+            updateHUD();
+          } else {
+            triggerGameOver();
+          }
         }
       }, 650);
     }
@@ -2554,6 +3042,11 @@
       document.getElementById('modal-overlay').classList.remove('hidden');
     }
 
+    /**
+     * =========================================================================
+     * EFFETTI VISIVI, PARTICELLARI, CENERE LEGGERA E NOTIFICHE
+     * =========================================================================
+     */
     let bannerTimeout = null;
     function showBanner(text) {
       const banner = document.getElementById('table-banner');
@@ -2572,7 +3065,8 @@
         const ang = Math.random() * Math.PI * 2;
         const spd = 45 + Math.random() * 140;
         particles.push({
-          x, y,
+          x,
+          y,
           vx: Math.cos(ang) * spd,
           vy: Math.sin(ang) * spd,
           life: 0.28 + Math.random() * 0.25,
@@ -2584,13 +3078,33 @@
     }
 
     function spawnShockwave(x, y, color, maxRadius = 38) {
-      shockwaves.push({ x, y, radius: 6, maxRadius, color, life: 0.26, maxLife: 0.26 });
+      shockwaves.push({
+        x,
+        y,
+        radius: 6,
+        maxRadius,
+        color,
+        life: 0.26,
+        maxLife: 0.26
+      });
     }
 
     function spawnFloatingText(x, y, text, color = '#e0d8cc') {
-      floatingTexts.push({ x, y, text, color, life: 0.85, maxLife: 0.85 });
+      floatingTexts.push({
+        x,
+        y,
+        text,
+        color,
+        life: 0.85,
+        maxLife: 0.85
+      });
     }
 
+    /**
+     * =========================================================================
+     * MOTORE FISICO 2D CON SUB-STEPPING, MULTIPALLA, PALLA GIGANTE E LASER
+     * =========================================================================
+     */
     function closestPointOnSegment(px, py, x1, y1, x2, y2) {
       const dx = x2 - x1;
       const dy = y2 - y1;
@@ -2602,35 +3116,32 @@
     }
 
     function activateGreenOrbPower() {
+      const didMultiball = tryTriggerSkill('greenMultiball') ? spawnGreenExtraBalls() : false;
+      const didGiant = !didMultiball && !ball.giantActive && tryTriggerSkill('giantGreenBall');
+
+      if (didGiant) {
+        setGiantBallState(true);
+      }
+
       const powerTemplate = GREEN_ORB_POWERS[Math.floor(Math.random() * GREEN_ORB_POWERS.length)];
       const masteryBonus = gameState.skills.greenPowerMastery;
       const totalDuration = powerTemplate.duration + masteryBonus * 4;
-      let triggeredSpecialBall = false;
 
-      if (tryTriggerSkill('greenMultiball')) {
-        spawnGreenMultiball();
-        triggeredSpecialBall = true;
-      }
-
-      if (!ball.giantActive && !ball.inLane && !ball.inTunnel && tryTriggerSkill('giantGreenBall')) {
-        const giantRadius = gameState.skills.giantGreenBall >= 2 ? 15.0 : 13.5;
-        setGiantBallState(true, giantRadius);
-        triggeredSpecialBall = true;
-        spawnShockwave(ball.x, ball.y, '#22c55e', 56);
-        spawnParticles(ball.x, ball.y, '#4ade80', 22);
-        spawnFloatingText(ball.x, ball.y - 18, 'PALLA GIGANTE!', '#4ade80');
-        showBanner('PALLA GIGANTE ATTIVA FINO ALLA CADUTA!');
-      }
-
-      gameState.activeGreenPower = { ...powerTemplate, timer: totalDuration };
+      gameState.activeGreenPower = {
+        ...powerTemplate,
+        timer: totalDuration
+      };
 
       audio.playGreenPower();
-      if (!triggeredSpecialBall) {
-        showBanner(powerTemplate.banner);
-      }
-      spawnFloatingText(ball.x, ball.y - 18, powerTemplate.banner, powerTemplate.ballTint);
-      spawnShockwave(ball.x, ball.y, powerTemplate.ballTint, 46);
-      spawnParticles(ball.x, ball.y, powerTemplate.ballTint, 18);
+      const bannerLabel = didMultiball
+        ? `MULTIPALLA VERDE! (${1 + extraBalls.length} PALLE)`
+        : didGiant
+          ? 'PALLA GIGANTE VERDE!'
+          : powerTemplate.banner;
+      showBanner(bannerLabel);
+      spawnFloatingText(ball.x, ball.y - 18, bannerLabel, '#4ade80');
+      spawnShockwave(ball.x, ball.y, '#4ade80', 48);
+      spawnParticles(ball.x, ball.y, '#4ade80', 18);
 
       if (powerTemplate.id === 'SPEED_BOOST') {
         ball.vx *= 1.38;
@@ -2658,11 +3169,124 @@
       }
     }
 
+    function stepExtraBall(eb, subDt, gravity, maxSpeed) {
+      eb.vy += gravity * subDt;
+      eb.x += eb.vx * subDt;
+      eb.y += eb.vy * subDt;
+
+      const spd = Math.hypot(eb.vx, eb.vy);
+      if (spd > maxSpeed) {
+        eb.vx = (eb.vx / spd) * maxSpeed;
+        eb.vy = (eb.vy / spd) * maxSpeed;
+      }
+
+      for (let i = 0; i < walls.length; i++) {
+        const w = walls[i];
+        const cp = closestPointOnSegment(eb.x, eb.y, w.x1, w.y1, w.x2, w.y2);
+        const dx = eb.x - cp.x;
+        const dy = eb.y - cp.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < eb.radius && dist > 0.0001) {
+          const nx = dx / dist;
+          const ny = dy / dist;
+          eb.x = cp.x + nx * (eb.radius + 0.3);
+          eb.y = cp.y + ny * (eb.radius + 0.3);
+          const vn = eb.vx * nx + eb.vy * ny;
+          if (vn < 0) {
+            eb.vx -= 1.72 * vn * nx;
+            eb.vy -= 1.72 * vn * ny;
+          }
+        }
+      }
+
+      for (let i = 0; i < bumpers.length; i++) {
+        const b = bumpers[i];
+        const dx = eb.x - b.x;
+        const dy = eb.y - b.y;
+        const dist = Math.hypot(dx, dy);
+        const minDist = eb.radius + b.radius;
+        if (dist < minDist && dist > 0.0001) {
+          const nx = dx / dist;
+          const ny = dy / dist;
+          eb.x = b.x + nx * (minDist + 1);
+          eb.y = b.y + ny * (minDist + 1);
+          eb.vx = nx * 510;
+          eb.vy = ny * 510;
+          if (b.hitTimer <= 0.04) {
+            b.hitTimer = 0.16;
+            audio.playBumper();
+            spawnParticles(eb.x, eb.y, '#4ade80', 8);
+            addChips(150, b.x, b.y - 12, '#86efac');
+          }
+        }
+      }
+
+      for (let i = 0; i < flippers.length; i++) {
+        const f = flippers[i];
+        const tipX = f.px + Math.cos(f.angle) * f.length;
+        const tipY = f.py + Math.sin(f.angle) * f.length;
+        const cp = closestPointOnSegment(eb.x, eb.y, f.px, f.py, tipX, tipY);
+        const dx = eb.x - cp.x;
+        const dy = eb.y - cp.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < eb.radius + 6 && dist > 0.0001) {
+          const nx = dx / dist;
+          const ny = dy / dist;
+          eb.x = cp.x + nx * (eb.radius + 6.5);
+          eb.y = cp.y + ny * (eb.radius + 6.5);
+          const vn = eb.vx * nx + eb.vy * ny;
+          if (vn < 0) {
+            eb.vx -= 1.55 * vn * nx;
+            eb.vy -= 1.55 * vn * ny;
+          }
+          const isActiveHit = (f.side === 'left' && f.angularVel < -1.5) || (f.side === 'right' && f.angularVel > 1.5);
+          if (isActiveHit) {
+            eb.vy = -Math.max(460, Math.abs(eb.vy) + 240);
+          }
+        }
+      }
+
+      for (let i = 0; i < pellets.length; i++) {
+        const p = pellets[i];
+        if (p.cooldown > 0) continue;
+        if (Math.hypot(eb.x - p.x, eb.y - p.y) < eb.radius + p.radius + 2) {
+          p.cooldown = 4.2;
+          gameState.spheresCollectedRun++;
+          audio.playPellet();
+          addChips(45, p.x, p.y - 8, '#86efac');
+        }
+      }
+
+      if (gameState.ante >= 4) {
+        for (let i = 0; i < laserBarriers.length; i++) {
+          const lb = laserBarriers[i];
+          if (getLaserState(lb) !== 'ACTIVE') continue;
+          const cp = closestPointOnSegment(eb.x, eb.y, lb.x1, lb.y1, lb.x2, lb.y2);
+          if (Math.hypot(eb.x - cp.x, eb.y - cp.y) < eb.radius + 4) {
+            audio.playLaserZap();
+            spawnShockwave(eb.x, eb.y, '#ef4444', 32);
+            spawnParticles(eb.x, eb.y, '#ef4444', 14);
+            return false;
+          }
+        }
+      }
+
+      if (eb.y > 642 && eb.x > 118 && eb.x < 306) return false;
+      if (eb.y > TABLE_H + 10) return false;
+      return true;
+    }
+
     function updatePhysics(dt) {
       if (gameState.phase !== 'PLAYING') return;
 
-      updateLasers(dt);
-      updateSkillCooldowns(dt);
+      laserClock += dt;
+
+      // Aggiornamento cooldown delle abilità
+      Object.keys(gameState.skillCooldowns).forEach((k) => {
+        if (gameState.skillCooldowns[k] > 0) {
+          gameState.skillCooldowns[k] = Math.max(0, gameState.skillCooldowns[k] - dt);
+        }
+      });
 
       if (hitstopTimer > 0) {
         hitstopTimer -= dt;
@@ -2676,14 +3300,32 @@
         }
       }
 
+      // Anti-stallo e timer di sicurezza per Palla Gigante
+      if (ball.giantActive && !ball.waitingOnPlunger && !ball.inLane) {
+        ball.giantSafetyTimer -= dt;
+        const speedNow = Math.hypot(ball.vx, ball.vy);
+        if (speedNow < 38) {
+          ball.giantStallTimer += dt;
+        } else {
+          ball.giantStallTimer = 0;
+        }
+
+        if (ball.giantStallTimer >= 2.2 || ball.giantSafetyTimer <= 0) {
+          setGiantBallState(false);
+          ball.vy = Math.max(ball.vy, 240);
+          showBanner('PALLA GIGANTE SBLOCCATA!');
+        }
+      }
+
       if (plunger.charging && ball.waitingOnPlunger) {
         plunger.pull = Math.min(plunger.maxPull, plunger.pull + dt * 78);
         ball.y = 572 + plunger.pull * 0.48;
       }
 
-      const respawnSpeed = gameState.activeCurse?.id === 'GHOST_PELLETS'
+      const cosmicBonus = (gameState.skills.cosmicOrbit || 0) * 0.5;
+      const respawnSpeed = (gameState.activeCurse?.id === 'GHOST_PELLETS'
         ? 0.5
-        : (1 + gameState.skills.densePellets * 0.35);
+        : (1 + gameState.skills.densePellets * 0.35)) + cosmicBonus;
 
       pellets.forEach((p) => {
         p.pulse += dt * 4;
@@ -2691,47 +3333,34 @@
       });
       goldSpheres.forEach((g) => {
         g.pulse += dt * 3.5;
-        if (g.cooldown > 0) g.cooldown = Math.max(0, g.cooldown - dt);
+        if (g.cooldown > 0) g.cooldown = Math.max(0, g.cooldown - dt * (1 + cosmicBonus * 0.6));
       });
       greenSpheres.forEach((gr) => {
         gr.pulse += dt * 4.5;
-        if (gr.cooldown > 0) gr.cooldown = Math.max(0, gr.cooldown - dt);
+        if (gr.cooldown > 0) gr.cooldown = Math.max(0, gr.cooldown - dt * (1 + cosmicBonus * 0.6));
       });
 
-      bumpers.forEach((b) => { if (b.hitTimer > 0) b.hitTimer = Math.max(0, b.hitTimer - dt); });
-      slingshots.forEach((s) => { if (s.hitTimer > 0) s.hitTimer = Math.max(0, s.hitTimer - dt); });
+      bumpers.forEach((b) => {
+        if (b.hitTimer > 0) b.hitTimer = Math.max(0, b.hitTimer - dt);
+      });
+      slingshots.forEach((s) => {
+        if (s.hitTimer > 0) s.hitTimer = Math.max(0, s.hitTimer - dt);
+      });
 
       flippers.forEach((f) => {
         const target = f.pressed ? f.activeAngle : f.restAngle;
         const prevAngle = f.angle;
         const speed = f.pressed ? 24 : 18;
         const diff = target - f.angle;
-        if (Math.abs(diff) < 0.02) f.angle = target;
-        else f.angle += Math.sign(diff) * Math.min(Math.abs(diff), speed * dt);
+        if (Math.abs(diff) < 0.02) {
+          f.angle = target;
+        } else {
+          f.angle += Math.sign(diff) * Math.min(Math.abs(diff), speed * dt);
+        }
         f.angularVel = (f.angle - prevAngle) / Math.max(0.0001, dt);
       });
 
       if (ball.waitingOnPlunger || gameState.ballDraining) return;
-
-      // Timer di sicurezza per la Palla Gigante: se è attiva da troppo tempo o resta quasi ferma, torna normale o viene spinta verso il basso
-      if (ball.giantActive && !ball.inLane && !ball.inTunnel && !ball.onRamp) {
-        ball.giantTimer -= dt;
-        const speedNow = Math.hypot(ball.vx, ball.vy);
-        if (speedNow < 36) {
-          ball.giantStallTimer += dt;
-          if (ball.giantStallTimer > 1.4) {
-            ball.vy += 260 * dt * 18;
-            ball.vx += (ball.x < 212 ? 55 : -55) * dt * 12;
-          }
-        } else {
-          ball.giantStallTimer = Math.max(0, ball.giantStallTimer - dt * 1.5);
-        }
-
-        if (ball.giantTimer <= 0 || ball.giantStallTimer >= 4.2) {
-          setGiantBallState(false);
-          showBanner('PALLA GIGANTE TERMINATA (TIMER)');
-        }
-      }
 
       if (ball.inTunnel) {
         ball.tunnelTimer -= dt;
@@ -2743,13 +3372,16 @@
           ball.vy = 185;
           audio.playTunnel();
           spawnShockwave(tunnel.outX, tunnel.outY, '#2dd4bf', 44);
-          const echoTriggered = tryTriggerSkill('tunnelEcho');
-          const gearTriggered = tryTriggerSkill('comboGears');
-          const echoBonus = echoTriggered ? gameState.skills.tunnelEcho * 160 : 0;
-          const gearMult = (gearTriggered ? gameState.skills.comboGears : 0) + (echoTriggered ? gameState.skills.tunnelEcho : 0);
+          spawnParticles(tunnel.outX, tunnel.outY, '#2dd4bf', 16);
+
+          const hasEcho = tryTriggerSkill('tunnelEcho');
+          const echoBonus = hasEcho ? gameState.skills.tunnelEcho * 160 : 0;
+          const gearMult = (tryTriggerSkill('comboGears') ? gameState.skills.comboGears : 0) + (hasEcho ? gameState.skills.tunnelEcho : 0);
           addChips(250 + echoBonus, tunnel.outX + 16, tunnel.outY, '#2dd4bf');
-          if (gearMult > 0) addMult(gearMult, tunnel.outX + 16, tunnel.outY - 12, '#f87171');
-          showBanner(echoTriggered ? 'ECO DEL TUNNEL!' : 'USCITA TUNNEL!');
+          if (gearMult > 0) {
+            addMult(gearMult, tunnel.outX + 16, tunnel.outY - 12, '#f87171');
+          }
+          showBanner('USCITA TUNNEL!');
         }
         return;
       }
@@ -2770,13 +3402,14 @@
           ball.vx = 180;
           ball.vy = 125;
           spawnShockwave(ball.x, ball.y, '#f59e0b', 42);
-          const rampTriggered = tryTriggerSkill('rampMastery');
-          const gearTriggered = tryTriggerSkill('comboGears');
-          const rampBonus = 300 + (rampTriggered ? gameState.skills.rampMastery * 180 : 0);
-          const multBonus = 1 + (gearTriggered ? gameState.skills.comboGears : 0) + (rampTriggered ? gameState.skills.rampMastery : 0);
+          spawnParticles(ball.x, ball.y, '#f59e0b', 16);
+
+          const hasRampMastery = tryTriggerSkill('rampMastery');
+          const rampBonus = 300 + (hasRampMastery ? gameState.skills.rampMastery * 180 : 0);
+          const multBonus = 1 + (tryTriggerSkill('comboGears') ? gameState.skills.comboGears : 0) + (hasRampMastery ? gameState.skills.rampMastery : 0);
           addChips(rampBonus, ball.x, ball.y, '#f59e0b');
           addMult(multBonus, ball.x, ball.y - 14, '#fbbf24');
-          showBanner(rampTriggered ? 'MAESTRIA DELLA RAMPA!' : 'RAMPA COMPLETATA!');
+          showBanner('RAMPA COMPLETATA!');
         } else {
           const p0 = pts[idx];
           const p1 = pts[idx + 1];
@@ -2793,8 +3426,11 @@
       const maxSpeed = ball.inLane ? 1850 : (isSpeedBoosted ? 1280 : 980);
 
       for (let step = 0; step < SUB_STEPS; step++) {
-        if (!ball.inLane) ball.vy += gravity * subDt;
-        else ball.vy += 320 * subDt;
+        if (!ball.inLane) {
+          ball.vy += gravity * subDt;
+        } else {
+          ball.vy += 320 * subDt;
+        }
 
         if (gameState.activeGreenPower?.id === 'MAGNET_CORE' && !ball.inLane) {
           pellets.forEach((p) => {
@@ -2809,8 +3445,27 @@
           });
         }
 
+        if (gameState.skills.midasMagnet > 0 && !ball.inLane) {
+          const pullRange = 64 + gameState.skills.midasMagnet * 22;
+          goldSpheres.forEach((g) => {
+            if (g.cooldown > 0) return;
+            const dx = ball.x - g.x;
+            const dy = ball.y - g.y;
+            const d = Math.hypot(dx, dy);
+            if (d > 6 && d < pullRange) {
+              g.x += (dx / d) * 95 * subDt;
+              g.y += (dy / d) * 95 * subDt;
+            }
+          });
+        }
+
         ball.x += ball.vx * subDt;
         ball.y += ball.vy * subDt;
+
+        // Aggiornamento eventuali palline extra della multipalla verde
+        if (extraBalls.length > 0) {
+          extraBalls = extraBalls.filter((eb) => stepExtraBall(eb, subDt, gravity, maxSpeed));
+        }
 
         if (ball.inLane && ball.vy > 0 && ball.y >= 572) {
           resetBallToPlunger();
@@ -2819,13 +3474,33 @@
 
         if (ball.inLane && ball.y < 118) {
           ball.vx -= 860 * subDt;
-          if (ball.x < 388) ball.inLane = false;
+          if (ball.x < 388) {
+            ball.inLane = false;
+          }
         }
 
         const spd = Math.hypot(ball.vx, ball.vy);
         if (spd > maxSpeed) {
           ball.vx = (ball.vx / spd) * maxSpeed;
           ball.vy = (ball.vy / spd) * maxSpeed;
+        }
+
+        // Controllo collisione Laser a partire dall'Ante IV+
+        if (!ball.inLane && gameState.ante >= 4) {
+          let hitLaser = false;
+          for (let i = 0; i < laserBarriers.length; i++) {
+            const lb = laserBarriers[i];
+            if (getLaserState(lb) !== 'ACTIVE') continue;
+            const cp = closestPointOnSegment(ball.x, ball.y, lb.x1, lb.y1, lb.x2, lb.y2);
+            if (Math.hypot(ball.x - cp.x, ball.y - cp.y) < ball.radius + 4) {
+              hitLaser = true;
+              break;
+            }
+          }
+          if (hitLaser) {
+            handleBallDrain(true);
+            break;
+          }
         }
 
         for (let i = 0; i < walls.length; i++) {
@@ -2876,16 +3551,25 @@
               b.hitTimer = 0.18;
               hitstopTimer = 0.018;
               audio.playBumper();
-              const ringColor = gameState.skills.bumperPower > 0 ? '#ef4444' : '#c94a4a';
-              spawnShockwave(b.x, b.y, ringColor, gameState.skills.bumperPower > 0 ? 44 : 36);
+              const hasBumperBonus = tryTriggerSkill('bumperPower');
+              const ringColor = hasBumperBonus ? '#ef4444' : '#c94a4a';
+              spawnShockwave(b.x, b.y, ringColor, hasBumperBonus ? 44 : 36);
               spawnParticles(b.x + nx * b.radius, b.y + ny * b.radius, ringColor, 10);
               registerBounceHit(b.x, b.y);
-              const bumperTriggered = tryTriggerSkill('bumperPower');
-              const baseBumperPts = (b.y > 265 ? 200 : 150) + (bumperTriggered ? gameState.skills.bumperPower * 90 : 0);
+
+              const baseBumperPts = (b.y > 265 ? 200 : 150) + (hasBumperBonus ? gameState.skills.bumperPower * 90 : 0);
               if (gameState.activeCurse?.id === 'RUSTED_BUMPERS') {
                 addChips(Math.round(baseBumperPts * 0.5), b.x, b.y - 14, '#a86464');
               } else {
-                addChips(baseBumperPts, b.x, b.y - 14, bumperTriggered ? '#fca5a5' : '#e0b865');
+                addChips(baseBumperPts, b.x, b.y - 14, hasBumperBonus ? '#fca5a5' : '#e0b865');
+              }
+
+              if (tryTriggerSkill('chainSpark')) {
+                const otherBumper = bumpers[(i + 1) % bumpers.length];
+                otherBumper.hitTimer = 0.16;
+                spawnShockwave(otherBumper.x, otherBumper.y, '#38bdf8', 36);
+                addChips(gameState.skills.chainSpark * 130, otherBumper.x, otherBumper.y - 10, '#38bdf8');
+                addMult(1, otherBumper.x, otherBumper.y - 22, '#7dd3fc');
               }
             }
           }
@@ -2902,22 +3586,23 @@
             const ny = dy / dist;
             ball.x = cp.x + nx * (ball.radius + 4);
             ball.y = cp.y + ny * (ball.radius + 4);
-            const slingTriggered = tryTriggerSkill('slingshotOverdrive');
-            const slingForce = 460 + (slingTriggered ? gameState.skills.slingshotOverdrive * 65 : 0);
+
+            const hasSlingProc = tryTriggerSkill('slingshotOverdrive');
+            const slingForce = 460 + (hasSlingProc ? gameState.skills.slingshotOverdrive * 65 : 0);
             ball.vx = nx * slingForce;
             ball.vy = ny * slingForce - 110;
 
             if (s.hitTimer <= 0.04) {
               s.hitTimer = 0.16;
               audio.playBumper();
-              const sColor = slingTriggered ? '#fb923c' : '#d97706';
+              const sColor = hasSlingProc ? '#fb923c' : '#d97706';
               spawnShockwave(cp.x, cp.y, sColor, 32);
               spawnParticles(cp.x, cp.y, sColor, 9);
               registerBounceHit(cp.x, cp.y);
 
-              const slingPts = 80 + (slingTriggered ? gameState.skills.slingshotOverdrive * 75 : 0);
+              const slingPts = 80 + (hasSlingProc ? gameState.skills.slingshotOverdrive * 75 : 0);
               addChips(slingPts, cp.x, cp.y - 10, sColor);
-              if (slingTriggered && gameState.skills.slingshotOverdrive >= 2) {
+              if (hasSlingProc && gameState.skills.slingshotOverdrive >= 2) {
                 addMult(1, cp.x, cp.y - 22, '#fed7aa');
               }
             }
@@ -3004,11 +3689,11 @@
             p.cooldown = 4.2;
             gameState.spheresCollectedRun++;
             audio.playPellet();
-            const denseTriggered = tryTriggerSkill('densePellets');
-            const pColor = denseTriggered ? '#38bdf8' : '#e8e2d8';
+            const hasDenseProc = tryTriggerSkill('densePellets');
+            const pColor = hasDenseProc ? '#38bdf8' : '#e8e2d8';
             spawnParticles(p.x, p.y, pColor, 6);
 
-            const pts = 45 + (denseTriggered ? gameState.skills.densePellets * 35 : 0);
+            const pts = 45 + (hasDenseProc ? gameState.skills.densePellets * 35 : 0) + (gameState.skills.cosmicOrbit * 25);
             addChips(pts, p.x, p.y - 8, pColor);
 
             gameState.pelletComboCounter++;
@@ -3032,13 +3717,16 @@
             spawnShockwave(g.x, g.y, '#facc15', 30);
             spawnParticles(g.x, g.y, '#facc15', 11);
 
-            const mintTriggered = tryTriggerSkill('rustedMint');
-            const cashGain = 2 + (mintTriggered ? gameState.skills.rustedMint : 0);
+            const hasMintProc = tryTriggerSkill('rustedMint');
+            const cashGain = 2 + (hasMintProc ? gameState.skills.rustedMint : 0);
             gameState.money += cashGain;
             spawnFloatingText(g.x, g.y - 10, `+$${cashGain}`, '#fde047');
 
-            if (mintTriggered) {
+            if (hasMintProc) {
               addChips(gameState.skills.rustedMint * 60, g.x, g.y + 8, '#fbbf24');
+            }
+            if (tryTriggerSkill('midasMagnet')) {
+              addChips(gameState.skills.midasMagnet * 95, g.x, g.y + 18, '#fde047');
             }
             if (tryTriggerSkill('goldenMultiplier')) {
               addMult(gameState.skills.goldenMultiplier, g.x, g.y - 22, '#facc15');
@@ -3057,159 +3745,13 @@
           }
         }
 
-        const laserHit = checkLaserCollision(ball);
-        if (laserHit.hit) {
-          destroyPrimaryBallByLaser(laserHit.x, laserHit.y);
-          break;
-        }
-
         if (!ball.inLane && ball.y > 642 && ball.x > 118 && ball.x < 306) {
-          if (extraBalls.length > 0) {
-            const promoted = extraBalls.shift();
-            ball.x = promoted.x;
-            ball.y = promoted.y;
-            ball.vx = promoted.vx;
-            ball.vy = promoted.vy;
-            ball.inLane = false;
-            ball.waitingOnPlunger = false;
-            ballTrail = promoted.trail || [];
-            showBanner(`MULTIPALLA: ${getActiveTableBallCount()} PALLA RIMASTA`);
-            updateHUD();
-          } else {
-            handleBallDrain();
-          }
+          handleBallDrain(false);
           break;
         }
         if (ball.y > TABLE_H + 10) {
-          if (extraBalls.length > 0) {
-            const promoted = extraBalls.shift();
-            ball.x = promoted.x;
-            ball.y = promoted.y;
-            ball.vx = promoted.vx;
-            ball.vy = promoted.vy;
-            ball.inLane = false;
-            ball.waitingOnPlunger = false;
-            ballTrail = promoted.trail || [];
-            updateHUD();
-          } else {
-            handleBallDrain();
-          }
+          handleBallDrain(false);
           break;
-        }
-      }
-
-      // Aggiorna palline extra della Multipalla Verde
-      for (let ebIdx = extraBalls.length - 1; ebIdx >= 0; ebIdx--) {
-        const eb = extraBalls[ebIdx];
-        for (let s = 0; s < SUB_STEPS; s++) {
-          eb.vy += gravity * subDt;
-          eb.x += eb.vx * subDt;
-          eb.y += eb.vy * subDt;
-
-          if (eb.x > 398 - eb.radius) {
-            eb.x = 398 - eb.radius;
-            eb.vx = -Math.abs(eb.vx) * 0.78;
-          }
-
-          for (let i = 0; i < walls.length; i++) {
-            const w = walls[i];
-            if (w.x1 === 398 && w.y2 === 112) continue;
-            const cp = closestPointOnSegment(eb.x, eb.y, w.x1, w.y1, w.x2, w.y2);
-            const dx = eb.x - cp.x;
-            const dy = eb.y - cp.y;
-            const dist = Math.hypot(dx, dy);
-            if (dist < eb.radius && dist > 0.0001) {
-              const nx = dx / dist;
-              const ny = dy / dist;
-              eb.x = cp.x + nx * (eb.radius + 0.3);
-              eb.y = cp.y + ny * (eb.radius + 0.3);
-              const vn = eb.vx * nx + eb.vy * ny;
-              if (vn < 0) {
-                eb.vx -= 1.72 * vn * nx;
-                eb.vy -= 1.72 * vn * ny;
-              }
-            }
-          }
-
-          for (let i = 0; i < bumpers.length; i++) {
-            const b = bumpers[i];
-            const dx = eb.x - b.x;
-            const dy = eb.y - b.y;
-            const dist = Math.hypot(dx, dy);
-            const minDist = eb.radius + b.radius;
-            if (dist < minDist && dist > 0.0001) {
-              const nx = dx / dist;
-              const ny = dy / dist;
-              eb.x = b.x + nx * (minDist + 1);
-              eb.y = b.y + ny * (minDist + 1);
-              eb.vx = nx * 500;
-              eb.vy = ny * 500;
-              if (b.hitTimer <= 0.04) {
-                b.hitTimer = 0.16;
-                audio.playBumper();
-                addChips(150 + gameState.skills.bumperPower * 90, b.x, b.y - 12, '#4ade80');
-              }
-            }
-          }
-
-          for (let i = 0; i < flippers.length; i++) {
-            const f = flippers[i];
-            const tipX = f.px + Math.cos(f.angle) * f.length;
-            const tipY = f.py + Math.sin(f.angle) * f.length;
-            const cp = closestPointOnSegment(eb.x, eb.y, f.px, f.py, tipX, tipY);
-            const dx = eb.x - cp.x;
-            const dy = eb.y - cp.y;
-            const dist = Math.hypot(dx, dy);
-            if (dist < eb.radius + 6 && dist > 0.0001) {
-              const nx = dx / dist;
-              const ny = dy / dist;
-              eb.x = cp.x + nx * (eb.radius + 6.5);
-              eb.y = cp.y + ny * (eb.radius + 6.5);
-              const vn = eb.vx * nx + eb.vy * ny;
-              if (vn < 0) {
-                eb.vx -= 1.55 * vn * nx;
-                eb.vy -= 1.55 * vn * ny;
-              }
-              const isActiveHit = (f.side === 'left' && f.angularVel < -1.5) || (f.side === 'right' && f.angularVel > 1.5);
-              if (isActiveHit) {
-                eb.vy = -Math.max(470, Math.abs(eb.vy) + 280);
-                eb.vx += f.side === 'left' ? 70 : -70;
-              }
-            }
-          }
-
-          for (let i = 0; i < pellets.length; i++) {
-            const p = pellets[i];
-            if (p.cooldown > 0) continue;
-            if (Math.hypot(eb.x - p.x, eb.y - p.y) < eb.radius + p.radius + 2) {
-              p.cooldown = 4.2;
-              gameState.spheresCollectedRun++;
-              audio.playPellet();
-              addChips(45 + gameState.skills.densePellets * 35, p.x, p.y - 8, '#86efac');
-            }
-          }
-
-          const ebLaser = checkLaserCollision(eb);
-          if (ebLaser.hit) {
-            audio.playLaserZap();
-            spawnShockwave(ebLaser.x, ebLaser.y, '#ef4444', 40);
-            spawnParticles(ebLaser.x, ebLaser.y, '#f87171', 14);
-            spawnFloatingText(ebLaser.x, ebLaser.y - 12, 'LASER!', '#ff4747');
-            extraBalls.splice(ebIdx, 1);
-            break;
-          }
-        }
-
-        if (extraBalls[ebIdx]) {
-          eb.trail.push({ x: eb.x, y: eb.y, alpha: 0.65 });
-          if (eb.trail.length > 8) eb.trail.shift();
-          eb.trail.forEach((t) => { t.alpha -= dt * 3; });
-          eb.trail = eb.trail.filter((t) => t.alpha > 0);
-
-          if ((eb.y > 642 && eb.x > 118 && eb.x < 306) || eb.y > TABLE_H + 10) {
-            audio.playDrain();
-            extraBalls.splice(ebIdx, 1);
-          }
         }
       }
 
@@ -3217,10 +3759,24 @@
         ballTrail.push({ x: ball.x, y: ball.y, alpha: 0.7 });
         if (ballTrail.length > 10) ballTrail.shift();
       }
-      ballTrail.forEach((t) => { t.alpha -= dt * 2.8; });
+      ballTrail.forEach((t) => {
+        t.alpha -= dt * 2.8;
+      });
       ballTrail = ballTrail.filter((t) => t.alpha > 0);
+
+      extraBalls.forEach((eb) => {
+        eb.trail.push({ x: eb.x, y: eb.y, alpha: 0.65 });
+        if (eb.trail.length > 8) eb.trail.shift();
+        eb.trail.forEach((t) => { t.alpha -= dt * 3.0; });
+        eb.trail = eb.trail.filter((t) => t.alpha > 0);
+      });
     }
 
+    /**
+     * =========================================================================
+     * RENDERING 2D RETRÒ DEL TAVOLO DA FLIPPER (ALLUNGATO IN ALTO + LASER)
+     * =========================================================================
+     */
     function drawTable() {
       const enc = getCurrentEncounter();
       const isBossIII = enc.isFinalBoss;
@@ -3265,10 +3821,13 @@
       ctx.textAlign = 'center';
       ctx.fillText('DRAIN', 212, 652);
 
+      // Rampa curva a sinistra
       ctx.save();
       ctx.beginPath();
       ctx.moveTo(ramp.path[0].x, ramp.path[0].y);
-      for (let i = 1; i < ramp.path.length; i++) ctx.lineTo(ramp.path[i].x, ramp.path[i].y);
+      for (let i = 1; i < ramp.path.length; i++) {
+        ctx.lineTo(ramp.path[i].x, ramp.path[i].y);
+      }
       const rampBaseColor = gameState.skills.rampMastery > 0
         ? 'rgba(245, 158, 11, 0.42)'
         : (isBossIII ? 'rgba(120, 53, 35, 0.42)' : 'rgba(92, 74, 54, 0.42)');
@@ -3296,6 +3855,7 @@
       ctx.fillText('▲', ramp.entryX, ramp.entryY + 4);
       ctx.restore();
 
+      // Portali Tunnel IN / OUT
       ctx.save();
       ctx.beginPath();
       ctx.arc(tunnel.outX, tunnel.outY, 16, 0, Math.PI * 2);
@@ -3320,6 +3880,52 @@
       ctx.fillText('IN', tunnel.inX, tunnel.inY + 3.5);
       ctx.restore();
 
+      // Barriere Laser Jetpack Joyride (Ante IV+)
+      if (gameState.ante >= 4) {
+        laserBarriers.forEach((lb) => {
+          const state = getLaserState(lb);
+          ctx.save();
+          ctx.fillStyle = '#1f2937';
+          ctx.strokeStyle = state === 'ACTIVE' ? '#ef4444' : '#9ca3af';
+          ctx.lineWidth = 1.5;
+          [
+            { x: lb.x1, y: lb.y1 },
+            { x: lb.x2, y: lb.y2 }
+          ].forEach((node) => {
+            ctx.beginPath();
+            ctx.arc(node.x, node.y, 6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          });
+
+          if (state === 'WARNING') {
+            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = 'rgba(250, 204, 21, 0.7)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(lb.x1, lb.y1);
+            ctx.lineTo(lb.x2, lb.y2);
+            ctx.stroke();
+          } else if (state === 'ACTIVE') {
+            ctx.strokeStyle = 'rgba(239, 68, 68, 0.45)';
+            ctx.lineWidth = 10;
+            ctx.beginPath();
+            ctx.moveTo(lb.x1, lb.y1);
+            ctx.lineTo(lb.x2, lb.y2);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#fef08a';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(lb.x1, lb.y1);
+            ctx.lineTo(lb.x2, lb.y2);
+            ctx.stroke();
+          }
+          ctx.restore();
+        });
+      }
+
+      // Pareti metalliche + scivoli inferiori sotto i perni delle palette
       ctx.save();
       ctx.strokeStyle = isBossIII ? '#6e3a3a' : '#595349';
       ctx.lineWidth = 3;
@@ -3349,6 +3955,7 @@
       ctx.stroke();
       ctx.restore();
 
+      // Fionde laterali
       slingshots.forEach((s) => {
         const activeCol = gameState.skills.slingshotOverdrive > 0 ? '#fb923c' : '#fbbf24';
         const baseCol = gameState.skills.slingshotOverdrive > 0 ? '#c2410c' : (isBossIII ? '#b91c1c' : '#7d2424');
@@ -3360,6 +3967,7 @@
         ctx.stroke();
       });
 
+      // Funghi respingenti
       bumpers.forEach((b) => {
         const scale = b.hitTimer > 0 ? 1.12 : 1.0;
         const hasBumperSkill = gameState.skills.bumperPower > 0;
@@ -3382,6 +3990,7 @@
         ctx.restore();
       });
 
+      // Sfere Bianche
       pellets.forEach((p) => {
         if (p.cooldown > 0) return;
         const glow = 0.8 + Math.sin(p.pulse) * 0.2;
@@ -3392,6 +4001,7 @@
         ctx.fillRect(Math.round(p.x - 2), Math.round(p.y - 2), 3, 3);
       });
 
+      // Sfere Dorate ($)
       goldSpheres.forEach((g) => {
         if (g.cooldown > 0) return;
         ctx.save();
@@ -3410,6 +4020,7 @@
         ctx.restore();
       });
 
+      // Sfere Verdi Poteri
       greenSpheres.forEach((gr) => {
         if (gr.cooldown > 0) return;
         const rPulse = gr.radius + Math.sin(gr.pulse) * 1.2;
@@ -3429,53 +4040,7 @@
         ctx.restore();
       });
 
-      // Piccoli laser in stile Jetpack Joyride dall'Ante IV
-      if (gameState.ante >= 4) {
-        laserBarriers.forEach((l) => {
-          ctx.save();
-          ctx.fillStyle = '#3f3f46';
-          ctx.fillRect(l.x1 - 5, l.y1 - 5, 10, 10);
-          ctx.fillRect(l.x2 - 5, l.y2 - 5, 10, 10);
-          ctx.strokeStyle = '#a1a1aa';
-          ctx.lineWidth = 1.5;
-          ctx.strokeRect(l.x1 - 5, l.y1 - 5, 10, 10);
-          ctx.strokeRect(l.x2 - 5, l.y2 - 5, 10, 10);
-
-          if (l.active) {
-            const flicker = 0.78 + Math.sin(laserClock * 42) * 0.22;
-            ctx.beginPath();
-            ctx.moveTo(l.x1, l.y1);
-            ctx.lineTo(l.x2, l.y2);
-            ctx.strokeStyle = `rgba(239, 68, 68, ${0.42 * flicker})`;
-            ctx.lineWidth = 10;
-            ctx.stroke();
-
-            ctx.beginPath();
-            ctx.moveTo(l.x1, l.y1);
-            ctx.lineTo(l.x2, l.y2);
-            ctx.strokeStyle = '#ff3b3b';
-            ctx.lineWidth = 4;
-            ctx.stroke();
-
-            ctx.beginPath();
-            ctx.moveTo(l.x1, l.y1);
-            ctx.lineTo(l.x2, l.y2);
-            ctx.strokeStyle = '#fef2f2';
-            ctx.lineWidth = 1.5;
-            ctx.stroke();
-          } else {
-            ctx.setLineDash([3, 4]);
-            ctx.beginPath();
-            ctx.moveTo(l.x1, l.y1);
-            ctx.lineTo(l.x2, l.y2);
-            ctx.strokeStyle = 'rgba(239, 68, 68, 0.25)';
-            ctx.lineWidth = 1.5;
-            ctx.stroke();
-          }
-          ctx.restore();
-        });
-      }
-
+      // Onde d'urto
       shockwaves.forEach((sw) => {
         const progress = 1 - sw.life / sw.maxLife;
         const r = sw.radius + (sw.maxRadius - sw.radius) * progress;
@@ -3489,6 +4054,7 @@
         ctx.restore();
       });
 
+      // Palette
       flippers.forEach((f) => {
         const tipX = f.px + Math.cos(f.angle) * f.length;
         const tipY = f.py + Math.sin(f.angle) * f.length;
@@ -3505,96 +4071,65 @@
         ctx.beginPath();
         ctx.moveTo(f.px, f.py);
         ctx.lineTo(tipX, tipY);
-        ctx.strokeStyle = f.pressed
-          ? (gameState.skills.flipperFrenzy > 0 ? '#fda4af' : '#e07a7a')
-          : (gameState.skills.flipperFrenzy > 0 ? '#f43f5e' : '#9c2b2b');
+        ctx.strokeStyle = gameState.skills.flipperFrenzy > 0 ? '#fda4af' : '#c9b79c';
         ctx.lineWidth = 5;
         ctx.lineCap = 'round';
         ctx.stroke();
 
         ctx.beginPath();
-        ctx.arc(f.px, f.py, 4.5, 0, Math.PI * 2);
-        ctx.fillStyle = '#c4bdb0';
+        ctx.arc(f.px, f.py, 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#d4ad63';
         ctx.fill();
         ctx.restore();
       });
 
-      if (plunger.charging && plunger.pull > 2) {
-        const ratio = plunger.pull / plunger.maxPull;
-        const barH = 44;
-        const barY = 595;
-        ctx.save();
-        ctx.fillStyle = '#141311';
-        ctx.fillRect(plunger.x - 15, barY, 4, barH);
-        const fillH = Math.round(barH * ratio);
-        ctx.fillStyle = ratio > 0.78 ? '#dc2626' : ratio > 0.45 ? '#d4ad63' : '#59a382';
-        ctx.fillRect(plunger.x - 15, barY + (barH - fillH), 4, fillH);
-        ctx.restore();
-      }
-
-      const plungerTopY = 586 + plunger.pull * 0.48;
+      // Molla di Lancio
+      const springTopY = plunger.baseY + plunger.pull * 0.48;
+      const springBottomY = 660;
       ctx.save();
-      ctx.fillStyle = '#857d70';
-      ctx.fillRect(plunger.x - 10, plungerTopY, 20, 6);
-
+      ctx.strokeStyle = '#6e6659';
+      ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.moveTo(plunger.x, plungerTopY + 6);
-      const bottomY = 656;
-      const coils = 5;
-      for (let i = 1; i <= coils; i++) {
-        const cy = plungerTopY + 6 + ((bottomY - (plungerTopY + 6)) * i) / coils;
-        const cx = plunger.x + (i % 2 === 0 ? -6 : 6);
-        ctx.lineTo(cx, cy);
+      const coils = 7;
+      for (let i = 0; i <= coils; i++) {
+        const y = springTopY + ((springBottomY - springTopY) * i) / coils;
+        const xOff = i % 2 === 0 ? -7 : 7;
+        if (i === 0) ctx.moveTo(plunger.x, y);
+        else ctx.lineTo(plunger.x + xOff, y);
       }
-      ctx.strokeStyle = '#595349';
-      ctx.lineWidth = 2;
       ctx.stroke();
+
+      ctx.fillStyle = plunger.charging ? '#c94a4a' : '#8c6223';
+      ctx.fillRect(plunger.x - 10, springTopY - 4, 20, 8);
+      ctx.strokeStyle = '#d6cec2';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(plunger.x - 10, springTopY - 4, 20, 8);
       ctx.restore();
 
       // Scia della pallina principale
-      const trailTint = gameState.activeGreenPower?.trailColor
-        || (gameState.skills.luckyBallCrown > 0 ? 'rgba(253, 224, 71, 0.34)' : 'rgba(184, 176, 162, 0.28)');
+      const trailCol = ball.giantActive
+        ? 'rgba(74, 222, 128, 0.55)'
+        : (gameState.activeGreenPower ? gameState.activeGreenPower.trailColor : 'rgba(201, 191, 175, 0.35)');
       ballTrail.forEach((t, idx) => {
+        const r = ball.radius * (0.35 + (idx / ballTrail.length) * 0.55);
         ctx.save();
         ctx.beginPath();
-        ctx.arc(t.x, t.y, ball.radius * (0.4 + (idx / Math.max(1, ballTrail.length)) * 0.5), 0, Math.PI * 2);
-        ctx.fillStyle = trailTint;
-        ctx.globalAlpha = Math.max(0, t.alpha * 0.6);
+        ctx.arc(t.x, t.y, r, 0, Math.PI * 2);
+        ctx.fillStyle = trailCol;
+        ctx.globalAlpha = Math.max(0, t.alpha * 0.45);
         ctx.fill();
         ctx.restore();
       });
 
-      // Pallina principale da flipper
-      if (!ball.inTunnel && !gameState.ballDraining) {
-        ctx.save();
-        if (ball.giantActive) {
-          ctx.beginPath();
-          ctx.arc(ball.x, ball.y, ball.radius + 3, 0, Math.PI * 2);
-          ctx.strokeStyle = 'rgba(74, 222, 128, 0.55)';
-          ctx.lineWidth = 2;
-          ctx.stroke();
-        }
-        ctx.beginPath();
-        ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
-        ctx.fillStyle = ball.giantActive ? '#22c55e' : (gameState.activeGreenPower?.ballTint || '#c4bdb0');
-        ctx.fill();
-        ctx.strokeStyle = ball.giantActive ? '#052e16' : '#1c1a17';
-        ctx.lineWidth = ball.giantActive ? 2 : 1.5;
-        ctx.stroke();
-
-        ctx.fillStyle = ball.giantActive ? '#dcfce7' : '#ffffff';
-        ctx.fillRect(Math.round(ball.x - ball.radius * 0.35), Math.round(ball.y - ball.radius * 0.35), ball.giantActive ? 4 : 3, ball.giantActive ? 4 : 3);
-        ctx.restore();
-      }
-
-      // Palline extra della Multipalla Verde
+      // Palline extra della multipalla verde
       extraBalls.forEach((eb) => {
-        eb.trail.forEach((t) => {
+        eb.trail.forEach((t, idx) => {
+          const r = eb.radius * (0.35 + (idx / eb.trail.length) * 0.5);
           ctx.save();
           ctx.beginPath();
-          ctx.arc(t.x, t.y, eb.radius * 0.6, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(74, 222, 128, 0.35)';
-          ctx.globalAlpha = Math.max(0, t.alpha * 0.5);
+          ctx.arc(t.x, t.y, r, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(74, 222, 128, 0.4)';
+          ctx.globalAlpha = Math.max(0, t.alpha * 0.45);
           ctx.fill();
           ctx.restore();
         });
@@ -3607,401 +4142,284 @@
         ctx.strokeStyle = '#052e16';
         ctx.lineWidth = 1.5;
         ctx.stroke();
-        ctx.fillStyle = '#ecfdf5';
-        ctx.fillRect(Math.round(eb.x - 3), Math.round(eb.y - 3), 3, 3);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(Math.round(eb.x - 3), Math.round(eb.y - 3), 2, 2);
         ctx.restore();
       });
 
-      particles.forEach((p) => {
+      // Pallina principale
+      if (!ball.inTunnel && !gameState.ballDraining) {
         ctx.save();
-        ctx.fillStyle = p.color;
-        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
-        ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
+        ctx.beginPath();
+        ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+        if (ball.giantActive) {
+          ctx.fillStyle = '#4ade80';
+        } else if (gameState.activeGreenPower) {
+          ctx.fillStyle = gameState.activeGreenPower.ballTint;
+        } else {
+          ctx.fillStyle = '#d6cfc2';
+        }
+        ctx.fill();
+
+        ctx.strokeStyle = ball.giantActive ? '#052e16' : '#141311';
+        ctx.lineWidth = ball.giantActive ? 2 : 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        const glOff = ball.giantActive ? 4 : 3;
+        const glSize = ball.giantActive ? 4 : 3;
+        ctx.fillRect(Math.round(ball.x - glOff), Math.round(ball.y - glOff), glSize, glSize);
+        ctx.restore();
+      }
+
+      // Particelle standard
+      particles.forEach((pt) => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+        ctx.fillStyle = pt.color;
+        ctx.fillRect(Math.round(pt.x), Math.round(pt.y), pt.size, pt.size);
         ctx.restore();
       });
 
+      // Testi Fluttuanti
       floatingTexts.forEach((ft) => {
         ctx.save();
+        ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
         ctx.font = 'bold 12px "Silkscreen", monospace';
         ctx.textAlign = 'center';
-        ctx.globalAlpha = Math.min(1, (ft.life / ft.maxLife) * 1.4);
         ctx.fillStyle = '#000000';
-        ctx.fillText(ft.text, Math.round(ft.x) + 1.5, Math.round(ft.y) + 1.5);
+        ctx.fillText(ft.text, Math.round(ft.x + 1.5), Math.round(ft.y + 1.5));
         ctx.fillStyle = ft.color;
         ctx.fillText(ft.text, Math.round(ft.x), Math.round(ft.y));
         ctx.restore();
       });
-    }
 
-    const menuCanvas = document.getElementById('menu-atom-canvas');
-    const menuCtx = menuCanvas ? menuCanvas.getContext('2d') : null;
-    let menuOrbTrail = [];
-
-    function drawMainMenuAtom(timeSec) {
-      if (!menuCtx) return;
-      const w = menuCanvas.width;
-      const h = menuCanvas.height;
-      menuCtx.clearRect(0, 0, w, h);
-
-      const cx = w / 2;
-      const cy = h / 2 + 4;
-      const rx = 215;
-      const ry = 52;
-      const tilt = -0.14;
-
-      const angle = timeSec * 2.3;
-      const cosA = Math.cos(angle);
-      const sinA = Math.sin(angle);
-
-      const ox = cosA * rx;
-      const oy = sinA * ry;
-      const px = cx + ox * Math.cos(tilt) - oy * Math.sin(tilt);
-      const py = cy + ox * Math.sin(tilt) + oy * Math.cos(tilt);
-      const isBehind = sinA < 0;
-
-      menuOrbTrail.push({ x: px, y: py, behind: isBehind });
-      if (menuOrbTrail.length > 18) menuOrbTrail.shift();
-
-      menuCtx.save();
-      menuCtx.translate(cx, cy);
-      menuCtx.rotate(tilt);
-      menuCtx.beginPath();
-      menuCtx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
-      menuCtx.strokeStyle = 'rgba(158, 43, 43, 0.35)';
-      menuCtx.lineWidth = 2;
-      menuCtx.setLineDash([6, 6]);
-      menuCtx.stroke();
-      menuCtx.restore();
-
-      const drawOrbitingBall = () => {
-        menuOrbTrail.forEach((pt, idx) => {
-          const ratio = (idx + 1) / menuOrbTrail.length;
-          menuCtx.save();
-          menuCtx.beginPath();
-          menuCtx.arc(pt.x, pt.y, 4 + ratio * 5, 0, Math.PI * 2);
-          menuCtx.fillStyle = `rgba(185, 45, 45, ${ratio * 0.45})`;
-          menuCtx.fill();
-          menuCtx.restore();
-        });
-
-        const depthScale = 0.82 + ((sinA + 1) * 0.5) * 0.35;
-        const r = 11 * depthScale;
-
-        menuCtx.save();
-        menuCtx.beginPath();
-        menuCtx.arc(px, py, r, 0, Math.PI * 2);
-        menuCtx.fillStyle = '#c4bdb0';
-        menuCtx.fill();
-        menuCtx.strokeStyle = '#141311';
-        menuCtx.lineWidth = 2;
-        menuCtx.stroke();
-
-        menuCtx.fillStyle = '#ffffff';
-        menuCtx.fillRect(Math.round(px - r * 0.35), Math.round(py - r * 0.35), 4, 4);
-        menuCtx.restore();
-      };
-
-      if (isBehind) drawOrbitingBall();
-
-      menuCtx.save();
-      menuCtx.font = 'bold 82px "Pixelify Sans", sans-serif';
-      menuCtx.textAlign = 'center';
-      menuCtx.textBaseline = 'middle';
-
-      menuCtx.fillStyle = '#290909';
-      menuCtx.fillText('PINBALL', cx + 5, cy + 5);
-
-      menuCtx.lineWidth = 5;
-      menuCtx.strokeStyle = '#000000';
-      menuCtx.strokeText('PINBALL', cx, cy);
-
-      menuCtx.fillStyle = '#ded6c8';
-      menuCtx.fillText('PINBALL', cx, cy);
-      menuCtx.restore();
-
-      if (!isBehind) drawOrbitingBall();
-    }
-
-    let lastTimestamp = 0;
-    function gameLoop(timestamp) {
-      if (!lastTimestamp) lastTimestamp = timestamp;
-      const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
-      lastTimestamp = timestamp;
-
-      if (gameState.phase === 'TITLE') {
-        drawMainMenuAtom(timestamp / 1000);
-      } else if (gameState.phase === 'PLAYING') {
-        updatePhysics(dt);
-        updateAnimatedScoreDisplay(dt);
-
-        particles.forEach((p) => { p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; });
-        particles = particles.filter((p) => p.life > 0);
-
-        shockwaves.forEach((sw) => { sw.life -= dt; });
-        shockwaves = shockwaves.filter((sw) => sw.life > 0);
-
-        floatingTexts.forEach((ft) => { ft.y -= 28 * dt; ft.life -= dt; });
-        floatingTexts = floatingTexts.filter((ft) => ft.life > 0);
-
-        if (gameState.activeGreenPower) updateHUD();
+      if (ball.waitingOnPlunger && gameState.phase === 'PLAYING') {
+        ctx.save();
+        ctx.fillStyle = 'rgba(10, 9, 8, 0.88)';
+        ctx.fillRect(62, 412, 300, 34);
+        ctx.strokeStyle = '#8c6223';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(62, 412, 300, 34);
+        ctx.fillStyle = '#fde047';
+        ctx.font = 'bold 11px "Chakra Petch", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('TIENI GIÙ / DESTRA SUL TAVOLO PER LANCIARE', 212, 433);
+        ctx.restore();
       }
-
-      drawTable();
-      requestAnimationFrame(gameLoop);
     }
 
-    function togglePause() {
+    /**
+     * =========================================================================
+     * CONTROLLI TASTIERA, PAUSA (ESC) E TOUCH DIRETTO SU TUTTA L'AREA DI GIOCO
+     * =========================================================================
+     */
+    let isPaused = false;
+
+    function togglePauseGame(forceState = null) {
+      if (gameState.phase !== 'PLAYING' && !isPaused) return;
+      isPaused = forceState !== null ? forceState : !isPaused;
+      const pauseModal = document.getElementById('modal-pause');
       const settingsModal = document.getElementById('modal-audio-settings');
-      if (settingsModal && !settingsModal.classList.contains('hidden')) {
-        settingsModal.classList.add('hidden');
-        return;
-      }
-
-      if (gameState.phase === 'PLAYING') {
-        gameState.phase = 'PAUSED';
+      if (isPaused) {
         audio.setPausedMute(true);
-        document.getElementById('modal-pause').classList.remove('hidden');
-      } else if (gameState.phase === 'PAUSED') {
-        gameState.phase = 'PLAYING';
+        pauseModal.classList.remove('hidden');
+      } else {
         audio.setPausedMute(false);
-        document.getElementById('modal-pause').classList.add('hidden');
+        pauseModal.classList.add('hidden');
+        settingsModal.classList.add('hidden');
       }
-    }
-
-    function setFlipperState(side, isPressed) {
-      const f = flippers.find((fl) => fl.side === side);
-      if (!f) return;
-      if (isPressed && !f.pressed && gameState.phase === 'PLAYING') audio.playFlipper();
-      f.pressed = isPressed;
     }
 
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        togglePause();
+      if (e.code === 'Escape') {
+        if (!document.getElementById('modal-audio-settings').classList.contains('hidden')) {
+          document.getElementById('modal-audio-settings').classList.add('hidden');
+          return;
+        }
+        togglePauseGame();
         return;
       }
-      if (gameState.phase !== 'PLAYING') return;
 
-      const key = e.key.toLowerCase();
-      if (key === 'a' || e.key === 'ArrowLeft') {
-        e.preventDefault();
-        setFlipperState('left', true);
-      } else if (key === 'd' || e.key === 'ArrowRight') {
-        e.preventDefault();
-        setFlipperState('right', true);
-      } else if (e.code === 'Space' || e.key === 'ArrowDown') {
-        e.preventDefault();
-        if (ball.waitingOnPlunger) plunger.charging = true;
+      if (isPaused) return;
+      audio.init();
+
+      if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
+        if (!flippers[0].pressed && gameState.phase === 'PLAYING') audio.playFlipper();
+        flippers[0].pressed = true;
+      }
+      if (e.code === 'ArrowRight' || e.code === 'KeyD') {
+        if (!flippers[1].pressed && gameState.phase === 'PLAYING') audio.playFlipper();
+        flippers[1].pressed = true;
+      }
+      if (e.code === 'ArrowDown' || e.code === 'Space') {
+        if (gameState.phase === 'PLAYING' && ball.waitingOnPlunger) {
+          plunger.charging = true;
+        }
       }
     });
 
     window.addEventListener('keyup', (e) => {
-      const key = e.key.toLowerCase();
-      if (key === 'a' || e.key === 'ArrowLeft') setFlipperState('left', false);
-      else if (key === 'd' || e.key === 'ArrowRight') setFlipperState('right', false);
-      else if (e.code === 'Space' || e.key === 'ArrowDown') releasePlunger();
+      if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
+        flippers[0].pressed = false;
+      }
+      if (e.code === 'ArrowRight' || e.code === 'KeyD') {
+        flippers[1].pressed = false;
+      }
+      if (e.code === 'ArrowDown' || e.code === 'Space') {
+        if (plunger.charging) {
+          releasePlunger();
+        }
+      }
     });
 
-    function bindHoldButton(id, onDown, onUp) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.addEventListener('mousedown', (e) => { e.preventDefault(); el.blur(); onDown(); });
-      el.addEventListener('mouseup', (e) => { e.preventDefault(); onUp(); });
-      el.addEventListener('mouseleave', () => onUp());
-      el.addEventListener('touchstart', (e) => { e.preventDefault(); onDown(); }, { passive: false });
-      el.addEventListener('touchend', (e) => { e.preventDefault(); onUp(); }, { passive: false });
-    }
+    // Controlli Multi-Touch diretti su tutta l'area attorno e sopra al flipper
+    const touchZone = document.getElementById('playfield-touch-zone');
+    const activeTouches = new Map();
 
-    bindHoldButton('btn-left-flipper', () => setFlipperState('left', true), () => setFlipperState('left', false));
-    bindHoldButton('btn-right-flipper', () => setFlipperState('right', true), () => setFlipperState('right', false));
-    bindHoldButton('btn-plunger', () => { if (gameState.phase === 'PLAYING' && ball.waitingOnPlunger) plunger.charging = true; }, () => releasePlunger());
+    function syncTouchControls() {
+      let leftActive = false;
+      let rightActive = false;
+      let plungerActive = false;
 
-    canvas.addEventListener('mousedown', (e) => {
-      if (gameState.phase !== 'PLAYING') return;
-      const rect = canvas.getBoundingClientRect();
-      const relX = ((e.clientX - rect.left) / Math.max(1, rect.width)) * TABLE_W;
-      if (relX > 376 && ball.waitingOnPlunger) {
+      activeTouches.forEach((info) => {
+        if (info.role === 'left') leftActive = true;
+        if (info.role === 'right') rightActive = true;
+        if (info.role === 'plunger') plungerActive = true;
+      });
+
+      if (leftActive && !flippers[0].pressed && gameState.phase === 'PLAYING') {
+        audio.playFlipper();
+      }
+      if (rightActive && !flippers[1].pressed && gameState.phase === 'PLAYING') {
+        audio.playFlipper();
+      }
+
+      flippers[0].pressed = leftActive;
+      flippers[1].pressed = rightActive;
+
+      if (plungerActive && gameState.phase === 'PLAYING' && ball.waitingOnPlunger) {
         plunger.charging = true;
-      } else if (relX < TABLE_W / 2) {
-        setFlipperState('left', true);
-      } else {
-        setFlipperState('right', true);
+      } else if (!plungerActive && plunger.charging) {
+        releasePlunger();
       }
-    });
+    }
 
-    window.addEventListener('mouseup', () => {
-      if (plunger.charging) releasePlunger();
-      setFlipperState('left', false);
-      setFlipperState('right', false);
-    });
+    if (touchZone) {
+      touchZone.addEventListener('touchstart', (e) => {
+        if (isPaused || gameState.phase !== 'PLAYING') return;
+        e.preventDefault();
+        audio.init();
+        const rect = touchZone.getBoundingClientRect();
 
-    // Supporto multi-touch sul canvas e sullo spazio intorno al flipper (palette sinistra/destra e molla)
-    let activePlungerTouchId = null;
-    const playMainStage = document.getElementById('play-main-stage');
-
-    function handleStageTouches(e) {
-      if (gameState.phase !== 'PLAYING') return;
-      const rect = canvas.getBoundingClientRect();
-      const stageRect = playMainStage ? playMainStage.getBoundingClientRect() : rect;
-      let leftTouch = false;
-      let rightTouch = false;
-      let plungerTouchPresent = false;
-
-      for (let i = 0; i < e.touches.length; i++) {
-        const t = e.touches[i];
-        if (t.identifier === activePlungerTouchId) {
-          plungerTouchPresent = true;
-          const dy = t.clientY - rect.top;
-          if (ball.waitingOnPlunger) {
-            plunger.charging = true;
-            plunger.pull = Math.max(10, Math.min(plunger.maxPull, (dy / Math.max(1, rect.height)) * TABLE_H - 555));
-          }
-          continue;
-        }
-
-        const relX = ((t.clientX - rect.left) / Math.max(1, rect.width)) * TABLE_W;
-        const nearRightLane = t.clientX > rect.right - rect.width * 0.14;
-        if ((relX > 376 || nearRightLane) && ball.waitingOnPlunger && activePlungerTouchId === null) {
-          activePlungerTouchId = t.identifier;
-          plungerTouchPresent = true;
-          plunger.charging = true;
-        } else {
-          const centerX = (rect.left + rect.right) * 0.5;
-          if (t.clientX < centerX) {
-            leftTouch = true;
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          const t = e.changedTouches[i];
+          const normX = (t.clientX - rect.left) / Math.max(1, rect.width);
+          let role = 'left';
+          if (ball.waitingOnPlunger && normX >= 0.45) {
+            role = 'plunger';
           } else {
-            rightTouch = true;
+            role = normX < 0.5 ? 'left' : 'right';
+          }
+          activeTouches.set(t.identifier, {
+            role,
+            startY: t.clientY,
+            normX
+          });
+        }
+        syncTouchControls();
+      }, { passive: false });
+
+      touchZone.addEventListener('touchmove', (e) => {
+        if (isPaused || gameState.phase !== 'PLAYING') return;
+        e.preventDefault();
+        const rect = touchZone.getBoundingClientRect();
+
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          const t = e.changedTouches[i];
+          const info = activeTouches.get(t.identifier);
+          if (!info) continue;
+
+          if (info.role === 'plunger' && ball.waitingOnPlunger) {
+            const dragDy = Math.max(0, t.clientY - info.startY);
+            if (dragDy > 6) {
+              plunger.pull = Math.min(plunger.maxPull, (dragDy / Math.max(120, rect.height * 0.35)) * plunger.maxPull);
+              ball.y = 572 + plunger.pull * 0.48;
+            }
+          } else if (!ball.waitingOnPlunger) {
+            const normX = (t.clientX - rect.left) / Math.max(1, rect.width);
+            info.role = normX < 0.5 ? 'left' : 'right';
           }
         }
-      }
+        syncTouchControls();
+      }, { passive: false });
 
-      if (!plungerTouchPresent && activePlungerTouchId !== null) {
-        activePlungerTouchId = null;
-        if (plunger.charging) releasePlunger();
-      }
+      const handleTouchEnd = (e) => {
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          activeTouches.delete(e.changedTouches[i].identifier);
+        }
+        syncTouchControls();
+      };
 
-      setFlipperState('left', leftTouch);
-      setFlipperState('right', rightTouch);
+      touchZone.addEventListener('touchend', handleTouchEnd, { passive: true });
+      touchZone.addEventListener('touchcancel', handleTouchEnd, { passive: true });
     }
 
-    const touchTargets = [canvas, playMainStage].filter(Boolean);
-    touchTargets.forEach((targetEl) => {
-      targetEl.addEventListener('touchstart', (e) => {
-        if (gameState.phase !== 'PLAYING') return;
-        if (e.target && e.target.closest('button')) return;
-        e.preventDefault();
-        handleStageTouches(e);
-      }, { passive: false });
-
-      targetEl.addEventListener('touchmove', (e) => {
-        if (gameState.phase !== 'PLAYING') return;
-        if (e.target && e.target.closest('button')) return;
-        e.preventDefault();
-        handleStageTouches(e);
-      }, { passive: false });
-
-      targetEl.addEventListener('touchend', (e) => {
-        if (gameState.phase !== 'PLAYING') return;
-        if (e.target && e.target.closest('button')) return;
-        e.preventDefault();
-        handleStageTouches(e);
-      }, { passive: false });
-
-      targetEl.addEventListener('touchcancel', (e) => {
-        activePlungerTouchId = null;
-        if (plunger.charging) releasePlunger();
-        handleStageTouches(e);
-      }, { passive: false });
+    /**
+     * =========================================================================
+     * PULSANTI INTERFACCIA, VOLUMI, FULLSCREEN & SALTO BOSS
+     * =========================================================================
+     */
+    document.getElementById('btn-start-run').addEventListener('click', () => {
+      startNewRun();
     });
 
-    function syncVolumeSliders() {
-      const mSlider = document.getElementById('slider-master-vol');
-      const muSlider = document.getElementById('slider-music-vol');
-      const sfxSlider = document.getElementById('slider-sfx-vol');
-
-      const mVal = Number(mSlider?.value ?? 100);
-      const muVal = Number(muSlider?.value ?? 100);
-      const sfxVal = Number(sfxSlider?.value ?? 72);
-
-      document.getElementById('val-master-vol').textContent = `${mVal}%`;
-      document.getElementById('val-music-vol').textContent = `${muVal}%`;
-      document.getElementById('val-sfx-vol').textContent = `${sfxVal}%`;
-
-      audio.setVolumes(mVal, muVal, sfxVal);
-    }
-
-    function openAudioSettings() {
-      audio.init();
-      syncVolumeSliders();
-      fullscreenManager.syncUI();
-      document.getElementById('modal-audio-settings').classList.remove('hidden');
-    }
-
-    let appInitialized = false;
-    function initApp() {
-      if (appInitialized) return;
-      appInitialized = true;
-      resizeCanvas();
-      initCollectibles();
-      renderPersonalBestUI();
-      updateHUD();
-      syncVolumeSliders();
-      fullscreenManager.syncUI();
-      fullscreenManager.tryAutoEnterOnEntry();
-      drawMainMenuAtom(0);
-      requestAnimationFrame(gameLoop);
-    }
-
-    document.getElementById('btn-start-run').addEventListener('click', (e) => { e.preventDefault(); e.currentTarget.blur(); startNewRun(); });
-    document.getElementById('btn-retry-run').addEventListener('click', (e) => { e.preventDefault(); e.currentTarget.blur(); startNewRun(); });
-
-    document.getElementById('btn-exit-game').addEventListener('click', (e) => {
-      e.preventDefault();
-      e.currentTarget.blur();
-      audio.playMechanicalClick(0.75);
-      document.getElementById('main-menu-view').classList.add('hidden');
-      document.getElementById('gameover-view').classList.remove('hidden');
-      document.getElementById('new-record-badge').classList.add('hidden');
-      document.getElementById('overlay-subtitle').textContent = 'SESSIONE TERMINATA';
-      document.getElementById('overlay-title').textContent = 'ALLA PROSSIMA';
-      document.getElementById('gameover-stats').classList.add('hidden');
-      document.getElementById('modal-overlay').classList.remove('hidden');
+    document.getElementById('btn-retry-run').addEventListener('click', () => {
+      startNewRun();
     });
 
     document.getElementById('btn-back-main-menu').addEventListener('click', () => {
-      gameState.phase = 'TITLE';
-      audio.setBossMusicMode(false);
-      audio.setPausedMute(false);
+      audio.init();
+      audio.playMechanicalClick(1);
       renderPersonalBestUI();
-      document.getElementById('modal-pause').classList.add('hidden');
       document.getElementById('gameover-view').classList.add('hidden');
       document.getElementById('main-menu-view').classList.remove('hidden');
       document.getElementById('modal-overlay').classList.remove('hidden');
+      gameState.phase = 'TITLE';
     });
 
-    document.getElementById('btn-open-skill-tree').addEventListener('click', (e) => { e.preventDefault(); e.currentTarget.blur(); openSkillTree(true); });
-    document.getElementById('btn-open-tree-hud').addEventListener('click', (e) => { e.preventDefault(); e.currentTarget.blur(); if (gameState.phase === 'PLAYING') openSkillTree(false); });
+    document.getElementById('btn-exit-game').addEventListener('click', () => {
+      audio.init();
+      audio.playMechanicalClick(0.8);
+      gameState.phase = 'TITLE';
+      document.getElementById('overlay-subtitle').textContent = 'SESSIONE INTERROTTA // STANDBY';
+      document.getElementById('overlay-title').textContent = 'ARRIVEDERCI';
+      document.getElementById('gameover-stats').classList.add('hidden');
+      document.getElementById('new-record-badge').classList.add('hidden');
+      document.getElementById('main-menu-view').classList.add('hidden');
+      document.getElementById('gameover-view').classList.remove('hidden');
+      document.getElementById('modal-overlay').classList.remove('hidden');
+    });
+
+    document.getElementById('btn-skip-boss').addEventListener('click', () => {
+      skipCurrentBossWithMoney();
+    });
+
+    document.getElementById('btn-open-skill-tree').addEventListener('click', () => {
+      openSkillTree(true);
+    });
+
+    document.getElementById('btn-open-tree-hud').addEventListener('click', () => {
+      if (gameState.phase === 'PLAYING') {
+        openSkillTree(false);
+      }
+    });
 
     document.getElementById('btn-next-round').addEventListener('click', (e) => {
-      e.preventDefault();
-      const btn = e.currentTarget;
-      const mode = btn.dataset.mode || 'advance';
-      btn.blur();
+      const mode = e.currentTarget.dataset.mode;
+      document.getElementById('modal-skill-tree').classList.add('hidden');
 
-      audio.init();
-      audio.setPausedMute(false);
-      audio.playCarriageReturn();
-
-      const treeModal = document.getElementById('modal-skill-tree');
-      if (treeModal) treeModal.classList.add('hidden');
-      const summaryModal = document.getElementById('modal-round-summary');
-      if (summaryModal) summaryModal.classList.add('hidden');
-
-      if (mode === 'resume') {
-        gameState.phase = 'PLAYING';
-        updateHUD();
-      } else {
+      if (mode === 'advance') {
         if (gameState.manche < 3) {
           gameState.manche += 1;
         } else {
@@ -4009,57 +4427,246 @@
           gameState.ante += 1;
         }
         startEncounter();
+      } else {
+        gameState.phase = 'PLAYING';
+        audio.playCarriageReturn();
+        updateHUD();
       }
-    });
-
-    document.getElementById('btn-skip-boss-hud').addEventListener('click', (e) => {
-      e.preventDefault();
-      e.currentTarget.blur();
-      if (gameState.phase !== 'PLAYING') return;
-      if (gameState.skills.skipBoss < 1 || gameState.skipBossUsed) return;
-      if (gameState.money < 20) {
-        showBanner('SERVONO $20 PER SALTARE IL BOSS!');
-        return;
-      }
-
-      gameState.money -= 20;
-      gameState.skipBossUsed = true;
-      audio.playCarriageReturn();
-      const enc = getCurrentEncounter();
-      const totalScore = getLiveRoundTotal();
-      const lastShotGain = bankCurrentShotScore();
-      showBanner('BOSS SALTATO (-$20)!');
-      openRoundSummary(enc, Math.max(totalScore, enc.target), lastShotGain);
     });
 
     document.getElementById('btn-toggle-sound').addEventListener('click', (e) => {
-      e.currentTarget.blur();
       audio.init();
-      const isMuted = audio.toggleMute();
-      e.currentTarget.textContent = isMuted ? 'AUDIO: OFF' : 'AUDIO: ON';
+      const muted = audio.toggleMute();
+      audio.playMechanicalClick(1.05);
+      e.currentTarget.textContent = muted ? 'AUDIO: OFF' : 'AUDIO: ON';
     });
 
-    document.getElementById('btn-open-settings-hud').addEventListener('click', (e) => { e.preventDefault(); e.currentTarget.blur(); openAudioSettings(); });
-    document.getElementById('btn-menu-settings').addEventListener('click', (e) => { e.preventDefault(); e.currentTarget.blur(); openAudioSettings(); });
-    document.getElementById('btn-pause-settings').addEventListener('click', (e) => { e.preventDefault(); e.currentTarget.blur(); openAudioSettings(); });
+    // Impostazioni Audio & Fullscreen
+    function openAudioSettingsModal() {
+      audio.init();
+      audio.playMechanicalClick(1.1);
+      updateFullscreenButtonLabel();
+      document.getElementById('modal-audio-settings').classList.remove('hidden');
+    }
+
+    document.getElementById('btn-menu-settings').addEventListener('click', openAudioSettingsModal);
+    document.getElementById('btn-open-settings-hud').addEventListener('click', openAudioSettingsModal);
+    document.getElementById('btn-pause-settings').addEventListener('click', openAudioSettingsModal);
 
     document.getElementById('btn-close-settings').addEventListener('click', () => {
-      audio.playCarriageReturn();
+      audio.playMechanicalClick(0.95);
       document.getElementById('modal-audio-settings').classList.add('hidden');
     });
 
-    document.getElementById('btn-toggle-fullscreen').addEventListener('click', async (e) => {
-      e.preventDefault();
-      e.currentTarget.blur();
-      audio.init();
-      audio.playMechanicalClick(1.05);
-      await fullscreenManager.toggleFromSettings();
-      resizeCanvas();
-      if (gameState.phase === 'SKILL_TREE') drawTreeConnections();
+    document.getElementById('btn-toggle-fullscreen').addEventListener('click', () => {
+      audio.playMechanicalClick(1.1);
+      const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      if (isFs) {
+        fullscreenPrefs.autoEnabled = false;
+        exitAppFullscreen();
+      } else {
+        fullscreenPrefs.autoEnabled = true;
+        requestAppFullscreen();
+      }
+      setTimeout(updateFullscreenButtonLabel, 120);
     });
 
-    document.addEventListener('DOMContentLoaded', initApp);
-    window.onload = initApp;
+    const masterSlider = document.getElementById('slider-master-vol');
+    const musicSlider = document.getElementById('slider-music-vol');
+    const sfxSlider = document.getElementById('slider-sfx-vol');
+
+    function syncAudioSliders() {
+      const mVal = Number(masterSlider.value);
+      const muVal = Number(musicSlider.value);
+      const sVal = Number(sfxSlider.value);
+      document.getElementById('val-master-vol').textContent = `${mVal}%`;
+      document.getElementById('val-music-vol').textContent = `${muVal}%`;
+      document.getElementById('val-sfx-vol').textContent = `${sVal}%`;
+      audio.setVolumes(mVal, muVal, sVal);
+    }
+
+    masterSlider.addEventListener('input', syncAudioSliders);
+    musicSlider.addEventListener('input', syncAudioSliders);
+    sfxSlider.addEventListener('input', () => {
+      syncAudioSliders();
+      audio.playMechanicalClick(1.05);
+    });
+
+    // Controlli Menu Pausa
+    document.getElementById('btn-resume-game').addEventListener('click', () => {
+      togglePauseGame(false);
+    });
+
+    document.getElementById('btn-pause-to-menu').addEventListener('click', () => {
+      isPaused = false;
+      audio.setPausedMute(false);
+      audio.setBossMusicMode(false);
+      document.getElementById('modal-pause').classList.add('hidden');
+      document.getElementById('modal-audio-settings').classList.add('hidden');
+      renderPersonalBestUI();
+      document.getElementById('gameover-view').classList.add('hidden');
+      document.getElementById('main-menu-view').classList.remove('hidden');
+      document.getElementById('modal-overlay').classList.remove('hidden');
+      gameState.phase = 'TITLE';
+    });
+
+    /**
+     * =========================================================================
+     * ANIMAZIONE TITOLO MAIN MENU: SCRITTA "PINBALL" + PALLINA ORBITANTE
+     * =========================================================================
+     */
+    const menuCanvas = document.getElementById('menu-atom-canvas');
+    const menuCtx = menuCanvas ? menuCanvas.getContext('2d') : null;
+    let menuOrbitAngle = 0;
+
+    function renderMenuAtomTitle(dt) {
+      if (!menuCtx || document.getElementById('modal-overlay').classList.contains('hidden')) return;
+      if (document.getElementById('main-menu-view').classList.contains('hidden')) return;
+
+      menuOrbitAngle += dt * 2.15;
+      const w = menuCanvas.width;
+      const h = menuCanvas.height;
+      const cx = w / 2;
+      const cy = h / 2 + 4;
+      const rx = 216;
+      const ry = 60;
+      const tilt = -0.18;
+
+      menuCtx.clearRect(0, 0, w, h);
+
+      menuCtx.save();
+      menuCtx.translate(cx, cy);
+      menuCtx.rotate(tilt);
+      menuCtx.beginPath();
+      menuCtx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+      menuCtx.strokeStyle = 'rgba(130, 118, 102, 0.28)';
+      menuCtx.lineWidth = 2;
+      menuCtx.setLineDash([6, 6]);
+      menuCtx.stroke();
+      menuCtx.restore();
+
+      const cosT = Math.cos(tilt);
+      const sinT = Math.sin(tilt);
+
+      function getOrbitPos(ang) {
+        const lx = Math.cos(ang) * rx;
+        const ly = Math.sin(ang) * ry;
+        return {
+          x: cx + lx * cosT - ly * sinT,
+          y: cy + lx * sinT + ly * cosT,
+          depth: Math.sin(ang)
+        };
+      }
+
+      const ballPos = getOrbitPos(menuOrbitAngle);
+
+      function drawOrbitingBall() {
+        for (let i = 14; i >= 1; i--) {
+          const past = getOrbitPos(menuOrbitAngle - i * 0.085);
+          const alpha = (1 - i / 15) * 0.42;
+          const r = 8 * (1 - i / 18);
+          menuCtx.beginPath();
+          menuCtx.arc(past.x, past.y, Math.max(2, r), 0, Math.PI * 2);
+          menuCtx.fillStyle = `rgba(212, 173, 99, ${alpha})`;
+          menuCtx.fill();
+        }
+
+        const scale = ballPos.depth > 0 ? 1.12 : 0.86;
+        const r = 9.5 * scale;
+        menuCtx.save();
+        menuCtx.beginPath();
+        menuCtx.arc(ballPos.x, ballPos.y, r, 0, Math.PI * 2);
+        menuCtx.fillStyle = '#e0d8cc';
+        menuCtx.fill();
+        menuCtx.strokeStyle = '#8c6223';
+        menuCtx.lineWidth = 2;
+        menuCtx.stroke();
+        menuCtx.fillStyle = '#ffffff';
+        menuCtx.fillRect(Math.round(ballPos.x - 3), Math.round(ballPos.y - 3), 3, 3);
+        menuCtx.restore();
+      }
+
+      if (ballPos.depth < 0) {
+        drawOrbitingBall();
+      }
+
+      menuCtx.save();
+      menuCtx.font = '700 84px "Pixelify Sans", sans-serif';
+      menuCtx.textAlign = 'center';
+      menuCtx.textBaseline = 'middle';
+
+      menuCtx.fillStyle = '#000000';
+      menuCtx.fillText('PINBALL', cx + 5, cy + 5);
+
+      menuCtx.strokeStyle = '#3b2e1e';
+      menuCtx.lineWidth = 4;
+      menuCtx.strokeText('PINBALL', cx, cy);
+
+      const textGrad = menuCtx.createLinearGradient(0, cy - 36, 0, cy + 36);
+      textGrad.addColorStop(0, '#f2ebe0');
+      textGrad.addColorStop(0.55, '#cfc6b8');
+      textGrad.addColorStop(1, '#968c7c');
+      menuCtx.fillStyle = textGrad;
+      menuCtx.fillText('PINBALL', cx, cy);
+      menuCtx.restore();
+
+      if (ballPos.depth >= 0) {
+        drawOrbitingBall();
+      }
+    }
+
+    /**
+     * =========================================================================
+     * GAME LOOP PRINCIPALE
+     * =========================================================================
+     */
+    let lastTime = performance.now();
+
+    function gameLoop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      if (!isPaused) {
+        updatePhysics(dt);
+
+        particles.forEach((pt) => {
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.vy += 180 * dt;
+          pt.life -= dt;
+        });
+        particles = particles.filter((pt) => pt.life > 0);
+
+        shockwaves.forEach((sw) => {
+          sw.life -= dt;
+        });
+        shockwaves = shockwaves.filter((sw) => sw.life > 0);
+
+        floatingTexts.forEach((ft) => {
+          ft.y -= 28 * dt;
+          ft.life -= dt;
+        });
+        floatingTexts = floatingTexts.filter((ft) => ft.life > 0);
+
+        if (gameState.activeGreenPower && gameState.phase === 'PLAYING') {
+          document.getElementById('active-power-timer').textContent = `${Math.max(0, gameState.activeGreenPower.timer).toFixed(1)}s`;
+        }
+
+        updateAnimatedScoreDisplay(dt);
+      }
+
+      renderMenuAtomTitle(dt);
+      drawTable();
+      requestAnimationFrame(gameLoop);
+    }
+
+    window.addEventListener('load', () => {
+      renderPersonalBestUI();
+      resizeCanvas();
+      initCollectibles();
+      updateHUD();
+      requestAnimationFrame(gameLoop);
+    });
   </script>
 </body>
 </html>
