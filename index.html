@@ -1220,13 +1220,13 @@
       charging: false
     };
 
-    // Palette distanziate con Drain centrale ampio (~73px a riposo)
+    // Palette allargate lateralmente per un Drain ancora più ampio
     const flippers = [
       {
         side: 'left',
-        px: 114,
+        px: 98,
         py: 516,
-        length: 66,
+        length: 62,
         restAngle: 0.43,
         activeAngle: -0.46,
         angle: 0.43,
@@ -1235,9 +1235,9 @@
       },
       {
         side: 'right',
-        px: 310,
+        px: 326,
         py: 516,
-        length: 66,
+        length: 62,
         restAngle: Math.PI - 0.43,
         activeAngle: Math.PI + 0.46,
         angle: Math.PI - 0.43,
@@ -1254,8 +1254,8 @@
     ];
 
     const slingshots = [
-      { x1: 72, y1: 432, x2: 102, y2: 490, hitTimer: 0 },
-      { x1: 352, y1: 416, x2: 322, y2: 476, hitTimer: 0 }
+      { x1: 68, y1: 444, x2: 92, y2: 494, hitTimer: 0 },
+      { x1: 356, y1: 416, x2: 332, y2: 478, hitTimer: 0 }
     ];
 
     const ramp = {
@@ -1291,14 +1291,14 @@
       { x1: 374, y1: 44, x2: 432, y2: 96 },
       // Parete corsia di lancio destra
       { x1: 398, y1: 584, x2: 398, y2: 112 },
-      // Deflettori esterni inferiori (incanalano verso le palette lasciando largo il Drain)
-      { x1: 26, y1: 506, x2: 80, y2: 562 },
-      { x1: 398, y1: 498, x2: 344, y2: 562 },
+      // Deflettori esterni inferiori (incanalano verso le palette lasciando ampio lateralmente il Drain)
+      { x1: 26, y1: 508, x2: 68, y2: 564 },
+      { x1: 398, y1: 502, x2: 356, y2: 564 },
       // Corsie laterali interne (inlanes) ravvicinate alle fionde per evitare incastri
-      { x1: 68, y1: 428, x2: 68, y2: 476 },
-      { x1: 68, y1: 476, x2: 114, y2: 516 },
-      { x1: 356, y1: 412, x2: 356, y2: 470 },
-      { x1: 356, y1: 470, x2: 310, y2: 516 }
+      { x1: 64, y1: 440, x2: 64, y2: 480 },
+      { x1: 64, y1: 480, x2: 98, y2: 516 },
+      { x1: 360, y1: 412, x2: 360, y2: 472 },
+      { x1: 360, y1: 472, x2: 326, y2: 516 }
     ];
 
     let pellets = [];
@@ -1404,8 +1404,6 @@
         ball.waitingOnPlunger = false;
         ball.inLane = true;
         ball.y = 482;
-        // Velocità dosata: tiro debole (~780) può non superare la cima e ricadere sulla molla;
-        // tiro medio/alto (950..1360) entra fluidamente verso i funghi centrali
         ball.vy = -(760 + ratio * 580);
         ball.vx = 0;
         audio.playLaunch(ratio);
@@ -2693,8 +2691,8 @@
           }
         }
 
-        // Controllo Caduta nel Buco Centrale (Drain ampliato: x 145..279)
-        if (!ball.inLane && ball.y > 566 && ball.x > 145 && ball.x < 279) {
+        // Controllo Caduta nel Buco Centrale (Drain esteso lateralmente: x 118..306)
+        if (!ball.inLane && ball.y > 562 && ball.x > 118 && ball.x < 306) {
           handleBallDrain();
           break;
         }
@@ -2759,9 +2757,9 @@
       ctx.fillText(`BOSS ${enc.roman}`, 212, 348);
       ctx.restore();
 
-      // Zona Drain ampliata in basso con scritta DRAIN
+      // Zona Drain estesa lateralmente in basso con scritta DRAIN
       ctx.fillStyle = isBossIII ? 'rgba(90, 18, 18, 0.34)' : 'rgba(56, 18, 18, 0.28)';
-      ctx.fillRect(150, 534, 124, 50);
+      ctx.fillRect(122, 534, 180, 50);
       ctx.font = 'bold 12px "Silkscreen", monospace';
       ctx.fillStyle = isBossIII ? '#9e3333' : '#5e2323';
       ctx.textAlign = 'center';
