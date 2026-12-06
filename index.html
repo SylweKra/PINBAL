@@ -895,6 +895,16 @@
         setTimeout(() => this.playTone(140, 'triangle', 0.22, 0.07, 420, 'sfx'), 180);
       }
 
+      playLaserZap() {
+        this.playTone(720, 'sawtooth', 0.14, 0.11, 130, 'sfx');
+        setTimeout(() => this.playTone(340, 'square', 0.16, 0.09, 68, 'sfx'), 65);
+      }
+
+      playMultiballSpawn() {
+        this.playTone(523.25, 'triangle', 0.1, 0.09, 783.99, 'sfx');
+        setTimeout(() => this.playTone(783.99, 'triangle', 0.14, 0.09, 1046.5, 'sfx'), 80);
+      }
+
       playLaunch(power) {
         this.playTone(110, 'sawtooth', 0.24, 0.085, 240 + power * 280, 'sfx');
       }
@@ -958,6 +968,7 @@
         skipBoss: 0,
         greenOrbsUnlock: 0,
         greenPowerMastery: 0,
+        greenMultiball: 0,
         luckyBallCrown: 0,
         royalMultiplier: 0,
         multiballEcho: 0
@@ -1238,6 +1249,17 @@
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><polygon points="8,1.5 14,5 14,11 8,14.5 2,11 2,5" fill="#047857" stroke="#6ee7b7" stroke-width="1.4"/><path d="M8 4.5 V11.5 M4.5 8 H11.5" stroke="#ecfdf5" stroke-width="1.6"/></svg>`,
         desc: (lvl) => `[ALBERO VERDE] Potenzia tutti i poteri delle Sfere Verdi: +${(lvl + 1) * 4}s durata, +${(lvl + 1) * 250} Punti e +${lvl + 1}x Moltiplicatore!`
       },
+      greenMultiball: {
+        id: 'greenMultiball',
+        title: 'MULTIPALLA VERDE',
+        maxLevel: 2,
+        currency: 'crown',
+        costs: [1, 2],
+        accent: '#4ade80',
+        glow: 'rgba(74, 222, 128, 0.6)',
+        icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><circle cx="8" cy="8" r="5.5" fill="#065f46" stroke="#4ade80" stroke-width="1.5"/><circle cx="5.5" cy="6.5" r="1.8" fill="#dcfce7"/><circle cx="10.5" cy="9.5" r="1.8" fill="#86efac"/></svg>`,
+        desc: (lvl) => `[SFERE VERDI] Una sfera verde può attivare la Multipalla (fino a ${lvl === 0 ? 2 : 3} palle attive insieme sul tavolo)!`
+      },
       luckyBallCrown: {
         id: 'luckyBallCrown',
         title: 'PALLA FORTUNATA SUPREMA',
@@ -1345,6 +1367,50 @@
     window.addEventListener('resize', resizeCanvas);
 
     const ball = { x: 415, y: 572, vx: 0, vy: 0, radius: 8, inLane: true, waitingOnPlunger: true, inTunnel: false, tunnelTimer: 0, onRamp: false, rampProgress: 0 };
+    let extraBalls = [];
+
+    const laserBarriers = [
+      { x1: 112, y1: 174, x2: 150, y2: 174, active: true, phase: 0, period: 3.4, duty: 0.62 },
+      { x1: 274, y1: 174, x2: 312, y2: 174, active: true, phase: 1.7, period: 3.4, duty: 0.62 },
+      { x1: 184, y1: 322, x2: 240, y2: 322, active: true, phase: 0.8, period: 3.8, duty: 0.58 }
+    ];
+
+    function getActiveTableBallCount() {
+      const mainActive = (!ball.waitingOnPlunger && !ball.inTunnel && !gameState.ballDraining) ? 1 : 0;
+      return mainActive + extraBalls.length;
+    }
+
+    function spawnGreenMultiball() {
+      const maxConcurrentBalls = gameState.skills.greenMultiball >= 2 ? 3 : 2;
+      let spawned = 0;
+
+      while (getActiveTableBallCount() < maxConcurrentBalls && spawned < (gameState.skills.greenMultiball >= 2 ? 2 : 1)) {
+        const angle = -Math.PI * 0.25 - Math.random() * Math.PI * 0.5;
+        const speed = 380 + Math.random() * 110;
+        const spawnX = 145 + Math.random() * 135;
+        const spawnY = 230 + Math.random() * 90;
+
+        extraBalls.push({
+          x: spawnX,
+          y: spawnY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 140,
+          radius: 8,
+          inTunnel: false,
+          tunnelTimer: 0,
+          trail: []
+        });
+        spawned++;
+      }
+
+      if (spawned > 0) {
+        audio.playMultiballSpawn();
+        showBanner(`MULTIPALLA VERDE! (${getActiveTableBallCount()} PALLE)`);
+        spawnShockwave(ball.x, ball.y, '#4ade80', 52);
+        spawnParticles(ball.x, ball.y, '#4ade80', 20);
+      }
+    }
+
     const plunger = { x: 415, baseY: 586, maxPull: 64, pull: 0, charging: false };
 
     const flippers = [
@@ -1399,6 +1465,55 @@
     let shockwaves = [];
     let ballTrail = [];
     let hitstopTimer = 0;
+    let laserClock = 0;
+
+    function updateLasers(dt) {
+      laserClock += dt;
+      laserBarriers.forEach((l) => {
+        const t = ((laserClock + l.phase) % l.period) / l.period;
+        l.active = t < l.duty;
+      });
+    }
+
+    function checkLaserCollision(b) {
+      if (gameState.ante < 4 || b.inLane || b.inTunnel || gameState.ballDraining) return false;
+      for (let i = 0; i < laserBarriers.length; i++) {
+        const l = laserBarriers[i];
+        if (!l.active) continue;
+        const cp = closestPointOnSegment(b.x, b.y, l.x1, l.y1, l.x2, l.y2);
+        const dist = Math.hypot(b.x - cp.x, b.y - cp.y);
+        if (dist < b.radius + 3.5) {
+          return { hit: true, x: cp.x, y: cp.y };
+        }
+      }
+      return false;
+    }
+
+    function destroyPrimaryBallByLaser(hx, hy) {
+      if (gameState.ballDraining) return;
+      audio.playLaserZap();
+      spawnShockwave(hx, hy, '#ef4444', 54);
+      spawnParticles(hx, hy, '#f87171', 22);
+      spawnFloatingText(hx, hy - 14, 'LASER!', '#ff4747');
+      showBanner('PALLINA DISTRUTTA DAL LASER!');
+
+      if (extraBalls.length > 0) {
+        const promoted = extraBalls.shift();
+        ball.x = promoted.x;
+        ball.y = promoted.y;
+        ball.vx = promoted.vx;
+        ball.vy = promoted.vy;
+        ball.inLane = false;
+        ball.waitingOnPlunger = false;
+        ball.inTunnel = false;
+        ball.onRamp = false;
+        ballTrail = promoted.trail || [];
+        updateHUD();
+        return;
+      }
+
+      handleBallDrain();
+    }
 
     function initCollectibles() {
       pellets = [];
@@ -1407,28 +1522,65 @@
 
       const pelletCoords = [
         { x: 132, y: 84 }, { x: 182, y: 80 }, { x: 242, y: 80 }, { x: 294, y: 92 },
-        { x: 212, y: 116 }, { x: 116, y: 192 }, { x: 212, y: 224 }, { x: 308, y: 192 },
-        { x: 56, y: 288 }, { x: 118, y: 274 }, { x: 306, y: 274 }, { x: 212, y: 344 },
-        { x: 162, y: 386 }, { x: 212, y: 386 }, { x: 262, y: 386 }, { x: 142, y: 424 },
-        { x: 212, y: 424 }, { x: 282, y: 424 }, { x: 176, y: 472 }, { x: 248, y: 472 },
-        { x: 40, y: 508 }, { x: 40, y: 536 }, { x: 382, y: 508 }, { x: 382, y: 536 },
+        { x: 212, y: 116 },
+        { x: 116, y: 192 }, { x: 212, y: 224 }, { x: 308, y: 192 },
+        { x: 56, y: 288 }, { x: 118, y: 274 }, { x: 306, y: 274 },
+        { x: 212, y: 344 },
+        { x: 162, y: 386 }, { x: 212, y: 386 }, { x: 262, y: 386 },
+        { x: 142, y: 424 }, { x: 212, y: 424 }, { x: 282, y: 424 },
+        { x: 176, y: 472 }, { x: 248, y: 472 },
+        { x: 40, y: 508 }, { x: 40, y: 536 },
+        { x: 382, y: 508 }, { x: 382, y: 536 },
         { x: 82, y: 564 }, { x: 342, y: 564 }
       ];
 
-      pelletCoords.forEach((pos) => pellets.push({ x: pos.x, y: pos.y, radius: 4.5, cooldown: 0, pulse: Math.random() * Math.PI * 2 }));
+      pelletCoords.forEach((pos) => {
+        pellets.push({
+          x: pos.x,
+          y: pos.y,
+          radius: 4.5,
+          cooldown: 0,
+          pulse: Math.random() * Math.PI * 2
+        });
+      });
 
       const goldCoords = [
-        { x: 142, y: 122 }, { x: 282, y: 122 }, { x: 326, y: 162 }, { x: 120, y: 356 }, { x: 304, y: 386 }
+        { x: 142, y: 122 },
+        { x: 282, y: 122 },
+        { x: 326, y: 162 },
+        { x: 120, y: 356 },
+        { x: 304, y: 386 }
       ];
 
-      goldCoords.forEach((pos) => goldSpheres.push({ x: pos.x, y: pos.y, radius: 8, cooldown: 0, pulse: Math.random() * Math.PI * 2 }));
+      goldCoords.forEach((pos) => {
+        goldSpheres.push({
+          x: pos.x,
+          y: pos.y,
+          radius: 8,
+          cooldown: 0,
+          pulse: Math.random() * Math.PI * 2
+        });
+      });
 
       if (gameState.skills.greenOrbsUnlock >= 1) {
-        const greenCoords = [{ x: 212, y: 116 }, { x: 108, y: 256 }, { x: 314, y: 256 }];
+        const greenCoords = [
+          { x: 212, y: 116 },
+          { x: 108, y: 256 },
+          { x: 314, y: 256 }
+        ];
         if (gameState.skills.greenOrbsUnlock >= 2) {
           greenCoords.push({ x: 162, y: 350 }, { x: 262, y: 350 });
         }
-        greenCoords.forEach((pos) => greenSpheres.push({ x: pos.x, y: pos.y, radius: 9, cooldown: 0, pulse: Math.random() * Math.PI * 2 }));
+
+        greenCoords.forEach((pos) => {
+          greenSpheres.push({
+            x: pos.x,
+            y: pos.y,
+            radius: 9,
+            cooldown: 0,
+            pulse: Math.random() * Math.PI * 2
+          });
+        });
       }
     }
 
@@ -1446,6 +1598,7 @@
       plunger.pull = 0;
       plunger.charging = false;
       ballTrail = [];
+      extraBalls = [];
     }
 
     function releasePlunger() {
@@ -1970,6 +2123,7 @@
       gameState.pelletComboCounter = 0;
       gameState.totalBouncesThisRound = 0;
       gameState.activeGreenPower = null;
+      extraBalls = [];
 
       const enc = getCurrentEncounter();
       if (enc.isFinalBoss) {
@@ -2153,6 +2307,13 @@
       const masteryBonus = gameState.skills.greenPowerMastery;
       const totalDuration = powerTemplate.duration + masteryBonus * 4;
 
+      if (gameState.skills.greenMultiball > 0) {
+        const multiballChance = gameState.skills.greenMultiball === 1 ? 0.55 : 0.85;
+        if (Math.random() < multiballChance) {
+          spawnGreenMultiball();
+        }
+      }
+
       gameState.activeGreenPower = { ...powerTemplate, timer: totalDuration };
 
       audio.playGreenPower();
@@ -2189,6 +2350,8 @@
 
     function updatePhysics(dt) {
       if (gameState.phase !== 'PLAYING') return;
+
+      updateLasers(dt);
 
       if (hitstopTimer > 0) {
         hitstopTimer -= dt;
@@ -2561,13 +2724,159 @@
           }
         }
 
+        const laserHit = checkLaserCollision(ball);
+        if (laserHit.hit) {
+          destroyPrimaryBallByLaser(laserHit.x, laserHit.y);
+          break;
+        }
+
         if (!ball.inLane && ball.y > 642 && ball.x > 118 && ball.x < 306) {
-          handleBallDrain();
+          if (extraBalls.length > 0) {
+            const promoted = extraBalls.shift();
+            ball.x = promoted.x;
+            ball.y = promoted.y;
+            ball.vx = promoted.vx;
+            ball.vy = promoted.vy;
+            ball.inLane = false;
+            ball.waitingOnPlunger = false;
+            ballTrail = promoted.trail || [];
+            showBanner(`MULTIPALLA: ${getActiveTableBallCount()} PALLA RIMASTA`);
+            updateHUD();
+          } else {
+            handleBallDrain();
+          }
           break;
         }
         if (ball.y > TABLE_H + 10) {
-          handleBallDrain();
+          if (extraBalls.length > 0) {
+            const promoted = extraBalls.shift();
+            ball.x = promoted.x;
+            ball.y = promoted.y;
+            ball.vx = promoted.vx;
+            ball.vy = promoted.vy;
+            ball.inLane = false;
+            ball.waitingOnPlunger = false;
+            ballTrail = promoted.trail || [];
+            updateHUD();
+          } else {
+            handleBallDrain();
+          }
           break;
+        }
+      }
+
+      // Aggiorna palline extra della Multipalla Verde
+      for (let ebIdx = extraBalls.length - 1; ebIdx >= 0; ebIdx--) {
+        const eb = extraBalls[ebIdx];
+        for (let s = 0; s < SUB_STEPS; s++) {
+          eb.vy += gravity * subDt;
+          eb.x += eb.vx * subDt;
+          eb.y += eb.vy * subDt;
+
+          if (eb.x > 398 - eb.radius) {
+            eb.x = 398 - eb.radius;
+            eb.vx = -Math.abs(eb.vx) * 0.78;
+          }
+
+          for (let i = 0; i < walls.length; i++) {
+            const w = walls[i];
+            if (w.x1 === 398 && w.y2 === 112) continue;
+            const cp = closestPointOnSegment(eb.x, eb.y, w.x1, w.y1, w.x2, w.y2);
+            const dx = eb.x - cp.x;
+            const dy = eb.y - cp.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < eb.radius && dist > 0.0001) {
+              const nx = dx / dist;
+              const ny = dy / dist;
+              eb.x = cp.x + nx * (eb.radius + 0.3);
+              eb.y = cp.y + ny * (eb.radius + 0.3);
+              const vn = eb.vx * nx + eb.vy * ny;
+              if (vn < 0) {
+                eb.vx -= 1.72 * vn * nx;
+                eb.vy -= 1.72 * vn * ny;
+              }
+            }
+          }
+
+          for (let i = 0; i < bumpers.length; i++) {
+            const b = bumpers[i];
+            const dx = eb.x - b.x;
+            const dy = eb.y - b.y;
+            const dist = Math.hypot(dx, dy);
+            const minDist = eb.radius + b.radius;
+            if (dist < minDist && dist > 0.0001) {
+              const nx = dx / dist;
+              const ny = dy / dist;
+              eb.x = b.x + nx * (minDist + 1);
+              eb.y = b.y + ny * (minDist + 1);
+              eb.vx = nx * 500;
+              eb.vy = ny * 500;
+              if (b.hitTimer <= 0.04) {
+                b.hitTimer = 0.16;
+                audio.playBumper();
+                addChips(150 + gameState.skills.bumperPower * 90, b.x, b.y - 12, '#4ade80');
+              }
+            }
+          }
+
+          for (let i = 0; i < flippers.length; i++) {
+            const f = flippers[i];
+            const tipX = f.px + Math.cos(f.angle) * f.length;
+            const tipY = f.py + Math.sin(f.angle) * f.length;
+            const cp = closestPointOnSegment(eb.x, eb.y, f.px, f.py, tipX, tipY);
+            const dx = eb.x - cp.x;
+            const dy = eb.y - cp.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < eb.radius + 6 && dist > 0.0001) {
+              const nx = dx / dist;
+              const ny = dy / dist;
+              eb.x = cp.x + nx * (eb.radius + 6.5);
+              eb.y = cp.y + ny * (eb.radius + 6.5);
+              const vn = eb.vx * nx + eb.vy * ny;
+              if (vn < 0) {
+                eb.vx -= 1.55 * vn * nx;
+                eb.vy -= 1.55 * vn * ny;
+              }
+              const isActiveHit = (f.side === 'left' && f.angularVel < -1.5) || (f.side === 'right' && f.angularVel > 1.5);
+              if (isActiveHit) {
+                eb.vy = -Math.max(470, Math.abs(eb.vy) + 280);
+                eb.vx += f.side === 'left' ? 70 : -70;
+              }
+            }
+          }
+
+          for (let i = 0; i < pellets.length; i++) {
+            const p = pellets[i];
+            if (p.cooldown > 0) continue;
+            if (Math.hypot(eb.x - p.x, eb.y - p.y) < eb.radius + p.radius + 2) {
+              p.cooldown = 4.2;
+              gameState.spheresCollectedRun++;
+              audio.playPellet();
+              addChips(45 + gameState.skills.densePellets * 35, p.x, p.y - 8, '#86efac');
+            }
+          }
+
+          const ebLaser = checkLaserCollision(eb);
+          if (ebLaser.hit) {
+            audio.playLaserZap();
+            spawnShockwave(ebLaser.x, ebLaser.y, '#ef4444', 40);
+            spawnParticles(ebLaser.x, ebLaser.y, '#f87171', 14);
+            spawnFloatingText(ebLaser.x, ebLaser.y - 12, 'LASER!', '#ff4747');
+            extraBalls.splice(ebIdx, 1);
+            break;
+          }
+        }
+
+        if (extraBalls[ebIdx]) {
+          eb.trail.push({ x: eb.x, y: eb.y, alpha: 0.65 });
+          if (eb.trail.length > 8) eb.trail.shift();
+          eb.trail.forEach((t) => { t.alpha -= dt * 3; });
+          eb.trail = eb.trail.filter((t) => t.alpha > 0);
+
+          if ((eb.y > 642 && eb.x > 118 && eb.x < 306) || eb.y > TABLE_H + 10) {
+            audio.playDrain();
+            extraBalls.splice(ebIdx, 1);
+          }
         }
       }
 
@@ -2787,6 +3096,53 @@
         ctx.restore();
       });
 
+      // Piccoli laser in stile Jetpack Joyride dall'Ante IV
+      if (gameState.ante >= 4) {
+        laserBarriers.forEach((l) => {
+          ctx.save();
+          ctx.fillStyle = '#3f3f46';
+          ctx.fillRect(l.x1 - 5, l.y1 - 5, 10, 10);
+          ctx.fillRect(l.x2 - 5, l.y2 - 5, 10, 10);
+          ctx.strokeStyle = '#a1a1aa';
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(l.x1 - 5, l.y1 - 5, 10, 10);
+          ctx.strokeRect(l.x2 - 5, l.y2 - 5, 10, 10);
+
+          if (l.active) {
+            const flicker = 0.78 + Math.sin(laserClock * 42) * 0.22;
+            ctx.beginPath();
+            ctx.moveTo(l.x1, l.y1);
+            ctx.lineTo(l.x2, l.y2);
+            ctx.strokeStyle = `rgba(239, 68, 68, ${0.42 * flicker})`;
+            ctx.lineWidth = 10;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(l.x1, l.y1);
+            ctx.lineTo(l.x2, l.y2);
+            ctx.strokeStyle = '#ff3b3b';
+            ctx.lineWidth = 4;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(l.x1, l.y1);
+            ctx.lineTo(l.x2, l.y2);
+            ctx.strokeStyle = '#fef2f2';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+          } else {
+            ctx.setLineDash([3, 4]);
+            ctx.beginPath();
+            ctx.moveTo(l.x1, l.y1);
+            ctx.lineTo(l.x2, l.y2);
+            ctx.strokeStyle = 'rgba(239, 68, 68, 0.25)';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+          }
+          ctx.restore();
+        });
+      }
+
       shockwaves.forEach((sw) => {
         const progress = 1 - sw.life / sw.maxLife;
         const r = sw.radius + (sw.maxRadius - sw.radius) * progress;
@@ -2862,23 +3218,25 @@
       ctx.stroke();
       ctx.restore();
 
+      // Scia della pallina principale
       const trailTint = gameState.activeGreenPower?.trailColor
         || (gameState.skills.luckyBallCrown > 0 ? 'rgba(253, 224, 71, 0.34)' : 'rgba(184, 176, 162, 0.28)');
       ballTrail.forEach((t, idx) => {
         ctx.save();
         ctx.beginPath();
-        ctx.arc(t.x, t.y, ball.radius * (0.4 + (idx / ballTrail.length) * 0.5), 0, Math.PI * 2);
+        ctx.arc(t.x, t.y, ball.radius * (0.4 + (idx / Math.max(1, ballTrail.length)) * 0.5), 0, Math.PI * 2);
         ctx.fillStyle = trailTint;
         ctx.globalAlpha = Math.max(0, t.alpha * 0.6);
         ctx.fill();
         ctx.restore();
       });
 
+      // Pallina principale da flipper
       if (!ball.inTunnel && !gameState.ballDraining) {
         ctx.save();
         ctx.beginPath();
         ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
-        ctx.fillStyle = gameState.activeGreenPower?.ballTint || '#9e978b';
+        ctx.fillStyle = gameState.activeGreenPower?.ballTint || '#c4bdb0';
         ctx.fill();
         ctx.strokeStyle = '#1c1a17';
         ctx.lineWidth = 1.5;
@@ -2888,6 +3246,31 @@
         ctx.fillRect(Math.round(ball.x - 3), Math.round(ball.y - 3), 3, 3);
         ctx.restore();
       }
+
+      // Palline extra della Multipalla Verde
+      extraBalls.forEach((eb) => {
+        eb.trail.forEach((t) => {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(t.x, t.y, eb.radius * 0.6, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(74, 222, 128, 0.35)';
+          ctx.globalAlpha = Math.max(0, t.alpha * 0.5);
+          ctx.fill();
+          ctx.restore();
+        });
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(eb.x, eb.y, eb.radius, 0, Math.PI * 2);
+        ctx.fillStyle = '#4ade80';
+        ctx.fill();
+        ctx.strokeStyle = '#052e16';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.fillStyle = '#ecfdf5';
+        ctx.fillRect(Math.round(eb.x - 3), Math.round(eb.y - 3), 3, 3);
+        ctx.restore();
+      });
 
       particles.forEach((p) => {
         ctx.save();
