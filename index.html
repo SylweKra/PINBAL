@@ -33,6 +33,8 @@
       font-family: 'Chakra Petch', sans-serif;
       font-weight: 600;
       overflow: hidden;
+      touch-action: none;
+      -webkit-tap-highlight-color: transparent;
     }
 
     .font-pixel {
@@ -302,36 +304,36 @@
   <div class="crt-scanbar"></div>
 
   <!-- SIDEBAR SINISTRA -->
-  <aside class="w-full md:w-[345px] lg:w-[375px] shrink-0 bg-[#090808] border-b-2 md:border-b-0 md:border-r-2 border-[#26221d] p-3 flex flex-col justify-between gap-2.5 overflow-y-auto z-10">
-    <div class="flex flex-col gap-2.5">
-      <div id="boss-card" class="grit-box crt-bezel p-3 border-[#3b2c1d] bg-[#0e0d0c]">
-        <div class="flex items-center gap-3">
-          <div id="boss-badge" class="w-16 h-16 bg-[#12191f] border-2 border-[#3b5363] shadow-[2px_2px_0_#000] flex flex-col items-center justify-center shrink-0 text-center">
-            <span id="boss-roman-numeral" class="font-pixel font-bold text-2xl text-[#8ab4d0] leading-none">I</span>
-            <span id="boss-badge-sub" class="font-pixel text-[10px] text-[#7a9bb0] leading-tight mt-1">BOSS</span>
+  <aside class="w-full md:w-[345px] lg:w-[375px] shrink-0 bg-[#090808] border-b-2 md:border-b-0 md:border-r-2 border-[#26221d] p-2 sm:p-3 flex flex-col justify-between gap-1.5 sm:gap-2.5 max-h-[26vh] md:max-h-full overflow-y-auto z-10">
+    <div class="flex flex-col gap-1.5 sm:gap-2.5">
+      <div id="boss-card" class="grit-box crt-bezel p-2 sm:p-3 border-[#3b2c1d] bg-[#0e0d0c]">
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div id="boss-badge" class="w-10 h-10 sm:w-16 sm:h-16 bg-[#12191f] border-2 border-[#3b5363] shadow-[2px_2px_0_#000] flex flex-col items-center justify-center shrink-0 text-center">
+            <span id="boss-roman-numeral" class="font-pixel font-bold text-base sm:text-2xl text-[#8ab4d0] leading-none">I</span>
+            <span id="boss-badge-sub" class="font-pixel text-[8px] sm:text-[10px] text-[#7a9bb0] leading-tight mt-0.5 sm:mt-1">BOSS</span>
           </div>
 
           <div class="min-w-0 flex-1">
             <div class="flex items-center justify-between gap-1">
-              <span id="boss-tier-label" class="font-pixel text-xs text-[#9c8147]">MINIBOSS I</span>
-              <span id="boss-ante-roman" class="font-pixel text-xs text-[#7a7267]">ANTE I</span>
+              <span id="boss-tier-label" class="font-pixel text-[10px] sm:text-xs text-[#9c8147] truncate">MINIBOSS I</span>
+              <span id="boss-ante-roman" class="font-pixel text-[10px] sm:text-xs text-[#7a7267] shrink-0">ANTE I</span>
             </div>
-            <div id="boss-name" class="font-pixel font-bold text-sm sm:text-base text-[#dbd3c7] truncate mt-0.5">
+            <div id="boss-name" class="font-pixel font-bold text-xs sm:text-base text-[#dbd3c7] truncate mt-0.5">
               IL SENTINELLA
             </div>
-            <div class="flex items-baseline gap-2 mt-1">
-              <span class="text-sm text-[#857d70]">Obiettivo:</span>
-              <span id="boss-target" class="font-pixel font-bold text-base sm:text-lg text-[#c94a4a]">
+            <div class="flex items-baseline gap-1.5 sm:gap-2 mt-0.5 sm:mt-1">
+              <span class="text-xs sm:text-sm text-[#857d70]">Obiettivo:</span>
+              <span id="boss-target" class="font-pixel font-bold text-xs sm:text-lg text-[#c94a4a] truncate">
                 1,000
               </span>
             </div>
-            <div id="boss-reward-badge" class="font-pixel text-[11px] text-[#b38b46] mt-0.5">
+            <div id="boss-reward-badge" class="hidden sm:block font-pixel text-[11px] text-[#b38b46] mt-0.5">
               PREMIO: +2 PT VITTORIA
             </div>
           </div>
         </div>
 
-        <div class="mt-2.5 pt-2.5 border-t border-[#211e1a]">
+        <div class="hidden sm:block mt-2.5 pt-2.5 border-t border-[#211e1a]">
           <div class="grid grid-cols-3 gap-1.5 font-pixel text-xs">
             <div id="step-m1" class="py-1 text-center bg-[#261414] border border-[#8c2b2b] text-[#e0b865]">I</div>
             <div id="step-m2" class="py-1 text-center bg-[#0f0e0d] border border-[#24211c] text-[#665f55]">II</div>
@@ -344,24 +346,24 @@
         </div>
       </div>
 
-      <div id="curse-banner" class="hidden grit-box p-2.5 border-[#7a2222] bg-[#1a0b0b]">
+      <div id="curse-banner" class="hidden grit-box p-2 sm:p-2.5 border-[#7a2222] bg-[#1a0b0b]">
         <div class="flex items-center gap-1.5 font-pixel text-xs text-[#e05858]">
           <span>☠ MALEDIZIONE BOSS III:</span>
           <span id="curse-title">TUNNEL MALEDETTO</span>
         </div>
-        <div id="curse-desc" class="text-sm sm:text-base text-[#c49b9b] leading-snug mt-1">
+        <div id="curse-desc" class="hidden sm:block text-sm sm:text-base text-[#c49b9b] leading-snug mt-1">
           Entrare nel tunnel sotterraneo dimezza i Punti attuali!
         </div>
       </div>
 
-      <div id="active-power-banner" class="hidden grit-box p-2.5 border-[#277353] bg-[#0b1a13]">
+      <div id="active-power-banner" class="hidden grit-box p-2 sm:p-2.5 border-[#277353] bg-[#0b1a13]">
         <div class="flex items-center justify-between font-pixel text-xs text-[#59b88e]">
           <span id="active-power-name">VELOCITÀ POTENZIATA</span>
           <span id="active-power-timer">10.0s</span>
         </div>
       </div>
 
-      <div id="total-score-box" class="relative grit-box px-3.5 py-2.5 flex items-center justify-between bg-[#0e0d0c]">
+      <div id="total-score-box" class="hidden md:flex relative grit-box px-3.5 py-2.5 items-center justify-between bg-[#0e0d0c]">
         <span id="total-score-bank-badge" class="pointer-events-none absolute -top-3 right-3 px-1.5 py-0.5 bg-[#1a150b] border border-[#8c6223] font-pixel text-[10px] text-[#e0b865] opacity-0"></span>
         <span class="text-base sm:text-lg font-bold text-[#8a8275] uppercase tracking-wider">Punteggio</span>
         <div class="flex items-center gap-2.5">
@@ -370,7 +372,7 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+      <div class="hidden md:grid grid-cols-[1fr_auto_1fr] items-center gap-2">
         <div id="chips-box" class="relative bg-[#101b26] border-2 border-[#35546e] shadow-[2px_2px_0_#000] px-3 py-2 text-right transition-transform">
           <span id="chips-delta" class="pointer-events-none absolute -top-3.5 right-2 font-pixel text-xs text-[#8ab8de] opacity-0"></span>
           <div class="font-pixel text-[11px] text-[#7ca3c2] text-left">PUNTI</div>
@@ -387,29 +389,29 @@
       </div>
     </div>
 
-    <div class="flex flex-col gap-2">
-      <div class="grid grid-cols-3 gap-2 text-center">
-        <div class="grit-box py-2 px-1.5">
-          <div class="text-xs font-bold text-[#7a7267]">PALLINE</div>
-          <div id="hud-balls" class="font-pixel font-bold text-sm sm:text-base text-[#7ca3c2] mt-0.5">1/1</div>
+    <div class="flex flex-col gap-1.5 sm:gap-2">
+      <div class="grid grid-cols-3 gap-1.5 sm:gap-2 text-center">
+        <div class="grit-box py-1 sm:py-2 px-1">
+          <div class="text-[10px] sm:text-xs font-bold text-[#7a7267]">PALLINE</div>
+          <div id="hud-balls" class="font-pixel font-bold text-xs sm:text-base text-[#7ca3c2] mt-0.5">1/1</div>
         </div>
-        <div class="grit-box py-2 px-1.5">
-          <div class="text-xs font-bold text-[#7a7267]">PT VITT.</div>
-          <div id="hud-upgrade-pts" class="font-yellow-legible text-base sm:text-lg text-[#fde047] mt-0.5">0</div>
+        <div class="grit-box py-1 sm:py-2 px-1">
+          <div class="text-[10px] sm:text-xs font-bold text-[#7a7267]">PT VITT.</div>
+          <div id="hud-upgrade-pts" class="font-yellow-legible text-xs sm:text-lg text-[#fde047] mt-0.5">0</div>
         </div>
-        <div class="grit-box py-2 px-1.5">
-          <div class="text-xs font-bold text-[#7a7267] flex items-center justify-center gap-1">
+        <div class="grit-box py-1 sm:py-2 px-1">
+          <div class="text-[10px] sm:text-xs font-bold text-[#7a7267] flex items-center justify-center gap-1">
             <span>SIGILLI</span>
-            <svg viewBox="0 0 16 16" class="w-3.5 h-3.5 text-[#facc15]" fill="none">
+            <svg viewBox="0 0 16 16" class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#facc15]" fill="none">
               <polygon points="8,1.5 14.5,8 8,14.5 1.5,8" stroke="currentColor" stroke-width="1.8" fill="#422006"/>
               <circle cx="8" cy="8" r="2.2" fill="#fef08a"/>
             </svg>
           </div>
-          <div id="hud-crowns" class="font-yellow-legible text-base sm:text-lg text-[#facc15] mt-0.5">0</div>
+          <div id="hud-crowns" class="font-yellow-legible text-xs sm:text-lg text-[#facc15] mt-0.5">0</div>
         </div>
       </div>
 
-      <div class="grid grid-cols-3 gap-2 text-center">
+      <div class="hidden sm:grid grid-cols-3 gap-2 text-center">
         <div class="grit-box py-2 px-1.5">
           <div class="text-xs font-bold text-[#7a7267]">SOLDI</div>
           <div id="hud-money" class="font-pixel font-bold text-sm sm:text-base text-[#59a382] mt-0.5">$0</div>
@@ -420,49 +422,68 @@
         </div>
         <div class="grit-box py-2 px-1.5">
           <div class="text-xs font-bold text-[#7a7267]">BOSS</div>
-          <div id="hud-manche" class="font-yellow-legible text-base sm:text-lg text-[#fde047] mt-0.5">I / III</div>
+          <div id="hud-manche" class="font-yellow-legible text-sm sm:text-lg text-[#fde047] mt-0.5">I / III</div>
         </div>
       </div>
 
-      <div class="grid grid-cols-3 gap-2 pt-0.5">
-        <button id="btn-open-tree-hud" type="button" class="btn-blood py-2.5 px-1.5 font-pixel font-bold text-xs tracking-wider">
+      <div class="grid grid-cols-3 gap-1.5 sm:gap-2 pt-0.5">
+        <button id="btn-open-tree-hud" type="button" class="btn-blood py-1.5 sm:py-2.5 px-1.5 font-pixel font-bold text-[10px] sm:text-xs tracking-wider">
           ABILITÀ
         </button>
-        <button id="btn-skip-boss-hud" type="button" class="hidden btn-grit py-2.5 px-1.5 font-pixel font-bold text-xs tracking-wider border-[#8c6223] text-[#fde047]">
+        <button id="btn-skip-boss-hud" type="button" class="hidden btn-grit py-1.5 sm:py-2.5 px-1.5 font-pixel font-bold text-[10px] sm:text-xs tracking-wider border-[#8c6223] text-[#fde047]">
           SALTA $20
         </button>
-        <button id="btn-open-settings-hud" type="button" class="btn-grit py-2.5 px-1.5 font-pixel font-bold text-xs tracking-wider">
+        <button id="btn-open-settings-hud" type="button" class="btn-grit py-1.5 sm:py-2.5 px-1.5 font-pixel font-bold text-[10px] sm:text-xs tracking-wider">
           VOLUMI
         </button>
-        <button id="btn-toggle-sound" type="button" class="btn-grit py-2.5 px-1.5 font-pixel font-bold text-xs tracking-wider">
+        <button id="btn-toggle-sound" type="button" class="btn-grit py-1.5 sm:py-2.5 px-1.5 font-pixel font-bold text-[10px] sm:text-xs tracking-wider">
           AUDIO: ON
         </button>
       </div>
     </div>
   </aside>
 
-  <!-- AREA PRINCIPALE DESTRA -->
-  <main class="relative flex-1 h-full flex flex-col items-center justify-center p-2 bg-[#040404] overflow-hidden">
-    <div id="table-banner" class="hidden pointer-events-none absolute top-4 z-20 px-4 py-2 bg-[#0e0d0b]/95 border-2 border-[#8c6223] shadow-[3px_3px_0_#000]">
-      <span id="banner-text" class="font-yellow-legible text-sm sm:text-base text-[#fde047] tracking-wider">
+  <!-- AREA PRINCIPALE DESTRA: SPAZIO ESTESO INTORNO AL FLIPPER PER MOBILE -->
+  <main id="play-main-stage" class="relative flex-1 min-h-0 flex flex-col items-center justify-center p-1 sm:p-2 bg-[#040404] overflow-hidden">
+    <div id="table-banner" class="hidden pointer-events-none absolute top-3 sm:top-4 z-20 px-3 sm:px-4 py-1.5 sm:py-2 bg-[#0e0d0b]/95 border-2 border-[#8c6223] shadow-[3px_3px_0_#000]">
+      <span id="banner-text" class="font-yellow-legible text-xs sm:text-base text-[#fde047] tracking-wider">
         PALLINA LANCIATA!
       </span>
     </div>
 
-    <div class="relative flex-1 w-full flex items-center justify-center min-h-0">
-      <canvas id="pinball-canvas" class="crt-bezel border-4 border-[#26221d] shadow-[0_0_40px_rgba(0,0,0,0.95)] bg-[#080808]"></canvas>
+    <!-- HUD compatto integrato nello spazio intorno al flipper su telefono -->
+    <div class="md:hidden w-full flex items-center justify-between gap-1.5 px-1.5 py-1 z-20 shrink-0">
+      <div class="bg-[#0e0d0c]/95 border border-[#2e2923] px-2 py-1 flex items-center gap-1.5">
+        <span class="font-pixel text-[9px] text-[#8a8275]">TOT</span>
+        <span id="mobile-hud-total-score" class="font-pixel font-bold text-xs text-[#e0d8cc]">0</span>
+      </div>
+      <div class="bg-[#101b26]/95 border border-[#35546e] px-2 py-1 flex items-center gap-1">
+        <span class="font-pixel text-[9px] text-[#7ca3c2]">PT</span>
+        <span id="mobile-hud-chips" class="font-pixel font-bold text-xs text-[#dce6f0]">0</span>
+      </div>
+      <div class="bg-[#2b1010]/95 border border-[#732d2d] px-2.5 py-1 flex items-center gap-1 shadow-[0_0_10px_rgba(185,28,28,0.3)]">
+        <span class="font-yellow-legible text-[10px] text-[#fca5a5]">MOLT</span>
+        <span id="mobile-hud-mult" class="font-yellow-legible text-sm text-[#fde047]">1x</span>
+      </div>
+      <div class="bg-[#0e0d0c]/95 border border-[#263b2f] px-2 py-1 flex items-center gap-1">
+        <span class="font-pixel text-[9px] text-[#59a382]">$</span>
+        <span id="mobile-hud-money" class="font-pixel font-bold text-xs text-[#59a382]">0</span>
+      </div>
     </div>
 
-    <div class="w-full max-w-lg pt-2 flex items-center justify-between gap-2.5 shrink-0">
-      <button id="btn-left-flipper" type="button" class="btn-grit flex-1 py-2.5 font-pixel font-bold text-xs sm:text-sm">
-        ◄ SINISTRA [A]
-      </button>
-      <button id="btn-plunger" type="button" class="btn-blood px-3.5 sm:px-5 py-2.5 font-pixel font-bold text-xs sm:text-sm">
-        MOLLA ▼ [SPAZIO]
-      </button>
-      <button id="btn-right-flipper" type="button" class="btn-grit flex-1 py-2.5 font-pixel font-bold text-xs sm:text-sm">
-        DESTRA [D] ►
-      </button>
+    <!-- Badge laterali flottanti sullo spazio ai lati del flipper su schermi stretti -->
+    <div class="md:hidden pointer-events-none absolute left-1.5 bottom-4 z-20 bg-[#2b1010]/90 border border-[#8c2b2b] px-2 py-1.5 shadow-[2px_2px_0_#000] text-center">
+      <div class="font-pixel text-[8px] text-[#e08b8b]">MOLT</div>
+      <div id="mobile-side-mult" class="font-yellow-legible text-sm text-[#fde047] leading-none mt-0.5">1x</div>
+    </div>
+
+    <div class="md:hidden pointer-events-none absolute right-1.5 bottom-4 z-20 bg-[#17120a]/90 border border-[#8c6223] px-2 py-1.5 shadow-[2px_2px_0_#000] text-center">
+      <div class="font-pixel text-[8px] text-[#d4ad63]">MOLLA</div>
+      <div id="mobile-plunger-hint" class="font-pixel text-[9px] text-[#fde047] leading-none mt-0.5">TIRO</div>
+    </div>
+
+    <div class="relative flex-1 w-full flex items-center justify-center min-h-0">
+      <canvas id="pinball-canvas" class="crt-bezel border-2 sm:border-4 border-[#26221d] shadow-[0_0_40px_rgba(0,0,0,0.95)] bg-[#080808]"></canvas>
     </div>
   </main>
 
@@ -1729,6 +1750,10 @@
         if (totalEl) {
           totalEl.textContent = gameState.displayedTotalScore.toLocaleString('it-IT');
         }
+        const mobTotalEl = document.getElementById('mobile-hud-total-score');
+        if (mobTotalEl) {
+          mobTotalEl.textContent = gameState.displayedTotalScore.toLocaleString('it-IT');
+        }
       }
     }
 
@@ -1741,9 +1766,27 @@
       document.getElementById('hud-balls').textContent = `${Math.max(0, gameState.ballsRemaining)}/${gameState.maxBallsPerRound}`;
       document.getElementById('hud-upgrade-pts').textContent = gameState.upgradePoints;
       document.getElementById('hud-crowns').textContent = gameState.crowns;
-      document.getElementById('hud-money').textContent = `$${gameState.money}`;
-      document.getElementById('hud-ante').textContent = `${toRoman(gameState.ante)}/VIII`;
-      document.getElementById('hud-manche').textContent = `${toRoman(gameState.manche)} / III`;
+      const moneyEl = document.getElementById('hud-money');
+      if (moneyEl) moneyEl.textContent = `$${gameState.money}`;
+      const anteEl = document.getElementById('hud-ante');
+      if (anteEl) anteEl.textContent = `${toRoman(gameState.ante)}/VIII`;
+      const mancheEl = document.getElementById('hud-manche');
+      if (mancheEl) mancheEl.textContent = `${toRoman(gameState.manche)} / III`;
+
+      const mobChipsEl = document.getElementById('mobile-hud-chips');
+      if (mobChipsEl) mobChipsEl.textContent = gameState.chips.toLocaleString('it-IT');
+      const mobMultEl = document.getElementById('mobile-hud-mult');
+      if (mobMultEl) mobMultEl.textContent = `${gameState.mult.toLocaleString('it-IT')}x`;
+      const mobSideMultEl = document.getElementById('mobile-side-mult');
+      if (mobSideMultEl) mobSideMultEl.textContent = `${gameState.mult.toLocaleString('it-IT')}x`;
+      const mobMoneyEl = document.getElementById('mobile-hud-money');
+      if (mobMoneyEl) mobMoneyEl.textContent = `${gameState.money}`;
+      const mobTotalEl = document.getElementById('mobile-hud-total-score');
+      if (mobTotalEl) mobTotalEl.textContent = gameState.displayedTotalScore.toLocaleString('it-IT');
+      const mobPlungerHint = document.getElementById('mobile-plunger-hint');
+      if (mobPlungerHint) {
+        mobPlungerHint.textContent = ball.waitingOnPlunger ? 'TIRO' : 'ATTIVO';
+      }
 
       document.getElementById('boss-tier-label').textContent = enc.tierName;
       document.getElementById('boss-ante-roman').textContent = `ANTE ${enc.anteRoman}`;
@@ -2115,6 +2158,8 @@
       gameState.displayedTotalScore = 0;
       const totalEl = document.getElementById('hud-total-score');
       if (totalEl) totalEl.textContent = '0';
+      const mobTotalEl = document.getElementById('mobile-hud-total-score');
+      if (mobTotalEl) mobTotalEl.textContent = '0';
 
       gameState.maxBallsPerRound = 1 + gameState.skills.extraBalls;
       gameState.ballsRemaining = gameState.maxBallsPerRound;
@@ -3480,16 +3525,99 @@
     canvas.addEventListener('mousedown', (e) => {
       if (gameState.phase !== 'PLAYING') return;
       const rect = canvas.getBoundingClientRect();
-      const relX = ((e.clientX - rect.left) / rect.width) * TABLE_W;
-      if (relX > 385 && ball.waitingOnPlunger) plunger.charging = true;
-      else if (relX < TABLE_W / 2) setFlipperState('left', true);
-      else setFlipperState('right', true);
+      const relX = ((e.clientX - rect.left) / Math.max(1, rect.width)) * TABLE_W;
+      if (relX > 376 && ball.waitingOnPlunger) {
+        plunger.charging = true;
+      } else if (relX < TABLE_W / 2) {
+        setFlipperState('left', true);
+      } else {
+        setFlipperState('right', true);
+      }
     });
 
     window.addEventListener('mouseup', () => {
       if (plunger.charging) releasePlunger();
       setFlipperState('left', false);
       setFlipperState('right', false);
+    });
+
+    // Supporto multi-touch sul canvas e sullo spazio intorno al flipper (palette sinistra/destra e molla)
+    let activePlungerTouchId = null;
+    const playMainStage = document.getElementById('play-main-stage');
+
+    function handleStageTouches(e) {
+      if (gameState.phase !== 'PLAYING') return;
+      const rect = canvas.getBoundingClientRect();
+      const stageRect = playMainStage ? playMainStage.getBoundingClientRect() : rect;
+      let leftTouch = false;
+      let rightTouch = false;
+      let plungerTouchPresent = false;
+
+      for (let i = 0; i < e.touches.length; i++) {
+        const t = e.touches[i];
+        if (t.identifier === activePlungerTouchId) {
+          plungerTouchPresent = true;
+          const dy = t.clientY - rect.top;
+          if (ball.waitingOnPlunger) {
+            plunger.charging = true;
+            plunger.pull = Math.max(10, Math.min(plunger.maxPull, (dy / Math.max(1, rect.height)) * TABLE_H - 555));
+          }
+          continue;
+        }
+
+        const relX = ((t.clientX - rect.left) / Math.max(1, rect.width)) * TABLE_W;
+        const nearRightLane = t.clientX > rect.right - rect.width * 0.14;
+        if ((relX > 376 || nearRightLane) && ball.waitingOnPlunger && activePlungerTouchId === null) {
+          activePlungerTouchId = t.identifier;
+          plungerTouchPresent = true;
+          plunger.charging = true;
+        } else {
+          const centerX = (rect.left + rect.right) * 0.5;
+          if (t.clientX < centerX) {
+            leftTouch = true;
+          } else {
+            rightTouch = true;
+          }
+        }
+      }
+
+      if (!plungerTouchPresent && activePlungerTouchId !== null) {
+        activePlungerTouchId = null;
+        if (plunger.charging) releasePlunger();
+      }
+
+      setFlipperState('left', leftTouch);
+      setFlipperState('right', rightTouch);
+    }
+
+    const touchTargets = [canvas, playMainStage].filter(Boolean);
+    touchTargets.forEach((targetEl) => {
+      targetEl.addEventListener('touchstart', (e) => {
+        if (gameState.phase !== 'PLAYING') return;
+        if (e.target && e.target.closest('button')) return;
+        e.preventDefault();
+        handleStageTouches(e);
+      }, { passive: false });
+
+      targetEl.addEventListener('touchmove', (e) => {
+        if (gameState.phase !== 'PLAYING') return;
+        if (e.target && e.target.closest('button')) return;
+        e.preventDefault();
+        handleStageTouches(e);
+      }, { passive: false });
+
+      targetEl.addEventListener('touchend', (e) => {
+        if (gameState.phase !== 'PLAYING') return;
+        if (e.target && e.target.closest('button')) return;
+        e.preventDefault();
+        handleStageTouches(e);
+      }, { passive: false });
+
+      targetEl.addEventListener('touchcancel', (e) => {
+        activePlungerTouchId = null;
+        if (plunger.charging) releasePlunger();
+        handleStageTouches(e);
+      }, { passive: false });
     });
 
     function syncVolumeSliders() {
