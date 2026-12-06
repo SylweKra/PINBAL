@@ -737,6 +737,16 @@
           </div>
           <input id="slider-sfx-vol" type="range" min="0" max="100" value="75" class="retro-slider" />
         </div>
+
+        <div class="pt-2 border-t border-[#24201b] flex items-center justify-between gap-3">
+          <div>
+            <div class="font-pixel text-xs text-[#e0d8cc]">SCHERMO INTERO</div>
+            <div id="fullscreen-status-hint" class="text-xs text-[#8a8275] mt-0.5">Attivo all'ingresso quando consentito</div>
+          </div>
+          <button id="btn-toggle-fullscreen" type="button" class="btn-grit px-3.5 py-2 font-pixel font-bold text-xs tracking-wider shrink-0">
+            FULLSCREEN: ON
+          </button>
+        </div>
       </div>
 
       <button id="btn-close-settings" type="button" class="btn-blood w-full py-3 mt-6 font-arcade font-bold text-sm tracking-wider">
@@ -746,6 +756,127 @@
   </div>
 
   <script>
+    /**
+     * Gestione Fullscreen automatico all'ingresso e controllo da Impostazioni
+     */
+    const fullscreenManager = {
+      autoEnabled: true,
+      attemptedInitial: false,
+
+      isFullscreen() {
+        return Boolean(
+          document.fullscreenElement ||
+          document.webkitFullscreenElement ||
+          document.mozFullScreenElement ||
+          document.msFullscreenElement
+        );
+      },
+
+      async enter() {
+        if (this.isFullscreen()) {
+          this.syncUI();
+          return true;
+        }
+        const root = document.documentElement;
+        try {
+          if (root.requestFullscreen) {
+            await root.requestFullscreen();
+          } else if (root.webkitRequestFullscreen) {
+            await root.webkitRequestFullscreen();
+          } else if (root.mozRequestFullScreen) {
+            await root.mozRequestFullScreen();
+          } else if (root.msRequestFullscreen) {
+            await root.msRequestFullscreen();
+          }
+          this.syncUI();
+          return true;
+        } catch (err) {
+          this.syncUI();
+          return false;
+        }
+      },
+
+      async exit() {
+        if (!this.isFullscreen()) {
+          this.syncUI();
+          return true;
+        }
+        try {
+          if (document.exitFullscreen) {
+            await document.exitFullscreen();
+          } else if (document.webkitExitFullscreen) {
+            await document.webkitExitFullscreen();
+          } else if (document.mozCancelFullScreen) {
+            await document.mozCancelFullScreen();
+          } else if (document.msExitFullscreen) {
+            await document.msExitFullscreen();
+          }
+          this.syncUI();
+          return true;
+        } catch (err) {
+          this.syncUI();
+          return false;
+        }
+      },
+
+      async tryAutoEnterOnEntry() {
+        if (!this.autoEnabled) return;
+        await this.enter();
+      },
+
+      async toggleFromSettings() {
+        if (this.isFullscreen() || this.autoEnabled) {
+          this.autoEnabled = false;
+          await this.exit();
+        } else {
+          this.autoEnabled = true;
+          await this.enter();
+        }
+        this.syncUI();
+      },
+
+      syncUI() {
+        const btn = document.getElementById('btn-toggle-fullscreen');
+        const hint = document.getElementById('fullscreen-status-hint');
+        const activeNow = this.isFullscreen();
+        if (btn) {
+          if (activeNow) {
+            btn.textContent = 'FULLSCREEN: ON';
+          } else if (this.autoEnabled) {
+            btn.textContent = 'AUTO: ON';
+          } else {
+            btn.textContent = 'FULLSCREEN: OFF';
+          }
+        }
+        if (hint) {
+          if (activeNow) {
+            hint.textContent = 'Schermo intero attivo · Clicca per disattivare';
+          } else if (this.autoEnabled) {
+            hint.textContent = 'Si attiva al primo tocco/clic · Clicca per toglierlo';
+          } else {
+            hint.textContent = 'Disattivato manualmente · Clicca per attivare';
+          }
+        }
+      }
+    };
+
+    ['fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange', 'MSFullscreenChange'].forEach((evtName) => {
+      document.addEventListener(evtName, () => {
+        fullscreenManager.syncUI();
+        resizeCanvas();
+        if (gameState.phase === 'SKILL_TREE') drawTreeConnections();
+      });
+    });
+
+    function unlockInitialFullscreenOnce() {
+      if (fullscreenManager.attemptedInitial) return;
+      fullscreenManager.attemptedInitial = true;
+      fullscreenManager.tryAutoEnterOnEntry();
+    }
+
+    window.addEventListener('pointerdown', unlockInitialFullscreenOnce, { once: true });
+    window.addEventListener('keydown', unlockInitialFullscreenOnce, { once: true });
+
     class RetroAudio {
       constructor() {
         this.ctx = null;
@@ -2207,6 +2338,7 @@
       document.getElementById('modal-pause').classList.add('hidden');
       document.getElementById('new-record-badge').classList.add('hidden');
 
+      fullscreenManager.tryAutoEnterOnEntry();
       audio.init();
       audio.setPausedMute(false);
       audio.playCarriageReturn();
@@ -3639,6 +3771,7 @@
     function openAudioSettings() {
       audio.init();
       syncVolumeSliders();
+      fullscreenManager.syncUI();
       document.getElementById('modal-audio-settings').classList.remove('hidden');
     }
 
@@ -3651,6 +3784,8 @@
       renderPersonalBestUI();
       updateHUD();
       syncVolumeSliders();
+      fullscreenManager.syncUI();
+      fullscreenManager.tryAutoEnterOnEntry();
       drawMainMenuAtom(0);
       requestAnimationFrame(gameLoop);
     }
@@ -3750,30 +3885,13 @@
       document.getElementById('modal-audio-settings').classList.add('hidden');
     });
 
-    ['slider-master-vol', 'slider-music-vol', 'slider-sfx-vol'].forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) {
-        el.addEventListener('input', () => {
-          syncVolumeSliders();
-          if (id === 'slider-sfx-vol') audio.playMechanicalClick(1.05);
-        });
-      }
-    });
-
-    document.getElementById('btn-resume-game').addEventListener('click', () => togglePause());
-
-    document.getElementById('btn-pause-to-menu').addEventListener('click', () => {
-      gameState.phase = 'TITLE';
-      audio.setBossMusicMode(false);
-      audio.setPausedMute(false);
-      renderPersonalBestUI();
-      document.getElementById('modal-pause').classList.add('hidden');
-      document.getElementById('gameover-view').classList.add('hidden');
-      document.getElementById('main-menu-view').classList.remove('hidden');
-      document.getElementById('modal-overlay').classList.remove('hidden');
-    });
-
-    window.addEventListener('resize', () => {
+    document.getElementById('btn-toggle-fullscreen').addEventListener('click', async (e) => {
+      e.preventDefault();
+      e.currentTarget.blur();
+      audio.init();
+      audio.playMechanicalClick(1.05);
+      await fullscreenManager.toggleFromSettings();
+      resizeCanvas();
       if (gameState.phase === 'SKILL_TREE') drawTreeConnections();
     });
 
