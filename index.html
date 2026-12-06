@@ -48,14 +48,57 @@
       font-family: 'Pixelify Sans', sans-serif;
     }
 
-    /* Effetto CRT / Scanlines atmosferico cupo */
+    /* Effetto CRT / Scanlines atmosferico cupo con sfarfallio, sweep dall'alto al basso e curvatura */
     .crt-overlay {
-      background: linear-gradient(
-        rgba(10, 10, 10, 0) 50%,
-        rgba(0, 0, 0, 0.28) 50%
-      );
-      background-size: 100% 3px;
+      background:
+        linear-gradient(
+          rgba(10, 10, 10, 0) 50%,
+          rgba(0, 0, 0, 0.34) 50%
+        ),
+        radial-gradient(
+          ellipse at center,
+          rgba(0, 0, 0, 0) 64%,
+          rgba(0, 0, 0, 0.58) 100%
+        );
+      background-size: 100% 3px, 100% 100%;
+      box-shadow: inset 0 0 64px rgba(0, 0, 0, 0.85);
+      border-radius: 18px;
+      animation: crtFlicker 0.16s infinite steps(2, end);
       pointer-events: none;
+    }
+
+    .crt-overlay::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: -18%;
+      height: 16%;
+      background: linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(215, 210, 198, 0.055) 50%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      animation: crtScanSweep 5.5s linear infinite;
+    }
+
+    @keyframes crtFlicker {
+      0% { opacity: 0.96; }
+      50% { opacity: 1; }
+      100% { opacity: 0.975; }
+    }
+
+    @keyframes crtScanSweep {
+      0% { top: -18%; }
+      100% { top: 118%; }
+    }
+
+    /* Visuale leggermente arrotondata tipo vetro a tubo catodico */
+    .crt-screen-frame {
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.88), 0 0 0 2px #1c1915;
     }
 
     /* Box retrò squadrati con toni spenti e cupi */
@@ -216,7 +259,7 @@
   <!-- ===================================================================== -->
   <!-- SIDEBAR SINISTRA STILE BALATRO: SCALA GRANDE E LEGGIBILE              -->
   <!-- ===================================================================== -->
-  <aside class="w-full md:w-[345px] lg:w-[375px] shrink-0 bg-[#090808] border-b-2 md:border-b-0 md:border-r-2 border-[#26221d] p-3 flex flex-col justify-between gap-2.5 overflow-y-auto z-10">
+  <aside class="crt-screen-frame w-full md:w-[345px] lg:w-[375px] shrink-0 bg-[#090808] border-b-2 md:border-b-0 md:border-r-2 border-[#26221d] p-3 flex flex-col justify-between gap-2.5 overflow-y-auto z-10">
     <!-- Sezione Superiore: Scheda Boss con Numero Romano Illuminato -->
     <div class="flex flex-col gap-2.5">
       <div id="boss-card" class="grit-box p-3 border-[#3b2c1d] bg-[#0e0d0c]">
@@ -362,8 +405,8 @@
     </div>
 
     <!-- Canvas del Flipper -->
-    <div class="relative flex-1 w-full flex items-center justify-center min-h-0">
-      <canvas id="pinball-canvas" class="border-4 border-[#26221d] shadow-[0_0_40px_rgba(0,0,0,0.95)] bg-[#080808]"></canvas>
+    <div class="crt-screen-frame relative flex-1 w-full flex items-center justify-center min-h-0">
+      <canvas id="pinball-canvas" class="rounded-[12px] border-4 border-[#26221d] shadow-[0_0_40px_rgba(0,0,0,0.95)] bg-[#080808]"></canvas>
     </div>
 
     <!-- Barra Controlli Inferiore (Tastiera / Touch) -->
@@ -3303,8 +3346,36 @@
     });
 
     document.getElementById('btn-start-run').addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
       e.currentTarget.blur();
       startNewRun();
+    });
+
+    document.getElementById('btn-retry-run').addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      e.currentTarget.blur();
+      startNewRun();
+    });
+
+    document.getElementById('btn-exit-game').addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      e.currentTarget.blur();
+      const mainMenuEl = document.getElementById('main-menu-view');
+      const gameOverEl = document.getElementById('gameover-view');
+      const subtitleEl = document.getElementById('overlay-subtitle');
+      const titleEl = document.getElementById('overlay-title');
+      const statsEl = document.getElementById('gameover-stats');
+      const pbBannerEl = document.getElementById('gameover-pb-banner');
+
+      if (mainMenuEl) mainMenuEl.classList.add('hidden');
+      if (gameOverEl) gameOverEl.classList.remove('hidden');
+      if (subtitleEl) subtitleEl.textContent = 'SESSIONE TERMINATA';
+      if (titleEl) titleEl.textContent = 'ALLA PROSSIMA';
+      if (statsEl) statsEl.classList.add('hidden');
+      if (pbBannerEl) pbBannerEl.classList.add('hidden');
     });
 
     document.getElementById('btn-retry-run').addEventListener('click', (e) => {
@@ -3395,6 +3466,12 @@
       drawMainMenuAtom(0);
       requestAnimationFrame(gameLoop);
     };
+
+    if (document.readyState === 'complete' || document.readyState === 'interactive') {
+      resizeCanvas();
+      renderRunHistoryUI();
+      drawMainMenuAtom(0);
+    }
   </script>
 </body>
 </html>
