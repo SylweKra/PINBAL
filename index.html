@@ -1294,11 +1294,11 @@
       // Deflettori esterni inferiori (incanalano verso le palette lasciando largo il Drain)
       { x1: 26, y1: 498, x2: 80, y2: 562 },
       { x1: 398, y1: 498, x2: 344, y2: 562 },
-      // Corsie laterali interne (inlanes) verso le palette
-      { x1: 56, y1: 410, x2: 56, y2: 470 },
-      { x1: 56, y1: 470, x2: 114, y2: 516 },
-      { x1: 368, y1: 410, x2: 368, y2: 470 },
-      { x1: 368, y1: 470, x2: 310, y2: 516 }
+      // Corsie laterali interne (inlanes) ravvicinate alle fionde per evitare incastri
+      { x1: 68, y1: 412, x2: 68, y2: 470 },
+      { x1: 68, y1: 470, x2: 114, y2: 516 },
+      { x1: 356, y1: 412, x2: 356, y2: 470 },
+      { x1: 356, y1: 470, x2: 310, y2: 516 }
     ];
 
     let pellets = [];
@@ -1326,7 +1326,7 @@
         { x: 176, y: 408 }, { x: 248, y: 408 },
         { x: 40, y: 432 }, { x: 40, y: 458 },
         { x: 382, y: 432 }, { x: 382, y: 458 },
-        { x: 76, y: 484 }, { x: 348, y: 484 }
+        { x: 84, y: 484 }, { x: 340, y: 484 }
       ];
 
       pelletCoords.forEach((pos) => {
