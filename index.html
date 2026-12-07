@@ -339,6 +339,14 @@
       animation: tableCrimsonAura 2.2s infinite ease-in-out;
     }
 
+    /* Evidenziazione Tutorial Interattivo */
+    .tutorial-highlight-target {
+      position: relative !important;
+      z-index: 65 !important;
+      box-shadow: 0 0 0 3px #fde047, 0 0 28px rgba(253, 224, 71, 0.75) !important;
+      transition: box-shadow 0.25s ease;
+    }
+
     .roguelike-banner-text {
       text-shadow: 4px 4px 0 #000000, -1px -1px 0 #240707;
     }
@@ -383,7 +391,7 @@
   <!-- ===================================================================== -->
   <!-- SIDEBAR SINISTRA STILE BALATRO                                        -->
   <!-- ===================================================================== -->
-  <aside class="w-full md:w-[345px] lg:w-[375px] shrink-0 bg-[#090808] border-b-2 md:border-b-0 md:border-r-2 border-[#26221d] p-2 sm:p-3 flex flex-col justify-between gap-1.5 sm:gap-2.5 max-h-[30vh] md:max-h-full overflow-y-auto z-10">
+  <aside id="hud-sidebar" class="w-full md:w-[345px] lg:w-[375px] shrink-0 bg-[#090808] border-b-2 md:border-b-0 md:border-r-2 border-[#26221d] p-2 sm:p-3 flex flex-col justify-between gap-1.5 sm:gap-2.5 max-h-[30vh] md:max-h-full overflow-y-auto z-10">
     <!-- Sezione Superiore: Scheda Boss con Numero Romano Illuminato -->
     <div class="flex flex-col gap-1.5 sm:gap-2.5">
       <div id="boss-card" class="grit-box crt-bezel p-2.5 sm:p-3.5 border-[#3b2c1d] bg-[#0e0d0c]">
@@ -467,7 +475,7 @@
       </div>
 
       <!-- Formula Balatro: PUNTI x MOLTIPLICATORE (Desktop) -->
-      <div class="hidden md:grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+      <div id="formula-hud-row" class="hidden md:grid grid-cols-[1fr_auto_1fr] items-center gap-2">
         <div id="chips-box" class="relative bg-[#101b26] border-2 border-[#35546e] shadow-[2px_2px_0_#000] px-3 py-2.5 text-right transition-transform">
           <span id="chips-delta" class="pointer-events-none absolute -top-3.5 right-2 font-pixel text-xs text-[#8ab8de] opacity-0"></span>
           <div class="relative z-10 font-pixel text-[11px] text-[#7ca3c2] text-left">PUNTI</div>
@@ -553,7 +561,7 @@
   <!-- ===================================================================== -->
   <main class="relative flex-1 h-full flex flex-col items-center justify-center p-1 sm:p-2 bg-[#040404] overflow-hidden">
     <!-- HUD compatto integrato nello spazio intorno al flipper su telefono -->
-    <div class="md:hidden w-full flex items-center justify-between gap-1.5 px-1.5 py-1 z-20 shrink-0">
+    <div id="mobile-hud-bar" class="md:hidden w-full flex items-center justify-between gap-1.5 px-1.5 py-1 z-20 shrink-0">
       <div id="mobile-total-score-box" class="relative overflow-hidden bg-[#0e0d0c]/95 border border-[#2e2923] px-2 py-1 flex items-center gap-1.5">
         <span class="relative z-10 font-pixel text-[9px] text-[#8a8275]">TOT</span>
         <span id="mobile-hud-total-score" class="relative z-10 score-num-dynamic font-pixel font-bold text-xs text-[#e0d8cc]">0</span>
@@ -880,6 +888,40 @@
     </div>
   </div>
 
+  <!-- ===================================================================== -->
+  <!-- OVERLAY TUTORIAL GUIDATO PER NUOVI GIOCATORI                          -->
+  <!-- ===================================================================== -->
+  <div id="tutorial-overlay" class="hidden fixed inset-0 z-[60] pointer-events-auto">
+    <svg class="fixed inset-0 w-full h-full pointer-events-none">
+      <defs>
+        <mask id="tutorial-spotlight-mask">
+          <rect x="0" y="0" width="100%" height="100%" fill="white"></rect>
+          <rect id="tutorial-hole" x="0" y="0" width="0" height="0" rx="6" fill="black"></rect>
+        </mask>
+      </defs>
+      <rect x="0" y="0" width="100%" height="100%" fill="rgba(0, 0, 0, 0.84)" mask="url(#tutorial-spotlight-mask)"></rect>
+      <rect id="tutorial-hole-border" x="0" y="0" width="0" height="0" rx="6" fill="none" stroke="#fde047" stroke-width="3"></rect>
+    </svg>
+
+    <div id="tutorial-card" class="fixed z-[70] grit-box crt-bezel w-[310px] sm:w-[360px] p-4 sm:p-5 border-2 border-[#fde047] bg-[#110f0c] shadow-[6px_6px_0_#000]">
+      <div class="flex items-center justify-between gap-2 mb-1.5">
+        <span id="tutorial-step-badge" class="font-pixel text-[11px] text-[#fde047] tracking-widest">GUIDA 1 / 5</span>
+        <button id="btn-tutorial-skip" type="button" class="font-pixel text-[10px] text-[#8a8275] hover:text-[#e0d8cc] underline">
+          SALTA
+        </button>
+      </div>
+      <h3 id="tutorial-title" class="font-yellow-legible text-lg sm:text-xl text-[#fde047] mb-2">
+        BENVENUTO NEL FLIPPER
+      </h3>
+      <p id="tutorial-body" class="text-sm sm:text-base text-[#e0d8cc] leading-snug mb-4">
+        Spiegazione passo passo...
+      </p>
+      <button id="btn-tutorial-next" type="button" class="btn-blood w-full py-2.5 font-arcade font-bold text-xs sm:text-sm tracking-wider">
+        AVANTI ▶
+      </button>
+    </div>
+  </div>
+
   <script>
     /**
      * =========================================================================
@@ -1079,6 +1121,13 @@
         });
       }
 
+      playBallExplosion() {
+        this.playTone(135, 'sawtooth', 0.45, 0.14, 28, 'sfx');
+        this.playTone(95, 'square', 0.38, 0.12, 22, 'sfx');
+        setTimeout(() => this.playTone(520, 'triangle', 0.22, 0.08, 120, 'sfx'), 40);
+        setTimeout(() => this.playTone(880, 'sine', 0.28, 0.07, 1320, 'sfx'), 110);
+      }
+
       playUpgrade() {
         this.playTone(523.25, 'triangle', 0.11, 0.065, null, 'sfx');
         setTimeout(() => this.playTone(659.25, 'triangle', 0.16, 0.065, null, 'sfx'), 80);
@@ -1192,6 +1241,12 @@
       maxBallsPerRound: 1,
       ballsRemaining: 1,
       ballDraining: false,
+      roundFinishing: false,
+      finishExploded: false,
+      finishTimer: 0,
+      finishFocusX: 212,
+      finishFocusY: 320,
+      finishCamScale: 1,
       ballSaverUsedThisRound: false,
       skipBossUnlocked: false,
       skipBossUsedThisRun: false,
@@ -2388,6 +2443,11 @@
       const enc = getCurrentEncounter();
       const totalScore = getLiveRoundTotal();
 
+      // Attiva la sequenza slow-motion + zoom + esplosione appena si raggiunge l'obiettivo
+      if (gameState.phase === 'PLAYING' && !gameState.roundFinishing && totalScore >= enc.target) {
+        triggerRoundVictorySlowMo(enc);
+      }
+
       const chipsStr = gameState.chips.toLocaleString('it-IT');
       const multStr = gameState.mult.toLocaleString('it-IT');
 
@@ -2575,6 +2635,49 @@
         : `+${enc.rewardPts} PUNTI VITTORIA OTTENUTI`;
 
       document.getElementById('modal-round-summary').classList.remove('hidden');
+    }
+
+    function triggerRoundVictorySlowMo(enc) {
+      if (gameState.roundFinishing) return;
+      gameState.roundFinishing = true;
+      gameState.finishExploded = false;
+      gameState.finishTimer = 0;
+      gameState.finishCamScale = 1;
+      gameState.finishFocusX = (!ball.waitingOnPlunger && !ball.inTunnel) ? ball.x : 212;
+      gameState.finishFocusY = (!ball.waitingOnPlunger && !ball.inTunnel) ? ball.y : 280;
+      flippers.forEach((f) => { f.pressed = false; });
+      plunger.charging = false;
+      showBanner('OBIETTIVO RAGGIUNTO!');
+
+      setTimeout(() => {
+        if (!gameState.roundFinishing || gameState.phase !== 'PLAYING') return;
+        gameState.finishExploded = true;
+        const exX = (!ball.waitingOnPlunger && !ball.inTunnel) ? ball.x : gameState.finishFocusX;
+        const exY = (!ball.waitingOnPlunger && !ball.inTunnel) ? ball.y : gameState.finishFocusY;
+        gameState.finishFocusX = exX;
+        gameState.finishFocusY = exY;
+
+        audio.playBallExplosion();
+        spawnShockwave(exX, exY, '#fde047', 95);
+        spawnShockwave(exX, exY, '#ef4444', 65);
+        spawnParticles(exX, exY, '#fde047', 34);
+        spawnParticles(exX, exY, '#ef4444', 24);
+        spawnParticles(exX, exY, '#ffffff', 16);
+        spawnFloatingText(exX, exY - 18, 'BOOM!', '#fde047');
+
+        extraBalls = [];
+        ballTrail = [];
+
+        setTimeout(() => {
+          if (gameState.phase !== 'PLAYING') return;
+          const lastShotGain = bankCurrentShotScore();
+          const finalTotal = getLiveRoundTotal();
+          gameState.roundFinishing = false;
+          gameState.finishExploded = false;
+          gameState.finishCamScale = 1;
+          openRoundSummary(enc, finalTotal, lastShotGain, false);
+        }, 720);
+      }, 920);
     }
 
     function skipCurrentBossWithCash() {
@@ -3018,6 +3121,10 @@
       gameState.maxBallsPerRound = 1 + gameState.skills.extraBalls;
       gameState.ballsRemaining = gameState.maxBallsPerRound;
       gameState.ballDraining = false;
+      gameState.roundFinishing = false;
+      gameState.finishExploded = false;
+      gameState.finishTimer = 0;
+      gameState.finishCamScale = 1;
       gameState.ballSaverUsedThisRound = false;
       gameState.pelletComboCounter = 0;
       gameState.totalBouncesThisRound = 0;
@@ -3043,8 +3150,144 @@
       updateHUD();
     }
 
+    /**
+     * =========================================================================
+     * TUTORIAL INTERATTIVO PER NUOVI UTENTI (SENZA BEST SCORE)
+     * =========================================================================
+     */
+    const tutorialState = {
+      active: false,
+      stepIndex: 0,
+      steps: []
+    };
+
+    function getTutorialSteps() {
+      const isMobile = window.innerWidth < 768;
+      return [
+        {
+          title: '1. IL TAVOLO DA FLIPPER',
+          body: 'Tieni premuto SPAZIO (o tocca a destra su telefono) per caricare la molla e lanciare la pallina. Usa le palette con ← / → (o tocca sinistra/destra) per colpirla e raccogliere sfere!',
+          getTargetEl: () => document.getElementById('pinball-canvas'),
+          preferredSide: 'left'
+        },
+        {
+          title: '2. CHI DEVI BATTERE',
+          body: 'Questo è il Boss attuale con il suo OBIETTIVO di punti. Ogni Ante ha 3 Boss (I, II e III). Quando raggiungi i punti richiesti vinci il round e ottieni Punti Vittoria!',
+          getTargetEl: () => document.getElementById('boss-card'),
+          preferredSide: 'right'
+        },
+        {
+          title: '3. PUNTI X MOLTIPLICATORE',
+          body: 'Colpendo funghi, rampe e sfere accumuli PUNTI (blu) e aumenti il MOLTIPLICATORE (rosso). Quando la pallina cade nel drain, PUNTI × MOLT vengono incassati nel Punteggio Totale!',
+          getTargetEl: () => document.getElementById(isMobile ? 'mobile-hud-bar' : 'formula-hud-row'),
+          preferredSide: isMobile ? 'bottom' : 'right'
+        },
+        {
+          title: '4. L\'ALBERO DELLE ABILITÀ',
+          body: 'Cliccando su ABILITÀ (o alla fine di ogni Boss) apri la Costellazione: qui compri potenziamenti usando Punti Vittoria, Soldi ($) raccolti sul tavolo e Sigilli (◆) dei Boss finali!',
+          getTargetEl: () => document.getElementById('btn-open-tree-hud'),
+          preferredSide: isMobile ? 'top' : 'right'
+        },
+        {
+          title: '5. TUTTO PRONTO!',
+          body: 'Non perdere tutte le palline prima di raggiungere l\'obiettivo del Boss. Clicca su INIZIA PARTITA e buona fortuna!',
+          getTargetEl: () => document.getElementById('pinball-canvas'),
+          preferredSide: 'left',
+          isLast: true
+        }
+      ];
+    }
+
+    function positionTutorialOverlay() {
+      if (!tutorialState.active) return;
+      const step = tutorialState.steps[tutorialState.stepIndex];
+      if (!step) return;
+
+      const targetEl = step.getTargetEl();
+      const hole = document.getElementById('tutorial-hole');
+      const holeBorder = document.getElementById('tutorial-hole-border');
+      const card = document.getElementById('tutorial-card');
+      if (!targetEl || !hole || !holeBorder || !card) return;
+
+      const rect = targetEl.getBoundingClientRect();
+      const pad = 6;
+      const hx = Math.max(4, rect.left - pad);
+      const hy = Math.max(4, rect.top - pad);
+      const hw = Math.min(window.innerWidth - hx - 4, rect.width + pad * 2);
+      const hh = Math.min(window.innerHeight - hy - 4, rect.height + pad * 2);
+
+      hole.setAttribute('x', hx);
+      hole.setAttribute('y', hy);
+      hole.setAttribute('width', Math.max(0, hw));
+      hole.setAttribute('height', Math.max(0, hh));
+
+      holeBorder.setAttribute('x', hx);
+      holeBorder.setAttribute('y', hy);
+      holeBorder.setAttribute('width', Math.max(0, hw));
+      holeBorder.setAttribute('height', Math.max(0, hh));
+
+      const cardRect = card.getBoundingClientRect();
+      const cw = cardRect.width || 330;
+      const ch = cardRect.height || 210;
+      const margin = 14;
+      let cx = 20;
+      let cy = 20;
+
+      if (step.preferredSide === 'right' && hx + hw + cw + margin < window.innerWidth) {
+        cx = hx + hw + margin;
+        cy = Math.max(12, Math.min(window.innerHeight - ch - 12, hy + hh / 2 - ch / 2));
+      } else if (step.preferredSide === 'left' && hx - cw - margin > 8) {
+        cx = hx - cw - margin;
+        cy = Math.max(12, Math.min(window.innerHeight - ch - 12, hy + hh / 2 - ch / 2));
+      } else if (hy + hh + ch + margin < window.innerHeight) {
+        cx = Math.max(12, Math.min(window.innerWidth - cw - 12, hx + hw / 2 - cw / 2));
+        cy = hy + hh + margin;
+      } else {
+        cx = Math.max(12, Math.min(window.innerWidth - cw - 12, hx + hw / 2 - cw / 2));
+        cy = Math.max(12, hy - ch - margin);
+      }
+
+      card.style.left = `${Math.round(cx)}px`;
+      card.style.top = `${Math.round(cy)}px`;
+    }
+
+    function renderTutorialStep() {
+      const step = tutorialState.steps[tutorialState.stepIndex];
+      if (!step) {
+        closeTutorial();
+        return;
+      }
+
+      document.getElementById('tutorial-step-badge').textContent = `GUIDA ${tutorialState.stepIndex + 1} / ${tutorialState.steps.length}`;
+      document.getElementById('tutorial-title').textContent = step.title;
+      document.getElementById('tutorial-body').textContent = step.body;
+      document.getElementById('btn-tutorial-next').textContent = step.isLast ? 'INIZIA PARTITA ▶' : 'AVANTI ▶';
+
+      requestAnimationFrame(positionTutorialOverlay);
+    }
+
+    function startNewPlayerTutorial() {
+      tutorialState.steps = getTutorialSteps();
+      tutorialState.stepIndex = 0;
+      tutorialState.active = true;
+      gameState.phase = 'TUTORIAL';
+      document.getElementById('tutorial-overlay').classList.remove('hidden');
+      renderTutorialStep();
+    }
+
+    function closeTutorial() {
+      tutorialState.active = false;
+      document.getElementById('tutorial-overlay').classList.add('hidden');
+      if (gameState.phase === 'TUTORIAL') {
+        gameState.phase = 'PLAYING';
+      }
+    }
+
     function startNewRun() {
       requestAutoFullscreen();
+      const pbBeforeRun = loadPersonalBestData();
+      const isNewUserWithoutBestScore = pbBeforeRun.bestScore <= 0;
+
       gameState.ante = 1;
       gameState.manche = 1;
       gameState.upgradePoints = 0;
@@ -3073,10 +3316,14 @@
       audio.playCarriageReturn();
       resizeCanvas();
       startEncounter();
+
+      if (isNewUserWithoutBestScore) {
+        startNewPlayerTutorial();
+      }
     }
 
     function handleBallDrain(customBanner = null) {
-      if (gameState.ballDraining || gameState.phase !== 'PLAYING') return;
+      if (gameState.ballDraining || gameState.roundFinishing || gameState.phase !== 'PLAYING') return;
       gameState.ballDraining = true;
       gameState.activeGreenPower = null;
       setGiantBallState(false);
@@ -3466,6 +3713,23 @@
 
     function updatePhysics(dt) {
       if (gameState.phase !== 'PLAYING') return;
+
+      // Rallentamento progressivo e inseguimento camera durante la chiusura del round
+      if (gameState.roundFinishing) {
+        gameState.finishTimer += dt;
+        const targetZoom = gameState.finishExploded ? 1.52 : 1.38;
+        gameState.finishCamScale += (targetZoom - gameState.finishCamScale) * Math.min(1, dt * 5.5);
+
+        if (!gameState.finishExploded && !ball.waitingOnPlunger && !ball.inTunnel) {
+          gameState.finishFocusX += (ball.x - gameState.finishFocusX) * Math.min(1, dt * 10);
+          gameState.finishFocusY += (ball.y - gameState.finishFocusY) * Math.min(1, dt * 10);
+        }
+
+        if (gameState.finishExploded) {
+          return;
+        }
+        dt *= 0.22;
+      }
 
       laserClock += dt;
 
@@ -3968,6 +4232,16 @@
       const enc = getCurrentEncounter();
       const isBossIII = enc.isFinalBoss;
 
+      ctx.save();
+      if (gameState.roundFinishing && gameState.finishCamScale > 1.001) {
+        const z = gameState.finishCamScale;
+        const clampedX = Math.max(TABLE_W / (2 * z), Math.min(TABLE_W - TABLE_W / (2 * z), gameState.finishFocusX));
+        const clampedY = Math.max(TABLE_H / (2 * z), Math.min(TABLE_H - TABLE_H / (2 * z), gameState.finishFocusY));
+        ctx.translate(TABLE_W / 2, TABLE_H / 2);
+        ctx.scale(z, z);
+        ctx.translate(-clampedX, -clampedY);
+      }
+
       ctx.fillStyle = isBossIII ? '#0d0606' : '#080808';
       ctx.fillRect(0, 0, TABLE_W, TABLE_H);
 
@@ -4355,8 +4629,8 @@
         ctx.fill();
       });
 
-      // Pallina principale
-      if (!ball.inTunnel && !gameState.ballDraining) {
+      // Pallina principale (nascosta quando esplode a fine round)
+      if (!ball.inTunnel && !gameState.ballDraining && !gameState.finishExploded) {
         ctx.save();
         ctx.beginPath();
         ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
@@ -4403,6 +4677,8 @@
         ctx.fillText(ft.text, Math.round(ft.x), Math.round(ft.y));
         ctx.restore();
       });
+
+      ctx.restore();
     }
 
     /**
@@ -4705,6 +4981,21 @@
     document.getElementById('btn-retry-run').addEventListener('click', startNewRun);
     document.getElementById('btn-skip-boss').addEventListener('click', skipCurrentBossWithCash);
 
+    document.getElementById('btn-tutorial-next').addEventListener('click', () => {
+      audio.playMechanicalClick(1.15);
+      tutorialState.stepIndex++;
+      if (tutorialState.stepIndex >= tutorialState.steps.length) {
+        closeTutorial();
+      } else {
+        renderTutorialStep();
+      }
+    });
+
+    document.getElementById('btn-tutorial-skip').addEventListener('click', () => {
+      audio.playMechanicalClick(0.9);
+      closeTutorial();
+    });
+
     document.getElementById('btn-exit-game').addEventListener('click', () => {
       audio.init();
       audio.playMechanicalClick(0.8);
@@ -4831,6 +5122,9 @@
     window.addEventListener('resize', () => {
       if (gameState.phase === 'SKILL_TREE') {
         drawTreeConnections();
+      }
+      if (tutorialState.active) {
+        positionTutorialOverlay();
       }
     });
 
