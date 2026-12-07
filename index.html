@@ -524,8 +524,15 @@
                 1,000
               </span>
             </div>
-            <div id="boss-reward-badge" class="inline-block font-yellow-legible text-xs sm:text-sm text-[#fde047] bg-[#1c160b] border border-[#78551e] px-2 py-0.5 mt-1.5">
-              PREMIO: +2 PT VITTORIA
+            <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+              <div id="boss-reward-badge" class="inline-block font-yellow-legible text-xs sm:text-sm text-[#fde047] bg-[#1c160b] border border-[#78551e] px-2 py-0.5">
+                PREMIO: +2 PT VITTORIA
+              </div>
+              <button id="btn-boss-curse-pill" type="button" class="hidden inline-flex items-center gap-1 font-pixel text-[10px] sm:text-xs text-[#ff8080] hover:text-[#ffffff] bg-[#290c0c] hover:bg-[#3d1111] border border-[#dc2626] px-2 py-0.5 shadow-[1px_1px_0_#000] transition-colors">
+                <span>☠</span>
+                <span id="curse-title" class="underline decoration-dotted">TUNNEL MALEDETTO</span>
+                <span class="text-[#fca5a5]">[?]</span>
+              </button>
             </div>
           </div>
         </div>
@@ -544,17 +551,6 @@
         </div>
       </div>
 
-      <!-- Banner Maledizione Boss Finale -->
-      <div id="curse-banner" class="hidden grit-box p-2 sm:p-2.5 border-[#7a2222] bg-[#1a0b0b]">
-        <div class="flex items-center gap-1.5 font-pixel text-xs text-[#e05858]">
-          <span>☠ MALEDIZIONE BOSS III:</span>
-          <span id="curse-title">TUNNEL MALEDETTO</span>
-        </div>
-        <div id="curse-desc" class="hidden sm:block text-sm sm:text-base text-[#c49b9b] leading-snug mt-1">
-          Entrare nel tunnel sotterraneo dimezza i Punti attuali!
-        </div>
-      </div>
-
       <!-- Banner Laser Ante IV+ -->
       <div id="laser-warning-banner" class="hidden grit-box p-2 border-[#991b1b] bg-[#1c0909]">
         <div class="flex items-center justify-between font-pixel text-[11px] text-[#fca5a5]">
@@ -563,8 +559,8 @@
         </div>
       </div>
 
-      <!-- Banner Potere Sfera Verde Attivo -->
-      <div id="active-power-banner" class="hidden grit-box p-2 sm:p-2.5 border-[#277353] bg-[#0b1a13]">
+      <!-- Banner Potere Sfera Verde Attivo (Solo Desktop; su Mobile usa i quadratini clessidra accanto a PALLE) -->
+      <div id="active-power-banner" class="hidden md:block grit-box p-2 sm:p-2.5 border-[#277353] bg-[#0b1a13]">
         <div class="flex items-center justify-between font-pixel text-xs text-[#59b88e]">
           <span id="active-power-name">VELOCITÀ POTENZIATA</span>
           <span id="active-power-timer">10.0s</span>
@@ -698,12 +694,14 @@
   <!-- AREA PRINCIPALE DESTRA: TAVOLO DA FLIPPER 2D & CONTROLLI TOUCH        -->
   <!-- ===================================================================== -->
   <main class="relative flex-1 h-full flex flex-col items-center justify-center p-1 sm:p-2 bg-[#040404] overflow-hidden">
-    <!-- HUD compatto sopra il flipper su telefono: solo conteggio palle ingrandito -->
-    <div id="mobile-hud-bar" class="md:hidden w-full flex items-center justify-start px-2 py-1.5 z-20 shrink-0">
-      <div id="mobile-balls-box" class="relative overflow-hidden bg-[#0e0d0c]/95 border-2 border-[#35546e] shadow-[2px_2px_0_#000] px-3.5 py-1.5 flex items-center gap-2.5">
+    <!-- HUD compatto sopra il flipper su telefono: conteggio palle + quadratini clessidra perk -->
+    <div id="mobile-hud-bar" class="md:hidden w-full flex items-center justify-between gap-2 px-2 py-1.5 z-20 shrink-0">
+      <div id="mobile-balls-box" class="relative overflow-hidden bg-[#0e0d0c]/95 border-2 border-[#35546e] shadow-[2px_2px_0_#000] px-3.5 py-1.5 flex items-center gap-2.5 shrink-0">
         <span class="relative z-10 font-pixel text-xs text-[#7ca3c2]">PALLE</span>
         <span id="mobile-hud-balls" class="relative z-10 font-pixel font-bold text-xl text-[#8ab8de] leading-none">1</span>
       </div>
+      <!-- Quadratini clessidra dei perk attivi delle palline (salva spazio su telefono) -->
+      <div id="mobile-perk-hourglass-row" class="flex items-center justify-end gap-1.5 min-h-[36px]"></div>
     </div>
 
     <div id="table-banner" class="hidden pointer-events-none absolute top-14 md:top-4 z-20 px-4 py-2 bg-[#0e0d0b]/95 border-2 border-[#8c6223] shadow-[3px_3px_0_#000]">
@@ -865,8 +863,32 @@
 
       <div class="w-full max-w-sm flex flex-col gap-3 mt-1">
         <button id="btn-start-run" type="button" class="btn-blood w-full py-3.5 font-arcade font-bold text-lg sm:text-xl tracking-widest">
-          ▶ GIOCA
+          ▶ NUOVA PARTITA
         </button>
+        <button id="btn-continue-run" type="button" class="hidden btn-grit w-full py-2.5 px-3 font-arcade font-bold text-xs sm:text-sm tracking-wider border-[#2a7a58] text-[#59b38c] bg-[#0e1c16]">
+          ⏯ CONTINUA PARTITA SALVATA
+        </button>
+        <!-- Selettore Difficoltà sbloccabile progressivamente -->
+        <div class="grit-box p-2.5 bg-[#0e0d0c] border-[#3b2c1d] flex flex-col gap-1.5">
+          <div class="flex items-center justify-between text-[11px] font-pixel text-[#8a8275]">
+            <span>DIFFICOLTÀ</span>
+            <span id="difficulty-unlock-hint" class="text-[#fde047]">COMPLETA LE ANTE PER SBLOCCARE</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button id="btn-diff-easy" type="button" data-diff="easy" class="btn-grit py-2 px-1 font-pixel font-bold text-xs tracking-wider border-[#2a7a58] text-[#59b38c]">
+              FACILE
+            </button>
+            <button id="btn-diff-medium" type="button" data-diff="medium" disabled class="btn-grit py-2 px-1 font-pixel font-bold text-xs tracking-wider opacity-40 cursor-not-allowed">
+              🔒 MEDIA
+            </button>
+            <button id="btn-diff-hard" type="button" data-diff="hard" disabled class="btn-grit py-2 px-1 font-pixel font-bold text-xs tracking-wider opacity-40 cursor-not-allowed">
+              🔒 DIFFICILE
+            </button>
+          </div>
+          <div id="difficulty-desc-text" class="text-xs text-[#a69d90] text-center leading-tight pt-0.5">
+            Obiettivi dimezzati (50%) · 8 Ante · Ideale per la prima vittoria.
+          </div>
+        </div>
         <div class="grid grid-cols-2 gap-3">
           <button id="btn-menu-settings" type="button" class="btn-grit py-2.5 font-arcade font-bold text-sm sm:text-base tracking-wider">
             ⚙ VOLUMI
@@ -966,11 +988,62 @@
         <button id="btn-resume-game" type="button" class="btn-blood w-full py-3.5 font-arcade font-bold text-base tracking-wider">
           ▶ RIPRENDI [ESC]
         </button>
+        <button id="btn-restore-last-shot" type="button" class="btn-grit w-full py-3 font-arcade font-bold text-xs sm:text-sm tracking-wider border-[#8c6223] text-[#fde047]">
+          ↺ RIPRISTINA ULTIMO TIRO
+        </button>
         <button id="btn-pause-settings" type="button" class="btn-grit w-full py-3 font-arcade font-bold text-sm tracking-wider">
           ⚙ IMPOSTAZIONI AUDIO
         </button>
         <button id="btn-pause-to-menu" type="button" class="btn-grit w-full py-3 font-arcade font-bold text-sm tracking-wider">
-          TORNA AL MAIN MENU
+          SALVA ED ESCI AL MENU
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODALE 6: CONGRATULAZIONI COMPLETAMENTO ANTE                          -->
+  <!-- ===================================================================== -->
+  <div id="modal-ante-victory" class="hidden fixed inset-0 z-50 bg-black/92 flex items-center justify-center p-4">
+    <div class="grit-box crt-bezel w-full max-w-lg p-6 text-center border-2 border-[#fde047] bg-[#110e09] shadow-[0_0_45px_rgba(253,224,71,0.35),6px_6px_0_#000]">
+      <div class="font-pixel text-xs text-[#59b38c] tracking-widest mb-1">
+        ★ CAMPAGNA COMPLETATA // TRIONFO ★
+      </div>
+      <h2 id="ante-victory-title" class="font-arcade font-bold text-2xl sm:text-3xl text-[#fde047] mb-2">
+        CONGRATULAZIONI!
+      </h2>
+      <p id="ante-victory-subtitle" class="text-sm sm:text-base text-[#e0d8cc] leading-snug mb-4">
+        Hai superato tutte le Ante in difficoltà FACILE!
+      </p>
+
+      <div id="ante-victory-unlock-box" class="hidden bg-[#16120a] border-2 border-[#eab308] p-3 mb-4">
+        <div class="font-pixel text-xs text-[#fde047]">🔓 NUOVA DIFFICOLTÀ SBLOCCATA!</div>
+        <div id="ante-victory-unlock-name" class="font-yellow-legible text-base sm:text-lg text-[#ffffff] mt-0.5">
+          DIFFICOLTÀ MEDIA DISPONIBILE NEL MENU
+        </div>
+      </div>
+
+      <div class="bg-[#0b0a09] border border-[#2e2a24] p-3.5 mb-5 flex flex-col gap-2 text-left">
+        <div class="flex justify-between items-center">
+          <span class="text-sm text-[#8a8275]">DIFFICOLTÀ:</span>
+          <span id="ante-victory-diff" class="font-pixel text-xs text-[#fde047]">FACILE</span>
+        </div>
+        <div class="flex justify-between items-center">
+          <span class="text-sm text-[#8a8275]">PUNTEGGIO ULTIMO BOSS:</span>
+          <span id="ante-victory-score" class="font-pixel font-bold text-sm text-[#59b38c]">0</span>
+        </div>
+        <div class="flex justify-between items-center">
+          <span class="text-sm text-[#8a8275]">RISORSE ACCUMULATE:</span>
+          <span id="ante-victory-resources" class="font-pixel text-xs text-[#8ab8de]">$0 · 0 ◆ · 0 PT</span>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-3">
+        <button id="btn-endless-continue" type="button" class="btn-blood w-full py-3.5 font-arcade font-bold text-sm sm:text-base tracking-wider text-[#fde047] border-[#fde047]">
+          ∞ CONTINUA ALL'INFINITO
+        </button>
+        <button id="btn-finish-run-victory" type="button" class="btn-grit w-full py-3 font-arcade font-bold text-xs sm:text-sm tracking-wider border-[#2a7a58] text-[#59b38c]">
+          ✓ CONCLUDI PARTITA E TORNA AL MENU
         </button>
       </div>
     </div>
@@ -1026,6 +1099,26 @@
 
       <button id="btn-close-settings" type="button" class="btn-blood w-full py-3 mt-6 font-arcade font-bold text-sm tracking-wider">
         SALVA E CHIUDI
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- POPOVER DETTAGLIO MALUS BOSS (CLICCABILE DA SCHEDA BOSS PC & MOBILE)  -->
+  <!-- ===================================================================== -->
+  <div id="modal-curse-detail" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div class="grit-box crt-bezel w-full max-w-sm p-5 text-center border-2 border-[#dc2626] bg-[#160808] shadow-[0_0_30px_rgba(220,38,38,0.45),6px_6px_0_#000]">
+      <div class="font-pixel text-[11px] text-[#fca5a5] tracking-widest mb-1">
+        ☠ MALUS BOSS FINALE III
+      </div>
+      <h3 id="curse-modal-title" class="font-pixel font-bold text-lg sm:text-xl text-[#ff5252] mb-2.5">
+        TUNNEL MALEDETTO
+      </h3>
+      <p id="curse-modal-desc" class="text-base text-[#f0d8d8] leading-snug bg-[#0c0505] border border-[#4a1818] p-3 mb-4">
+        Entrare nel tunnel sotterraneo dimezza i Punti attuali!
+      </p>
+      <button id="btn-close-curse-detail" type="button" class="btn-blood w-full py-2.5 font-arcade font-bold text-xs sm:text-sm tracking-wider">
+        HO CAPITO
       </button>
     </div>
   </div>
@@ -1601,13 +1694,349 @@
 
     /**
      * =========================================================================
-     * STATO DI GIOCO, PERSONAL BEST & PROGRESSIONE ESPONENZIALE
+     * STATO DI GIOCO, DIFFICOLTÀ, SALVATAGGIO RUN & PROGRESSIONE ESPONENZIALE
      * =========================================================================
      */
     const PB_STORAGE_KEY = 'pinball_roguelike_pb_v1';
+    const DIFF_STORAGE_KEY = 'pinball_roguelike_diff_v1';
+    const SAVE_RUN_STORAGE_KEY = 'pinball_roguelike_active_run_v1';
+
+    const DIFFICULTY_CONFIG = {
+      easy: {
+        id: 'easy',
+        label: 'FACILE',
+        scoreMult: 0.5,
+        maxAnte: 8,
+        onlyFinalBosses: false,
+        bonusStartBalls: 0,
+        desc: 'Obiettivi dimezzati (50%) · 8 Ante · Ideale per completare la prima scalata.'
+      },
+      medium: {
+        id: 'medium',
+        label: 'MEDIA',
+        scoreMult: 1.0,
+        maxAnte: 8,
+        onlyFinalBosses: false,
+        bonusStartBalls: 0,
+        desc: 'Obiettivi standard (100%) · 8 Ante · L\'esperienza Roguelike classica.'
+      },
+      hard: {
+        id: 'hard',
+        label: 'DIFFICILE',
+        scoreMult: 1.15,
+        maxAnte: 5,
+        onlyFinalBosses: true,
+        bonusStartBalls: 1,
+        desc: 'Solo Boss Finali con Maledizioni · 5 Ante · +1 Pallina Iniziale extra!'
+      }
+    };
+
+    function loadDifficultyProgress() {
+      try {
+        const raw = localStorage.getItem(DIFF_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            selected: DIFFICULTY_CONFIG[parsed.selected] ? parsed.selected : 'easy',
+            unlocked: {
+              easy: true,
+              medium: Boolean(parsed.unlocked?.medium),
+              hard: Boolean(parsed.unlocked?.hard)
+            }
+          };
+        }
+      } catch (e) {}
+      return {
+        selected: 'easy',
+        unlocked: { easy: true, medium: false, hard: false }
+      };
+    }
+
+    function saveDifficultyProgress(prog) {
+      try {
+        localStorage.setItem(DIFF_STORAGE_KEY, JSON.stringify(prog));
+      } catch (e) {}
+    }
+
+    let difficultyProgress = loadDifficultyProgress();
+
+    function getActiveDifficultyConfig() {
+      return DIFFICULTY_CONFIG[gameState.difficulty] || DIFFICULTY_CONFIG.easy;
+    }
+
+    function renderDifficultySelectorUI() {
+      const buttons = [
+        { id: 'easy', el: document.getElementById('btn-diff-easy'), label: 'FACILE' },
+        { id: 'medium', el: document.getElementById('btn-diff-medium'), label: 'MEDIA' },
+        { id: 'hard', el: document.getElementById('btn-diff-hard'), label: 'DIFFICILE' }
+      ];
+
+      buttons.forEach((b) => {
+        if (!b.el) return;
+        const isUnlocked = Boolean(difficultyProgress.unlocked[b.id]);
+        const isSelected = difficultyProgress.selected === b.id;
+
+        b.el.disabled = !isUnlocked;
+        if (!isUnlocked) {
+          b.el.textContent = `🔒 ${b.label}`;
+          b.el.className = 'btn-grit py-2 px-1 font-pixel font-bold text-xs tracking-wider opacity-40 cursor-not-allowed';
+        } else if (isSelected) {
+          b.el.textContent = `★ ${b.label}`;
+          b.el.className = 'btn-blood py-2 px-1 font-pixel font-bold text-xs tracking-wider border-[#fde047] text-[#fde047]';
+        } else {
+          b.el.textContent = b.label;
+          b.el.className = 'btn-grit py-2 px-1 font-pixel font-bold text-xs tracking-wider text-[#d6cec2]';
+        }
+      });
+
+      const descEl = document.getElementById('difficulty-desc-text');
+      const selCfg = DIFFICULTY_CONFIG[difficultyProgress.selected] || DIFFICULTY_CONFIG.easy;
+      if (descEl) {
+        descEl.textContent = selCfg.desc;
+      }
+
+      const hintEl = document.getElementById('difficulty-unlock-hint');
+      if (hintEl) {
+        if (difficultyProgress.unlocked.hard) {
+          hintEl.textContent = 'TUTTE SBLOCCATE';
+          hintEl.style.color = '#59b38c';
+        } else if (difficultyProgress.unlocked.medium) {
+          hintEl.textContent = 'FINISCI MEDIA PER DIFFICILE';
+          hintEl.style.color = '#fde047';
+        } else {
+          hintEl.textContent = 'FINISCI FACILE PER MEDIA';
+          hintEl.style.color = '#fde047';
+        }
+      }
+    }
+
+    function selectDifficulty(diffId) {
+      if (!DIFFICULTY_CONFIG[diffId] || !difficultyProgress.unlocked[diffId]) return;
+      difficultyProgress.selected = diffId;
+      saveDifficultyProgress(difficultyProgress);
+      audio.playMechanicalClick(1.1);
+      renderDifficultySelectorUI();
+    }
+
+    let lastShotSnapshot = null;
+
+    function captureLastShotSnapshot() {
+      if (gameState.phase !== 'PLAYING' && gameState.phase !== 'BOSS_INTRO' && gameState.phase !== 'TUTORIAL') return;
+      lastShotSnapshot = {
+        ante: gameState.ante,
+        manche: gameState.manche,
+        difficulty: gameState.difficulty,
+        endlessMode: gameState.endlessMode,
+        bankedScore: gameState.bankedScore,
+        chips: gameState.chips,
+        mult: gameState.mult,
+        upgradePoints: gameState.upgradePoints,
+        crowns: gameState.crowns,
+        money: gameState.money,
+        spheresCollectedRun: gameState.spheresCollectedRun,
+        maxBallsPerRound: gameState.maxBallsPerRound,
+        ballsRemaining: gameState.ballsRemaining,
+        ballSaverUsedThisRound: gameState.ballSaverUsedThisRound,
+        skipBossUnlocked: gameState.skipBossUnlocked,
+        skipBossUsedThisRun: gameState.skipBossUsedThisRun,
+        phoenixUsedThisRun: gameState.phoenixUsedThisRun,
+        pelletComboCounter: gameState.pelletComboCounter,
+        totalBouncesThisRound: gameState.totalBouncesThisRound,
+        activeCurse: gameState.activeCurse ? { ...gameState.activeCurse } : null,
+        skills: { ...gameState.skills }
+      };
+      saveRunToStorage();
+    }
+
+    function saveRunToStorage() {
+      if (gameState.phase === 'TITLE' || gameState.phase === 'GAMEOVER') return;
+      try {
+        const payload = {
+          savedAt: Date.now(),
+          phase: gameState.phase === 'PAUSED' ? 'PLAYING' : gameState.phase,
+          difficulty: gameState.difficulty,
+          endlessMode: gameState.endlessMode,
+          ante: gameState.ante,
+          manche: gameState.manche,
+          bankedScore: lastShotSnapshot ? lastShotSnapshot.bankedScore : gameState.bankedScore,
+          chips: lastShotSnapshot ? lastShotSnapshot.chips : gameState.chips,
+          mult: lastShotSnapshot ? lastShotSnapshot.mult : gameState.mult,
+          upgradePoints: gameState.upgradePoints,
+          crowns: gameState.crowns,
+          money: gameState.money,
+          spheresCollectedRun: gameState.spheresCollectedRun,
+          maxBallsPerRound: gameState.maxBallsPerRound,
+          ballsRemaining: lastShotSnapshot ? lastShotSnapshot.ballsRemaining : gameState.ballsRemaining,
+          ballSaverUsedThisRound: gameState.ballSaverUsedThisRound,
+          skipBossUnlocked: gameState.skipBossUnlocked,
+          skipBossUsedThisRun: gameState.skipBossUsedThisRun,
+          phoenixUsedThisRun: gameState.phoenixUsedThisRun,
+          activeCurse: gameState.activeCurse,
+          skills: { ...gameState.skills },
+          runVictoryTree: runVictoryTree
+        };
+        localStorage.setItem(SAVE_RUN_STORAGE_KEY, JSON.stringify(payload));
+      } catch (e) {}
+    }
+
+    function clearSavedRun() {
+      try {
+        localStorage.removeItem(SAVE_RUN_STORAGE_KEY);
+      } catch (e) {}
+      updateContinueRunButtonUI();
+    }
+
+    function loadSavedRunFromStorage() {
+      try {
+        const raw = localStorage.getItem(SAVE_RUN_STORAGE_KEY);
+        if (!raw) return null;
+        const data = JSON.parse(raw);
+        if (!data || !data.ante || !data.skills) return null;
+        return data;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function updateContinueRunButtonUI() {
+      const btn = document.getElementById('btn-continue-run');
+      if (!btn) return;
+      const saved = loadSavedRunFromStorage();
+      if (saved) {
+        const diffCfg = DIFFICULTY_CONFIG[saved.difficulty] || DIFFICULTY_CONFIG.easy;
+        btn.classList.remove('hidden');
+        btn.textContent = `⏯ CONTINUA (${diffCfg.label} · ANTE ${toRoman(saved.ante)} · BOSS ${toRoman(saved.manche)})`;
+      } else {
+        btn.classList.add('hidden');
+      }
+    }
+
+    function resumeSavedRun() {
+      const saved = loadSavedRunFromStorage();
+      if (!saved) return;
+
+      requestAutoFullscreen();
+      audio.init();
+      audio.setPausedMute(false);
+      audio.playCarriageReturn();
+
+      gameState.difficulty = DIFFICULTY_CONFIG[saved.difficulty] ? saved.difficulty : 'easy';
+      gameState.endlessMode = Boolean(saved.endlessMode);
+      gameState.ante = Number(saved.ante) || 1;
+      gameState.manche = Number(saved.manche) || 1;
+      gameState.bankedScore = Number(saved.bankedScore) || 0;
+      gameState.chips = Number(saved.chips) || 0;
+      gameState.mult = Math.max(1, Number(saved.mult) || 1);
+      gameState.displayedTotalScore = gameState.bankedScore + gameState.chips * gameState.mult;
+      gameState.upgradePoints = Number(saved.upgradePoints) || 0;
+      gameState.crowns = Number(saved.crowns) || 0;
+      gameState.money = Number(saved.money) || 0;
+      gameState.spheresCollectedRun = Number(saved.spheresCollectedRun) || 0;
+      gameState.maxBallsPerRound = Math.max(1, Number(saved.maxBallsPerRound) || 1);
+      gameState.ballsRemaining = Math.max(1, Number(saved.ballsRemaining) || 1);
+      gameState.ballDraining = false;
+      gameState.roundFinishing = false;
+      gameState.finishExploded = false;
+      gameState.finishTimer = 0;
+      gameState.finishCamScale = 1;
+      gameState.ballSaverUsedThisRound = Boolean(saved.ballSaverUsedThisRound);
+      gameState.skipBossUnlocked = Boolean(saved.skipBossUnlocked);
+      gameState.skipBossUsedThisRun = Boolean(saved.skipBossUsedThisRun);
+      gameState.phoenixUsedThisRun = Boolean(saved.phoenixUsedThisRun);
+      gameState.activeCurse = saved.activeCurse || null;
+      gameState.activeGreenPower = null;
+      gameState.skillCooldowns = {};
+
+      Object.keys(gameState.skills).forEach((k) => {
+        gameState.skills[k] = Number(saved.skills[k]) || 0;
+      });
+
+      if (saved.runVictoryTree && Array.isArray(saved.runVictoryTree.tiers)) {
+        runVictoryTree = saved.runVictoryTree;
+      } else {
+        generateRandomizedVictoryTree();
+      }
+
+      document.getElementById('modal-overlay').classList.add('hidden');
+      document.getElementById('modal-round-summary').classList.add('hidden');
+      document.getElementById('modal-skill-tree').classList.add('hidden');
+      document.getElementById('modal-pause').classList.add('hidden');
+      document.getElementById('modal-ante-victory').classList.add('hidden');
+
+      resizeCanvas();
+      buildBumpers();
+      initCollectibles();
+      resetBallToPlunger();
+
+      const enc = getCurrentEncounter();
+      audio.setBossMusicMode(enc.isFinalBoss);
+
+      if (saved.phase === 'SKILL_TREE') {
+        updateHUD();
+        openSkillTree(true);
+      } else {
+        gameState.phase = 'PLAYING';
+        updateHUD();
+        captureLastShotSnapshot();
+        showBanner(`PARTITA RIPRESA · ANTE ${enc.anteRoman}`);
+      }
+    }
+
+    function restoreLastShotFromPause() {
+      if (!lastShotSnapshot) {
+        togglePauseMenu();
+        return;
+      }
+
+      const snap = lastShotSnapshot;
+      gameState.ante = snap.ante;
+      gameState.manche = snap.manche;
+      gameState.difficulty = snap.difficulty;
+      gameState.endlessMode = snap.endlessMode;
+      gameState.bankedScore = snap.bankedScore;
+      gameState.chips = snap.chips;
+      gameState.mult = snap.mult;
+      gameState.displayedTotalScore = snap.bankedScore + snap.chips * snap.mult;
+      gameState.upgradePoints = snap.upgradePoints;
+      gameState.crowns = snap.crowns;
+      gameState.money = snap.money;
+      gameState.spheresCollectedRun = snap.spheresCollectedRun;
+      gameState.maxBallsPerRound = snap.maxBallsPerRound;
+      gameState.ballsRemaining = snap.ballsRemaining;
+      gameState.ballDraining = false;
+      gameState.roundFinishing = false;
+      gameState.finishExploded = false;
+      gameState.finishTimer = 0;
+      gameState.finishCamScale = 1;
+      gameState.ballSaverUsedThisRound = snap.ballSaverUsedThisRound;
+      gameState.skipBossUnlocked = snap.skipBossUnlocked;
+      gameState.skipBossUsedThisRun = snap.skipBossUsedThisRun;
+      gameState.phoenixUsedThisRun = snap.phoenixUsedThisRun;
+      gameState.pelletComboCounter = snap.pelletComboCounter;
+      gameState.totalBouncesThisRound = snap.totalBouncesThisRound;
+      gameState.activeCurse = snap.activeCurse ? { ...snap.activeCurse } : null;
+      gameState.activeGreenPower = null;
+      Object.keys(gameState.skills).forEach((k) => {
+        gameState.skills[k] = snap.skills[k] || 0;
+      });
+
+      buildBumpers();
+      initCollectibles();
+      resetBallToPlunger();
+
+      document.getElementById('modal-pause').classList.add('hidden');
+      document.getElementById('modal-audio-settings').classList.add('hidden');
+      gameState.phase = 'PLAYING';
+      audio.setPausedMute(false);
+      audio.playCarriageReturn();
+      updateHUD();
+      showBanner('↺ RIPRISTINATO ALL\'ULTIMO TIRO');
+    }
 
     const gameState = {
       phase: 'TITLE',
+      difficulty: difficultyProgress.selected || 'easy',
+      endlessMode: false,
       ante: 1,
       manche: 1,
       bankedScore: 0,
@@ -2237,37 +2666,56 @@
     ];
 
     function getCurrentEncounter(anteOverride = gameState.ante, mancheOverride = gameState.manche) {
+      const diffCfg = getActiveDifficultyConfig();
       const a = anteOverride;
-      const m = mancheOverride;
+      const m = diffCfg.onlyFinalBosses ? 3 : mancheOverride;
       const pool = ENCOUNTER_NAMES[((a - 1) % 4) + 1];
       const name = pool[m - 1] || `GUARDIANO ${a}-${m}`;
 
-      const stepIndex = (a - 1) * 3 + (m - 1);
-      const baseTable = [
-        1000,   // Ante 1 - Boss I
-        1800,   // Ante 1 - Boss II
-        3000,   // Ante 1 - Boss III
-        5200,   // Ante 2 - Boss I
-        8800,   // Ante 2 - Boss II
-        15000,  // Ante 2 - Boss III
-        25000,  // Ante 3 - Boss I
-        65000,  // Ante 3 - Boss II
-        150000  // Ante 3 - Boss III
-      ];
-
       let rawTarget;
-      if (stepIndex < baseTable.length) {
-        rawTarget = baseTable[stepIndex];
+      if (diffCfg.onlyFinalBosses) {
+        // Scala bilanciata per Difficile (solo Boss Finali su 5 Ante, partendo con 2 palline)
+        const hardBossTable = [
+          2400,    // Ante 1 - Boss Finale
+          6500,    // Ante 2 - Boss Finale
+          16500,   // Ante 3 - Boss Finale
+          42000,   // Ante 4 - Boss Finale
+          110000   // Ante 5 - Boss Finale
+        ];
+        if (a - 1 < hardBossTable.length) {
+          rawTarget = hardBossTable[a - 1];
+        } else {
+          const extraAntes = (a - 1) - (hardBossTable.length - 1);
+          rawTarget = 110000 * Math.pow(2.45, extraAntes);
+        }
       } else {
-        const extraSteps = stepIndex - (baseTable.length - 1);
-        rawTarget = 150000 * Math.pow(2.45, extraSteps);
+        const stepIndex = (a - 1) * 3 + (m - 1);
+        const baseTable = [
+          1000,   // Ante 1 - Boss I
+          1800,   // Ante 1 - Boss II
+          3000,   // Ante 1 - Boss III
+          5200,   // Ante 2 - Boss I
+          8800,   // Ante 2 - Boss II
+          15000,  // Ante 2 - Boss III
+          25000,  // Ante 3 - Boss I
+          65000,  // Ante 3 - Boss II
+          150000  // Ante 3 - Boss III
+        ];
+
+        if (stepIndex < baseTable.length) {
+          rawTarget = baseTable[stepIndex];
+        } else {
+          const extraSteps = stepIndex - (baseTable.length - 1);
+          rawTarget = 150000 * Math.pow(2.45, extraSteps);
+        }
+        rawTarget *= diffCfg.scoreMult;
       }
 
       const roundStep = rawTarget >= 20000 ? 1000 : 100;
-      const target = Math.round(rawTarget / roundStep) * roundStep;
+      const target = Math.max(200, Math.round(rawTarget / roundStep) * roundStep);
 
       const tierName = m === 1 ? 'MINIBOSS I' : m === 2 ? 'MEDIUM BOSS II' : 'BOSS FINALE III';
-      const rewardPts = m === 1 ? 2 : m === 2 ? 3 : 4;
+      const rewardPts = diffCfg.onlyFinalBosses ? 5 : (m === 1 ? 2 : m === 2 ? 3 : 4);
       const isFinalBoss = m === 3;
 
       return {
@@ -2279,7 +2727,9 @@
         tierName,
         target,
         rewardPts,
-        isFinalBoss
+        isFinalBoss,
+        maxAnte: diffCfg.maxAnte,
+        onlyFinalBosses: diffCfg.onlyFinalBosses
       };
     }
 
@@ -2594,6 +3044,8 @@
     function releasePlunger() {
       if (gameState.phase !== 'PLAYING') return;
       if (!ball.waitingOnPlunger && !plunger.charging) return;
+
+      captureLastShotSnapshot();
 
       const power = Math.max(0.2, plunger.pull / plunger.maxPull);
       plunger.pull = 0;
@@ -2992,8 +3444,11 @@
       document.getElementById('hud-upgrade-pts').textContent = gameState.upgradePoints;
       document.getElementById('hud-crowns').textContent = gameState.crowns;
       document.getElementById('hud-money').textContent = `$${gameState.money}`;
-      document.getElementById('hud-ante').textContent = `${toRoman(gameState.ante)}/VIII`;
-      document.getElementById('hud-manche').textContent = `${toRoman(gameState.manche)} / III`;
+      const maxAnteLabel = gameState.endlessMode ? '∞' : toRoman(enc.maxAnte);
+      document.getElementById('hud-ante').textContent = `${toRoman(gameState.ante)}/${maxAnteLabel}`;
+      document.getElementById('hud-manche').textContent = enc.onlyFinalBosses
+        ? 'FINALE'
+        : `${toRoman(gameState.manche)} / III`;
 
       // Aggiorna anche l'HUD compatto per telefono
       const mobChips = document.getElementById('mobile-hud-chips');
@@ -3086,6 +3541,16 @@
       steps.forEach((s) => {
         if (!s.el) return;
         s.el.classList.remove('boss-roman-glow');
+        if (enc.onlyFinalBosses) {
+          if (s.num < 3) {
+            s.el.textContent = '—';
+            s.el.className = 'py-1 text-center bg-[#0b0a09] border border-[#1c1915] text-[#454038] font-bold';
+          } else {
+            s.el.textContent = 'III';
+            s.el.className = 'py-1 text-center bg-[#330d0d] border border-[#dc2626] text-[#ff4747] font-bold boss-roman-glow';
+          }
+          return;
+        }
         if (s.num < gameState.manche) {
           s.el.textContent = `✓ ${s.roman}`;
           s.el.className = 'py-1 text-center bg-[#121f17] border border-[#2a7a58] text-[#59b38c] font-bold';
@@ -3104,21 +3569,30 @@
         }
       });
 
-      const nextAnte = gameState.manche < 3 ? gameState.ante : gameState.ante + 1;
-      const nextManche = gameState.manche < 3 ? gameState.manche + 1 : 1;
+      const nextAnte = (enc.onlyFinalBosses || gameState.manche >= 3) ? gameState.ante + 1 : gameState.ante;
+      const nextManche = enc.onlyFinalBosses ? 3 : (gameState.manche < 3 ? gameState.manche + 1 : 1);
       const nextEnc = getCurrentEncounter(nextAnte, nextManche);
       const nextPreviewEl = document.getElementById('next-boss-preview');
       if (nextPreviewEl) {
-        nextPreviewEl.textContent = `[${nextEnc.roman}] ${nextEnc.name} (${nextEnc.target.toLocaleString('it-IT')})`;
+        if (!gameState.endlessMode && enc.isFinalBoss && gameState.ante >= enc.maxAnte) {
+          nextPreviewEl.textContent = '★ VITTORIA FINALE DELLE ANTE ★';
+        } else {
+          nextPreviewEl.textContent = `[${nextEnc.roman}] ${nextEnc.name} (${nextEnc.target.toLocaleString('it-IT')})`;
+        }
       }
 
-      const curseBanner = document.getElementById('curse-banner');
-      if (enc.isFinalBoss && gameState.activeCurse) {
-        curseBanner.classList.remove('hidden');
-        document.getElementById('curse-title').textContent = gameState.activeCurse.name;
-        document.getElementById('curse-desc').textContent = gameState.activeCurse.desc;
-      } else {
-        curseBanner.classList.add('hidden');
+      const cursePillBtn = document.getElementById('btn-boss-curse-pill');
+      if (cursePillBtn) {
+        if (enc.isFinalBoss && gameState.activeCurse) {
+          cursePillBtn.classList.remove('hidden');
+          document.getElementById('curse-title').textContent = gameState.activeCurse.name;
+          const modalCurseTitle = document.getElementById('curse-modal-title');
+          const modalCurseDesc = document.getElementById('curse-modal-desc');
+          if (modalCurseTitle) modalCurseTitle.textContent = gameState.activeCurse.name;
+          if (modalCurseDesc) modalCurseDesc.textContent = gameState.activeCurse.desc;
+        } else {
+          cursePillBtn.classList.add('hidden');
+        }
       }
 
       const powerBanner = document.getElementById('active-power-banner');
@@ -3129,6 +3603,64 @@
       } else {
         powerBanner.classList.add('hidden');
       }
+
+      renderMobilePerkHourglasses();
+    }
+
+    function renderMobilePerkHourglasses() {
+      const container = document.getElementById('mobile-perk-hourglass-row');
+      if (!container) return;
+
+      const activePerks = [];
+
+      if (gameState.activeGreenPower) {
+        const gp = gameState.activeGreenPower;
+        const maxDur = Math.max(1, gp.maxDuration || gp.duration || 10);
+        const ratio = Math.max(0, Math.min(1, gp.timer / maxDur));
+        const iconMap = {
+          SPEED_BOOST: '⚡',
+          LUCKY_BALL: '★',
+          MAGNET_CORE: '🧲',
+          MULT_SURGE: '🔥'
+        };
+        activePerks.push({
+          key: gp.id,
+          icon: iconMap[gp.id] || '✦',
+          color: gp.ballTint || '#34d399',
+          ratio,
+          secs: Math.ceil(gp.timer)
+        });
+      }
+
+      if (ball.giantActive && ball.giantSafetyTimer > 0) {
+        const ratio = Math.max(0, Math.min(1, ball.giantSafetyTimer / 24.0));
+        activePerks.push({
+          key: 'GIANT_BALL',
+          icon: '🟢',
+          color: '#4ade80',
+          ratio,
+          secs: Math.ceil(ball.giantSafetyTimer)
+        });
+      }
+
+      if (activePerks.length === 0) {
+        if (container.innerHTML !== '') container.innerHTML = '';
+        return;
+      }
+
+      container.innerHTML = activePerks.map((p) => {
+        const emptyPct = Math.round((1 - p.ratio) * 100);
+        return `
+          <div class="relative w-9 h-9 bg-[#0c0b0a] border-2 shadow-[2px_2px_0_#000] overflow-hidden flex items-center justify-center shrink-0" style="border-color:${p.color}">
+            <!-- Riempimento clessidra dal basso verso l'alto che si svuota col passare del tempo -->
+            <div class="absolute inset-x-0 bottom-0 transition-all duration-100" style="height:${100 - emptyPct}%; background:${p.color}; opacity:0.32;"></div>
+            <!-- Linea livello sabbia/clessidra -->
+            <div class="absolute inset-x-0 h-[1.5px]" style="top:${emptyPct}%; background:${p.color}; opacity:0.85;"></div>
+            <span class="relative z-10 text-sm leading-none drop-shadow-[0_1px_1px_#000]">${p.icon}</span>
+            <span class="relative z-10 absolute bottom-0 right-0.5 font-pixel text-[8px] text-[#ffffff] leading-none drop-shadow-[1px_1px_0_#000]">${p.secs}</span>
+          </div>
+        `;
+      }).join('');
     }
 
     function openRoundSummary(enc, totalScore, lastShotGain, wasSkipped = false) {
@@ -3190,7 +3722,48 @@
         ? `+${totalVictoryGain} PT VITTORIA${spareNote} & +1 SIGILLO ◆!`
         : `+${totalVictoryGain} PUNTI VITTORIA OTTENUTI${spareNote}`;
 
+      saveRunToStorage();
       document.getElementById('modal-round-summary').classList.remove('hidden');
+    }
+
+    function openAnteVictoryModal(enc, finalScore) {
+      gameState.phase = 'ANTE_VICTORY';
+      const diffCfg = getActiveDifficultyConfig();
+
+      let newlyUnlockedLabel = null;
+      if (gameState.difficulty === 'easy' && !difficultyProgress.unlocked.medium) {
+        difficultyProgress.unlocked.medium = true;
+        difficultyProgress.selected = 'medium';
+        saveDifficultyProgress(difficultyProgress);
+        newlyUnlockedLabel = 'DIFFICOLTÀ MEDIA SBLOCCATA!';
+      } else if (gameState.difficulty === 'medium' && !difficultyProgress.unlocked.hard) {
+        difficultyProgress.unlocked.hard = true;
+        difficultyProgress.selected = 'hard';
+        saveDifficultyProgress(difficultyProgress);
+        newlyUnlockedLabel = 'DIFFICOLTÀ DIFFICILE SBLOCCATA!';
+      }
+
+      document.getElementById('ante-victory-title').textContent = 'CONGRATULAZIONI!';
+      document.getElementById('ante-victory-subtitle').textContent =
+        `Hai completato tutte le ${diffCfg.maxAnte} Ante in difficoltà ${diffCfg.label}!`;
+      document.getElementById('ante-victory-diff').textContent = diffCfg.label;
+      document.getElementById('ante-victory-score').textContent = finalScore.toLocaleString('it-IT');
+      document.getElementById('ante-victory-resources').textContent =
+        `$${gameState.money} · ${gameState.crowns} ◆ · ${gameState.upgradePoints} PT`;
+
+      const unlockBox = document.getElementById('ante-victory-unlock-box');
+      const unlockNameEl = document.getElementById('ante-victory-unlock-name');
+      if (newlyUnlockedLabel && unlockBox && unlockNameEl) {
+        unlockNameEl.textContent = newlyUnlockedLabel;
+        unlockBox.classList.remove('hidden');
+      } else if (unlockBox) {
+        unlockBox.classList.add('hidden');
+      }
+
+      recordRunEnd(finalScore, enc);
+      clearSavedRun();
+      audio.playBossWin();
+      document.getElementById('modal-ante-victory').classList.remove('hidden');
     }
 
     function triggerRoundVictorySlowMo(enc) {
@@ -3426,48 +3999,53 @@
     }
 
     function isSkillVisible(skillId) {
+      const def = SKILL_DEFINITIONS[skillId];
+      if (!def) return false;
+      if (getEffectiveSkillLevel(skillId) > 0) return true;
+
+      if (def.currency === 'crown') {
+        const sealUnlocked = gameState.crowns > 0 ||
+          getEffectiveSkillLevel('greenOrbsUnlock') > 0 ||
+          getEffectiveSkillLevel('royalMultiplier') > 0;
+        if (!sealUnlocked) return false;
+
+        if (skillId === 'greenOrbsUnlock' || skillId === 'royalMultiplier') return true;
+        if (skillId === 'greenPowerMastery' || skillId === 'greenMultiball') {
+          return getEffectiveSkillLevel('greenOrbsUnlock') > 0;
+        }
+        if (skillId === 'luckyBallCrown' || skillId === 'multiballEcho') {
+          return getEffectiveSkillLevel('royalMultiplier') > 0;
+        }
+        if (skillId === 'giantGreenBall' || skillId === 'cosmicOrbit') {
+          return getEffectiveSkillLevel('greenMultiball') > 0;
+        }
+        if (skillId === 'dragonBreath') {
+          return getEffectiveSkillLevel('luckyBallCrown') > 0;
+        }
+        if (skillId === 'phoenixRebirth') {
+          return getEffectiveSkillLevel('multiballEcho') > 0;
+        }
+        return false;
+      }
+
+      if (def.currency === 'money') {
+        const cashUnlocked = gameState.money >= 8 ||
+          getEffectiveSkillLevel('extraBumpers') > 0 ||
+          getEffectiveSkillLevel('undeadResurrection') > 0 ||
+          getEffectiveSkillLevel('heavyCaliber') > 0 ||
+          getEffectiveSkillLevel('goldenBailout') > 0;
+        if (!cashUnlocked) return false;
+
+        if (skillId === 'extraBumpers' || skillId === 'undeadResurrection') return true;
+        if (skillId === 'heavyCaliber') return getEffectiveSkillLevel('extraBumpers') > 0;
+        if (skillId === 'goldenBailout') return getEffectiveSkillLevel('undeadResurrection') > 0;
+        return false;
+      }
+
       const vTree = ensureVictoryTree();
-
-      if (skillId === 'extraBalls') {
-        return true;
-      }
-
-      if (vTree.parents[skillId]) {
-        return vTree.parents[skillId].some((parentId) => getEffectiveSkillLevel(parentId) >= 1);
-      }
-
-      const totals = getPendingTotals();
-      switch (skillId) {
-        // Reliquie del Sigillo
-        case 'greenOrbsUnlock':
-        case 'royalMultiplier':
-          return gameState.crowns > 0 || totals.availCrowns > 0 || getEffectiveSkillLevel('greenOrbsUnlock') > 0 || getEffectiveSkillLevel('royalMultiplier') > 0;
-        case 'greenPowerMastery':
-        case 'greenMultiball':
-          return getEffectiveSkillLevel('greenOrbsUnlock') >= 1;
-        case 'luckyBallCrown':
-        case 'multiballEcho':
-          return getEffectiveSkillLevel('royalMultiplier') >= 1 || getEffectiveSkillLevel('greenOrbsUnlock') >= 1;
-        case 'giantGreenBall':
-        case 'cosmicOrbit':
-          return getEffectiveSkillLevel('greenMultiball') >= 1;
-        case 'dragonBreath':
-          return getEffectiveSkillLevel('luckyBallCrown') >= 1;
-        case 'phoenixRebirth':
-          return getEffectiveSkillLevel('multiballEcho') >= 1;
-
-        // Emporio Clandestino (Acquistabili con Soldi $)
-        case 'extraBumpers':
-        case 'undeadResurrection':
-          return true;
-        case 'heavyCaliber':
-          return getEffectiveSkillLevel('extraBumpers') >= 1;
-        case 'goldenBailout':
-          return getEffectiveSkillLevel('undeadResurrection') >= 1;
-
-        default:
-          return false;
-      }
+      if (skillId === 'extraBalls') return true;
+      const parentList = vTree.parents[skillId] || [];
+      return parentList.some((pId) => getEffectiveSkillLevel(pId) > 0);
     }
 
     function updateTreeTooltip(skillId) {
@@ -3478,74 +4056,117 @@
       const effLvl = confirmedLvl + pendingLvl;
       const isMax = effLvl >= def.maxLevel;
       const cost = isMax ? 0 : def.costs[effLvl];
-      const currLabel = def.currency === 'crown'
-        ? 'SIGILLO ◆'
-        : (def.currency === 'money' ? 'SOLDI ($)' : 'PT VITTORIA');
-      const costText = def.currency === 'money' ? `COSTO: $${cost}` : `COSTO: ${cost} ${currLabel}`;
+      const currLabel = def.currency === 'crown' ? 'SIGILLO ◆' : (def.currency === 'money' ? '$' : 'PT VITTORIA');
 
       const titleEl = document.getElementById('tooltip-title');
-      const pendingTag = pendingLvl > 0 ? ` [+${pendingLvl} IN CODA]` : '';
-      titleEl.textContent = `${def.title} (${effLvl}/${def.maxLevel})${pendingTag}`;
-      titleEl.className = 'font-yellow-legible text-base sm:text-xl';
-      titleEl.style.color = def.accent || '#fde047';
+      if (titleEl) {
+        const pendingTag = pendingLvl > 0 ? ` [+${pendingLvl} IN CODA]` : '';
+        titleEl.textContent = `${def.title} (${effLvl}/${def.maxLevel})${pendingTag}`;
+        titleEl.className = 'font-yellow-legible text-base sm:text-xl';
+        titleEl.style.color = def.accent || '#fde047';
+      }
 
       const badge = document.getElementById('tooltip-cost-badge');
-      if (isMax) {
-        badge.textContent = pendingLvl > 0 ? 'IN CODA (MAX) · TASTO DESTRO / RESET PER RIMBORSARE' : 'POTENZIAMENTO MAX · TASTO DESTRO PER RESET';
-        badge.className = 'font-yellow-legible text-xs sm:text-sm px-3 py-1 bg-[#12261c] border border-[#2a7a58] text-[#59b38c]';
-      } else {
-        badge.textContent = effLvl > 0 ? `${costText} · TASTO DESTRO PER RESET` : costText;
-        badge.className = 'font-yellow-legible text-xs sm:text-sm px-3 py-1 bg-[#14120f]';
-        badge.style.border = `1px solid ${def.accent || '#8c6223'}`;
-        badge.style.color = def.accent || '#fde047';
+      if (badge) {
+        if (isMax) {
+          badge.textContent = 'POTENZIAMENTO MAX';
+          badge.className = 'font-yellow-legible text-xs sm:text-sm px-3 py-1 bg-[#12261c] border border-[#2a7a58] text-[#59b38c]';
+          badge.style.border = '';
+          badge.style.color = '';
+        } else {
+          badge.textContent = def.currency === 'money' ? `COSTO: $${cost}` : `COSTO: ${cost} ${currLabel}`;
+          badge.className = 'font-yellow-legible text-xs sm:text-sm px-3 py-1 bg-[#14120f]';
+          badge.style.border = `1px solid ${def.accent || '#8c6223'}`;
+          badge.style.color = def.accent || '#fde047';
+        }
       }
-      document.getElementById('tooltip-desc').textContent = def.desc(effLvl);
+
+      const descEl = document.getElementById('tooltip-desc');
+      if (descEl) {
+        descEl.textContent = def.desc(Math.min(effLvl, def.maxLevel - 1));
+      }
     }
 
     function toggleSelectSkill(skillId) {
       const def = SKILL_DEFINITIONS[skillId];
-      if (!def || !isSkillVisible(skillId)) return;
-
+      if (!def) return;
       const confirmedLvl = gameState.skills[skillId] || 0;
       const pendingLvl = pendingSkillLevels[skillId] || 0;
       const effLvl = confirmedLvl + pendingLvl;
-      const totals = getPendingTotals();
-
       if (effLvl >= def.maxLevel) {
-        if (pendingLvl > 0) {
-          refundOrDeselectSkill(skillId);
-        }
+        audio.playMechanicalClick(0.75);
         return;
       }
 
       const cost = def.costs[effLvl];
+      const totals = getPendingTotals();
       const canAfford = def.currency === 'crown'
         ? totals.availCrowns >= cost
         : (def.currency === 'money' ? totals.availMoney >= cost : totals.availVictory >= cost);
 
       if (!canAfford) {
-        if (pendingLvl > 0) {
-          refundOrDeselectSkill(skillId);
-        } else {
-          audio.playMechanicalClick(0.65);
-        }
+        audio.playMechanicalClick(0.6);
+        showBanner('RISORSE INSUFFICIENTI!');
         return;
       }
 
-      const prevVisible = new Set(Object.keys(SKILL_DEFINITIONS).filter((id) => isSkillVisible(id)));
+      const previouslyVisible = new Set(Object.keys(SKILL_DEFINITIONS).filter((id) => isSkillVisible(id)));
       pendingSkillLevels[skillId] = pendingLvl + 1;
-      const nowVisible = Object.keys(SKILL_DEFINITIONS).filter((id) => isSkillVisible(id));
 
-      newlyDiscoveredSkills.clear();
-      nowVisible.forEach((id) => {
-        if (!prevVisible.has(id)) {
+      Object.keys(SKILL_DEFINITIONS).forEach((id) => {
+        if (!previouslyVisible.has(id) && isSkillVisible(id)) {
           newlyDiscoveredSkills.add(id);
         }
       });
 
-      audio.playMechanicalClick(1.22);
+      audio.playMechanicalClick(1.25);
       renderSkillTree();
       updateTreeTooltip(skillId);
+    }
+
+    function confirmPendingSkills() {
+      const totals = getPendingTotals();
+      if (totals.totalSelectedCount <= 0) return;
+
+      if (
+        gameState.upgradePoints < totals.victorySpent ||
+        gameState.money < totals.moneySpent ||
+        gameState.crowns < totals.crownsSpent
+      ) {
+        audio.playMechanicalClick(0.6);
+        showBanner('RISORSE INSUFFICIENTI!');
+        return;
+      }
+
+      gameState.upgradePoints -= totals.victorySpent;
+      gameState.money -= totals.moneySpent;
+      gameState.crowns -= totals.crownsSpent;
+
+      Object.keys(pendingSkillLevels).forEach((skillId) => {
+        const addCount = pendingSkillLevels[skillId] || 0;
+        if (addCount <= 0) return;
+        const def = SKILL_DEFINITIONS[skillId];
+        if (!def) return;
+
+        gameState.skills[skillId] = Math.min(def.maxLevel, (gameState.skills[skillId] || 0) + addCount);
+
+        if (skillId === 'extraBalls') {
+          const diffBonusBalls = getActiveDifficultyConfig().bonusStartBalls || 0;
+          gameState.maxBallsPerRound = 1 + diffBonusBalls + gameState.skills.extraBalls;
+          gameState.ballsRemaining = Math.min(gameState.maxBallsPerRound, gameState.ballsRemaining + addCount);
+        } else if (skillId === 'extraBumpers') {
+          buildBumpers();
+        } else if (skillId === 'skipBoss' && gameState.skills.skipBoss > 0) {
+          gameState.skipBossUnlocked = true;
+        }
+      });
+
+      clearPendingSkillSelections();
+      audio.playUpgrade();
+      showBanner(`✓ ${totals.totalSelectedCount} ABILITÀ CONFERMATE!`);
+      updateHUD();
+      renderSkillTree();
+      saveRunToStorage();
     }
 
     function refundOrDeselectSkill(skillId) {
@@ -3559,24 +4180,12 @@
         } else {
           pendingSkillLevels[skillId] = pendingLvl - 1;
         }
-        // Rimuove eventuali selezioni in coda su nodi figli che non sono più visibili
-        let pruned = true;
-        while (pruned) {
-          pruned = false;
-          Object.keys(pendingSkillLevels).forEach((childId) => {
-            if (!isSkillVisible(childId)) {
-              delete pendingSkillLevels[childId];
-              pruned = true;
-            }
-          });
-        }
-        audio.playMechanicalClick(0.82);
+        audio.playMechanicalClick(0.85);
         renderSkillTree();
         updateTreeTooltip(skillId);
         return;
       }
 
-      // Rimborso di un livello già confermato: restituisce Punti Vittoria, Soldi o Sigilli spesi
       const confirmedLvl = gameState.skills[skillId] || 0;
       if (confirmedLvl <= 0) return;
 
@@ -3592,7 +4201,8 @@
       }
 
       if (skillId === 'extraBalls') {
-        gameState.maxBallsPerRound = 1 + gameState.skills.extraBalls;
+        const diffBonusBalls = getActiveDifficultyConfig().bonusStartBalls || 0;
+        gameState.maxBallsPerRound = 1 + diffBonusBalls + gameState.skills.extraBalls;
         gameState.ballsRemaining = Math.min(gameState.maxBallsPerRound, Math.max(1, gameState.ballsRemaining - 1));
       } else if (skillId === 'extraBumpers') {
         buildBumpers();
@@ -3605,48 +4215,7 @@
       updateHUD();
       renderSkillTree();
       updateTreeTooltip(skillId);
-    }
-
-    function confirmPendingSkills() {
-      const totals = getPendingTotals();
-      if (totals.totalSelectedCount <= 0) return;
-
-      gameState.upgradePoints = Math.max(0, gameState.upgradePoints - totals.victorySpent);
-      gameState.money = Math.max(0, gameState.money - totals.moneySpent);
-      gameState.crowns = Math.max(0, gameState.crowns - totals.crownsSpent);
-
-      let refreshCollectibles = false;
-      Object.keys(pendingSkillLevels).forEach((skillId) => {
-        const addCount = pendingSkillLevels[skillId] || 0;
-        if (addCount <= 0) return;
-        gameState.skills[skillId] = (gameState.skills[skillId] || 0) + addCount;
-
-        if (skillId === 'extraBalls') {
-          gameState.maxBallsPerRound = 1 + gameState.skills.extraBalls;
-          gameState.ballsRemaining = Math.min(gameState.maxBallsPerRound, gameState.ballsRemaining + addCount);
-        }
-        if (skillId === 'extraBumpers') {
-          buildBumpers();
-        }
-        if (skillId === 'skipBoss') {
-          gameState.skipBossUnlocked = true;
-        }
-        if (skillId === 'greenOrbsUnlock' || skillId === 'greenMultiball' || skillId === 'giantGreenBall') {
-          refreshCollectibles = true;
-        }
-      });
-
-      clearPendingSkillSelections();
-      newlyDiscoveredSkills.clear();
-
-      if (refreshCollectibles && gameState.phase === 'SKILL_TREE') {
-        initCollectibles();
-      }
-
-      audio.playUpgrade();
-      audio.playCarriageReturn();
-      updateHUD();
-      renderSkillTree();
+      saveRunToStorage();
     }
 
     function createSkillNodeElement(skillId, extraClasses = '') {
@@ -4079,8 +4648,9 @@
       if (advanceAfter) {
         nextBtn.dataset.mode = 'advance';
         nextBtn.textContent = 'PROSSIMO BOSS ▶';
-        const nextAnte = gameState.manche < 3 ? gameState.ante : gameState.ante + 1;
-        const nextManche = gameState.manche < 3 ? gameState.manche + 1 : 1;
+        const diffCfg = getActiveDifficultyConfig();
+        const nextAnte = (diffCfg.onlyFinalBosses || gameState.manche >= 3) ? gameState.ante + 1 : gameState.ante;
+        const nextManche = diffCfg.onlyFinalBosses ? 3 : (gameState.manche < 3 ? gameState.manche + 1 : 1);
         const nextEnc = getCurrentEncounter(nextAnte, nextManche);
         document.getElementById('next-boss-name').textContent = `BOSS ${nextEnc.roman}: ${nextEnc.name}`;
         document.getElementById('next-boss-target').textContent = nextEnc.target.toLocaleString('it-IT');
@@ -4106,6 +4676,11 @@
      * =========================================================================
      */
     function startEncounter() {
+      const diffCfg = getActiveDifficultyConfig();
+      if (diffCfg.onlyFinalBosses) {
+        gameState.manche = 3;
+      }
+
       const cashMultBonus = Math.floor(gameState.money / 15) * (gameState.skills.goldenBailout || 0);
       gameState.bankedScore = 0;
       gameState.chips = gameState.skills.pocketInterest > 0 ? gameState.skills.pocketInterest * 120 : 0;
@@ -4118,7 +4693,7 @@
       const mobCardTotalEl = document.getElementById('mobile-card-total-score');
       if (mobCardTotalEl) mobCardTotalEl.textContent = formattedStart;
 
-      gameState.maxBallsPerRound = 1 + gameState.skills.extraBalls;
+      gameState.maxBallsPerRound = 1 + (diffCfg.bonusStartBalls || 0) + gameState.skills.extraBalls;
       gameState.ballsRemaining = gameState.maxBallsPerRound;
       gameState.ballDraining = false;
       gameState.roundFinishing = false;
@@ -4140,6 +4715,7 @@
         initCollectibles();
         resetBallToPlunger();
         updateHUD();
+        captureLastShotSnapshot();
         triggerFinalBossIntro(enc);
         return;
       } else {
@@ -4153,6 +4729,7 @@
       resetBallToPlunger();
       gameState.phase = 'PLAYING';
       updateHUD();
+      captureLastShotSnapshot();
     }
 
     function triggerFinalBossIntro(enc) {
@@ -4363,13 +4940,16 @@
       const pbBeforeRun = loadPersonalBestData();
       const isNewUserWithoutBestScore = pbBeforeRun.bestScore <= 0;
 
+      const diffCfg = getActiveDifficultyConfig();
+      gameState.difficulty = diffCfg.id;
+      gameState.endlessMode = false;
       gameState.ante = 1;
-      gameState.manche = 1;
+      gameState.manche = diffCfg.onlyFinalBosses ? 3 : 1;
       gameState.upgradePoints = 0;
       gameState.crowns = 0;
       gameState.money = 0;
       gameState.spheresCollectedRun = 0;
-      gameState.maxBallsPerRound = 1;
+      gameState.maxBallsPerRound = 1 + (diffCfg.bonusStartBalls || 0);
       gameState.skipBossUnlocked = false;
       gameState.skipBossUsedThisRun = false;
       gameState.phoenixUsedThisRun = false;
@@ -4385,6 +4965,7 @@
       document.getElementById('modal-round-summary').classList.add('hidden');
       document.getElementById('modal-skill-tree').classList.add('hidden');
       document.getElementById('modal-pause').classList.add('hidden');
+      document.getElementById('modal-ante-victory').classList.add('hidden');
       document.getElementById('new-record-badge').classList.add('hidden');
 
       audio.init();
@@ -4514,6 +5095,7 @@
     function triggerGameOver() {
       gameState.phase = 'GAMEOVER';
       audio.setBossMusicMode(false);
+      clearSavedRun();
       const enc = getCurrentEncounter();
       const totalScore = getLiveRoundTotal();
       const rec = recordRunEnd(totalScore, enc);
@@ -4620,7 +5202,8 @@
 
       gameState.activeGreenPower = {
         ...powerTemplate,
-        timer: totalDuration
+        timer: totalDuration,
+        maxDuration: totalDuration
       };
 
       audio.playGreenPower();
@@ -5989,14 +6572,18 @@
       lastFrameTime = timestamp;
 
       const hadActivePower = Boolean(gameState.activeGreenPower);
+      const hadGiantBall = Boolean(ball.giantActive);
       updatePhysics(dt);
-      if (hadActivePower && !gameState.activeGreenPower) {
+      if ((hadActivePower && !gameState.activeGreenPower) || (hadGiantBall && !ball.giantActive)) {
         updateHUD();
-      } else if (gameState.activeGreenPower) {
-        const timerEl = document.getElementById('active-power-timer');
-        if (timerEl) {
-          timerEl.textContent = `${Math.max(0, gameState.activeGreenPower.timer).toFixed(1)}s`;
+      } else if (gameState.activeGreenPower || ball.giantActive) {
+        if (gameState.activeGreenPower) {
+          const timerEl = document.getElementById('active-power-timer');
+          if (timerEl) {
+            timerEl.textContent = `${Math.max(0, gameState.activeGreenPower.timer).toFixed(1)}s`;
+          }
         }
+        renderMobilePerkHourglasses();
       }
 
       // Aggiorna particelle, onde d'urto e testi fluttuanti
@@ -6205,9 +6792,63 @@
 
     // Eventi Pulsanti & Modali
     document.getElementById('btn-start-run').addEventListener('click', startNewRun);
+    document.getElementById('btn-continue-run').addEventListener('click', resumeSavedRun);
     document.getElementById('btn-retry-run').addEventListener('click', startNewRun);
     document.getElementById('btn-skip-boss').addEventListener('click', skipCurrentBossWithCash);
     document.getElementById('btn-start-final-boss').addEventListener('click', dismissFinalBossIntro);
+    document.getElementById('btn-restore-last-shot').addEventListener('click', restoreLastShotFromPause);
+
+    const btnBossCursePill = document.getElementById('btn-boss-curse-pill');
+    if (btnBossCursePill) {
+      btnBossCursePill.addEventListener('click', () => {
+        if (!gameState.activeCurse) return;
+        audio.playMechanicalClick(1.1);
+        document.getElementById('curse-modal-title').textContent = gameState.activeCurse.name;
+        document.getElementById('curse-modal-desc').textContent = gameState.activeCurse.desc;
+        document.getElementById('modal-curse-detail').classList.remove('hidden');
+      });
+    }
+
+    const btnCloseCurseDetail = document.getElementById('btn-close-curse-detail');
+    if (btnCloseCurseDetail) {
+      btnCloseCurseDetail.addEventListener('click', () => {
+        audio.playMechanicalClick(0.95);
+        document.getElementById('modal-curse-detail').classList.add('hidden');
+      });
+    }
+
+    ['btn-diff-easy', 'btn-diff-medium', 'btn-diff-hard'].forEach((btnId) => {
+      const btn = document.getElementById(btnId);
+      if (btn) {
+        btn.addEventListener('click', () => {
+          selectDifficulty(btn.dataset.diff);
+        });
+      }
+    });
+
+    document.getElementById('btn-endless-continue').addEventListener('click', () => {
+      audio.playCarriageReturn();
+      gameState.endlessMode = true;
+      gameState.ante++;
+      gameState.manche = getActiveDifficultyConfig().onlyFinalBosses ? 3 : 1;
+      document.getElementById('modal-ante-victory').classList.add('hidden');
+      startEncounter();
+      showBanner('∞ MODALITÀ INFINITA ATTIVA!');
+    });
+
+    document.getElementById('btn-finish-run-victory').addEventListener('click', () => {
+      audio.playMechanicalClick(1.0);
+      audio.setBossMusicMode(false);
+      audio.setPausedMute(false);
+      gameState.phase = 'TITLE';
+      clearSavedRun();
+      renderDifficultySelectorUI();
+      renderPersonalBestUI();
+      document.getElementById('modal-ante-victory').classList.add('hidden');
+      document.getElementById('gameover-view').classList.add('hidden');
+      document.getElementById('main-menu-view').classList.remove('hidden');
+      document.getElementById('modal-overlay').classList.remove('hidden');
+    });
 
     document.getElementById('btn-tutorial-next').addEventListener('click', () => {
       audio.playMechanicalClick(1.15);
@@ -6240,6 +6881,8 @@
       audio.setBossMusicMode(false);
       audio.setPausedMute(false);
       gameState.phase = 'TITLE';
+      renderDifficultySelectorUI();
+      updateContinueRunButtonUI();
       renderPersonalBestUI();
       document.getElementById('gameover-view').classList.add('hidden');
       document.getElementById('modal-pause').classList.add('hidden');
@@ -6255,9 +6898,12 @@
 
     document.getElementById('btn-pause-to-menu').addEventListener('click', () => {
       audio.playMechanicalClick(0.9);
+      saveRunToStorage();
       audio.setBossMusicMode(false);
       audio.setPausedMute(false);
       gameState.phase = 'TITLE';
+      renderDifficultySelectorUI();
+      updateContinueRunButtonUI();
       renderPersonalBestUI();
       document.getElementById('modal-pause').classList.add('hidden');
       document.getElementById('gameover-view').classList.add('hidden');
@@ -6313,6 +6959,13 @@
     });
 
     document.getElementById('btn-open-skill-tree').addEventListener('click', () => {
+      const enc = getCurrentEncounter();
+      const totalScore = getLiveRoundTotal();
+      if (!gameState.endlessMode && enc.isFinalBoss && gameState.ante >= enc.maxAnte) {
+        document.getElementById('modal-round-summary').classList.add('hidden');
+        openAnteVictoryModal(enc, totalScore);
+        return;
+      }
       openSkillTree(true);
     });
 
@@ -6356,7 +7009,11 @@
       audio.playCarriageReturn();
 
       if (mode === 'advance') {
-        if (gameState.manche < 3) {
+        const diffCfg = getActiveDifficultyConfig();
+        if (diffCfg.onlyFinalBosses) {
+          gameState.ante++;
+          gameState.manche = 3;
+        } else if (gameState.manche < 3) {
           gameState.manche++;
         } else {
           gameState.ante++;
@@ -6403,6 +7060,8 @@
     try {
       resizeCanvas();
       updateFullscreenButtonUI();
+      renderDifficultySelectorUI();
+      updateContinueRunButtonUI();
       renderPersonalBestUI();
       initCollectibles();
       updateHUD();
