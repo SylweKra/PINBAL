@@ -786,6 +786,11 @@
             </svg>
             <span>:</span>
           </span>
+          <span id="tree-crowns-display" class="font-yellow-legible text-base sm:text-lg text-[#facc15]">0</span>
+        </div>
+      </div>
+    </div>
+
     <div id="tree-canvas-wrapper" style="touch-action: none;" class="relative flex-1 w-full overflow-hidden flex items-center justify-center p-4 cursor-grab active:cursor-grabbing select-none">
       <div id="tree-zoom-stage" class="relative flex flex-col items-center justify-center origin-center">
         <svg id="tree-connections-svg" class="pointer-events-none absolute inset-0 w-full h-full"></svg>
@@ -6145,6 +6150,57 @@
 
       touchZone.addEventListener('touchend', endTouches, { passive: false });
       touchZone.addEventListener('touchcancel', endTouches, { passive: false });
+
+      // Controllo Mouse su PC (clic sinistro/destro o posizione sul tavolo)
+      let activeMouseRole = null;
+
+      touchZone.addEventListener('contextmenu', (e) => {
+        if (gameState.phase === 'PLAYING') {
+          e.preventDefault();
+        }
+      });
+
+      touchZone.addEventListener('mousedown', (e) => {
+        if (gameState.phase !== 'PLAYING') return;
+        e.preventDefault();
+        audio.init();
+        requestAutoFullscreen();
+
+        const rect = touchZone.getBoundingClientRect();
+        const relX = (e.clientX - rect.left) / Math.max(1, rect.width);
+
+        if (e.button === 2) {
+          activeMouseRole = 'right';
+          setFlipperState('right', true);
+        } else if (e.button === 0) {
+          if (ball.waitingOnPlunger || relX > 0.84) {
+            activeMouseRole = 'plunger';
+            startPlungerCharge();
+          } else if (relX < 0.5) {
+            activeMouseRole = 'left';
+            setFlipperState('left', true);
+          } else {
+            activeMouseRole = 'right';
+            setFlipperState('right', true);
+          }
+        }
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (activeMouseRole === 'plunger' && ball.waitingOnPlunger && gameState.phase === 'PLAYING') {
+          const rect = touchZone.getBoundingClientRect();
+          const relY = Math.max(0, Math.min(1, (e.clientY - rect.top) / Math.max(1, rect.height)));
+          plunger.pull = Math.max(plunger.pull, relY * plunger.maxPull);
+        }
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (!activeMouseRole) return;
+        if (activeMouseRole === 'left') setFlipperState('left', false);
+        if (activeMouseRole === 'right') setFlipperState('right', false);
+        if (activeMouseRole === 'plunger') releasePlunger();
+        activeMouseRole = null;
+      });
     }
 
     // Eventi Pulsanti & Modali
