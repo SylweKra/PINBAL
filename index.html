@@ -1279,19 +1279,16 @@
         flipperFrenzy: 0,
         ballSaver: 0,
         skipBoss: 0,
-        chainSpark: 0,
-        goldMagnet: 0,
         hotCore: 0,
-        pocketInterest: 0,
         greenOrbsUnlock: 0,
+        royalMultiplier: 0,
         greenPowerMastery: 0,
         greenMultiball: 0,
-        giantGreenBall: 0,
         luckyBallCrown: 0,
-        royalMultiplier: 0,
         multiballEcho: 0,
-        dragonBreath: 0,
+        giantGreenBall: 0,
         cosmicOrbit: 0,
+        dragonBreath: 0,
         phoenixRebirth: 0,
         extraBumpers: 0,
         undeadResurrection: 0,
@@ -1299,6 +1296,8 @@
         goldenBailout: 0
       }
     };
+
+    const OVERHEAT_MULT_THRESHOLD = 16;
 
     const ROMAN_NUMERALS = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
     function toRoman(num) {
@@ -2174,6 +2173,7 @@
       ball.onRamp = false;
       ball.rampProgress = 0;
       ball.undeadActive = false;
+      ball.overheatBursting = false;
       setGiantBallState(false);
       extraBalls = [];
       plunger.pull = 0;
@@ -2212,47 +2212,132 @@
       if (gameState.phase !== 'PLAYING') return;
       if (!ball.waitingOnPlunger && !plunger.charging) return;
 
-      const ratio = Math.max(0.28, plunger.pull / plunger.maxPull);
-      if (ball.waitingOnPlunger) {
-        ball.waitingOnPlunger = false;
-        ball.inLane = true;
-        ball.y = 562;
-        ball.vy = -(860 + ratio * 660);
-        ball.vx = 0;
-        audio.playLaunch(ratio);
-        spawnShockwave(ball.x, ball.y + 12, '#b38b46', 30);
-        spawnParticles(ball.x, ball.y + 10, '#b38b46', 14);
-        showBanner('PALLINA LANCIATA!');
-      }
-      plunger.charging = false;
+      const power = Math.max(0.2, plunger.pull / plunger.maxPull);
       plunger.pull = 0;
+      plunger.charging = false;
+      ball.waitingOnPlunger = false;
+      ball.inLane = true;
+      ball.vy = -(720 + power * 680);
+      ball.vx = 0;
+
+      audio.playLaunch(power);
+      showBanner('PALLINA LANCIATA!');
+      spawnParticles(ball.x, ball.y + 8, '#d4ad63', 8);
     }
 
-    /**
-     * =========================================================================
-     * GESTIONE PUNTEGGIO, INGRANDIMENTO NUMERI & PROGRESSIONE BOSS
-     * =========================================================================
-     */
-    function applyDynamicNumberScale(el, value, type = 'score', pulseBoost = 0) {
-      if (!el) return;
-      const val = Math.max(0, Number(value) || 0);
-      let baseScale = 1;
+    function getIncandescenceRatio() {
+      const enc = getCurrentEncounter();
+      const target = Math.max(1, Number(enc?.target) || 1);
+      const liveTotal = Math.max(0, getLiveRoundTotal());
 
-      if (type === 'mult') {
-        baseScale = 1 + Math.min(0.46, Math.max(0, val - 1) * 0.032);
-      } else {
-        const digits = val > 0 ? Math.floor(Math.log10(val)) : 0;
-        baseScale = 1 + Math.min(0.24, digits * 0.038);
+      // Inizio ancora più dolce e precoce (dal 4% dell'obiettivo) con esponente morbido
+      const rawGoalProgress = Math.max(0, Math.min(1, liveTotal / target));
+      const goalHeat = rawGoalProgress > 0.04
+        ? Math.pow((rawGoalProgress - 0.04) / 0.96, 1.35)
+        : 0;
+
+      const multHeat = gameState.mult > 1
+        ? Math.pow(Math.max(0, Math.min(1, (gameState.mult - 1) / (OVERHEAT_MULT_THRESHOLD - 1))), 1.3)
+        : 0;
+
+      return Math.max(0, Math.min(1, Math.max(goalHeat, multHeat)));
+    }
+
+    function spawnGradualHeatParticles(ratio) {
+      if (ratio <= 0.01) return;
+      if (ball.waitingOnPlunger || ball.inTunnel || gameState.ballDraining || ball.overheatBursting || gameState.finishExploded) {
+        return;
       }
 
-      const totalScale = (baseScale + pulseBoost).toFixed(3);
-      el.style.transform = `scale(${totalScale})`;
+      // Densità di particelle a crescita continua fin dai primissimi punti
+      const spawnChance = Math.min(0.98, 0.08 + Math.pow(ratio, 0.85) * 0.9);
+      if (Math.random() > spawnChance) return;
 
-      if (pulseBoost > 0) {
-        clearTimeout(el._scaleResetTimer);
-        el._scaleResetTimer = setTimeout(() => {
-          el.style.transform = `scale(${baseScale.toFixed(3)})`;
-        }, 150);
+      const burstCount = ratio < 0.15 ? 1 : (ratio < 0.35 ? 1 + (Math.random() < 0.45 ? 1 : 0) : (ratio < 0.65 ? 2 : 3));
+      for (let i = 0; i < burstCount; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const spreadR = ball.radius * (0.35 + Math.random() * (0.4 + ratio * 0.7));
+        const px = ball.x + Math.cos(angle) * spreadR;
+        const py = ball.y + Math.sin(angle) * spreadR;
+
+        let color = '#9ca3af';
+        let vx = (Math.random() - 0.5) * (14 + ratio * 54);
+        let vy = -14 - Math.random() * (20 + ratio * 96);
+        let size = 2;
+
+        if (ratio < 0.14) {
+          const warmEmberPalette = ['#78716c', '#991b1b', '#b91c1c', '#9a3412'];
+          color = warmEmberPalette[Math.floor(Math.random() * warmEmberPalette.length)];
+          size = 1.8;
+        } else if (ratio < 0.32) {
+          const lowHeatPalette = ['#b91c1c', '#dc2626', '#c2410c', '#ea580c'];
+          color = lowHeatPalette[Math.floor(Math.random() * lowHeatPalette.length)];
+          size = 2;
+        } else if (ratio < 0.55) {
+          const midLowPalette = ['#dc2626', '#ea580c', '#f97316', '#fb923c'];
+          color = midLowPalette[Math.floor(Math.random() * midLowPalette.length)];
+          size = 2 + (Math.random() < 0.35 ? 1 : 0);
+        } else if (ratio < 0.78) {
+          const midHighPalette = ['#f97316', '#fb923c', '#f59e0b', '#facc15'];
+          color = midHighPalette[Math.floor(Math.random() * midHighPalette.length)];
+          size = 2 + (Math.random() < 0.65 ? 1 : 0);
+        } else {
+          const peakHeatPalette = ['#f97316', '#facc15', '#fef08a', '#fef9c3', '#ffffff'];
+          color = peakHeatPalette[Math.floor(Math.random() * peakHeatPalette.length)];
+          size = 2 + Math.floor(Math.random() * 3);
+        }
+
+        const maxLife = 0.2 + ratio * 0.42 + Math.random() * 0.16;
+        particles.push({
+          x: px,
+          y: py,
+          vx,
+          vy,
+          life: maxLife,
+          maxLife,
+          color,
+          size
+        });
+      }
+    }
+
+    function triggerOverheatExplosion() {
+      if (ball.overheatBursting || gameState.roundFinishing || gameState.ballDraining || gameState.phase !== 'PLAYING') return;
+      ball.overheatBursting = true;
+
+      const exX = ball.x;
+      const exY = ball.y;
+      ball.vx = 0;
+      ball.vy = 0;
+
+      audio.playBallExplosion();
+      spawnShockwave(exX, exY, '#fde047', 86);
+      spawnShockwave(exX, exY, '#ef4444', 58);
+      spawnParticles(exX, exY, '#fde047', 28);
+      spawnParticles(exX, exY, '#fb923c', 22);
+      spawnParticles(exX, exY, '#ef4444', 18);
+      spawnFloatingText(exX, exY - 18, 'FUSA PER CALORE!', '#fde047');
+
+      setTimeout(() => {
+        if (gameState.phase !== 'PLAYING') return;
+        ball.overheatBursting = false;
+        handleBallDrain('🔥 PALLA SCOPPIATA PER INCANDESCENZA!');
+      }, 280);
+    }
+
+    function addMult(amount, x, y, color = '#ff9999') {
+      const finalMult = Math.round(amount);
+      if (finalMult === 0) return;
+      gameState.mult = Math.max(1, gameState.mult + finalMult);
+      const sign = finalMult >= 0 ? '+' : '';
+      spawnFloatingText(x, y - 12, `${sign}${finalMult}x`, color);
+      triggerScoreBoxPop('mult-box', 'mult-delta', `${sign}${finalMult}x`);
+      updateMultiplierVisuals(true);
+      triggerTotalScoreEffect('surge');
+      updateHUD();
+
+      if (gameState.mult >= OVERHEAT_MULT_THRESHOLD && !ball.waitingOnPlunger && !ball.inTunnel) {
+        triggerOverheatExplosion();
       }
     }
 
@@ -2368,6 +2453,30 @@
 
     function getLiveRoundTotal() {
       return gameState.bankedScore + (gameState.chips * gameState.mult);
+    }
+
+    function applyDynamicNumberScale(el, value, mode = 'score', popBoost = 0) {
+      if (!el) return;
+      const numVal = Math.max(0, Number(value) || 0);
+      let baseScale = 1.0;
+
+      if (mode === 'mult') {
+        baseScale = 1.0 + Math.min(0.45, Math.log10(numVal + 1) * 0.24);
+      } else {
+        baseScale = 1.0 + Math.min(0.32, Math.log10(numVal + 1) * 0.08);
+      }
+
+      const targetScale = baseScale + popBoost;
+      el.style.transform = `scale(${targetScale.toFixed(3)})`;
+
+      if (popBoost > 0) {
+        if (el._scaleResetTimer) {
+          clearTimeout(el._scaleResetTimer);
+        }
+        el._scaleResetTimer = setTimeout(() => {
+          el.style.transform = `scale(${baseScale.toFixed(3)})`;
+        }, 150);
+      }
     }
 
     function addChips(amount, x, y, color = '#7cc4ff', labelOverride = null) {
@@ -2789,22 +2898,19 @@
         const prevTier = tiers[t - 1];
         const currTier = tiers[t];
 
-        currTier.forEach((childId, idx) => {
-          const p1 = prevTier[Math.floor(Math.random() * prevTier.length)];
-          parents[childId] = [p1];
-          edges.push([p1, childId]);
-
-          if (prevTier.length > 1 && Math.random() < 0.35) {
-            const p2 = prevTier[(idx + 1) % prevTier.length];
-            if (p2 !== p1) {
-              parents[childId].push(p2);
-              edges.push([p2, childId]);
-            }
-          }
+        currTier.forEach((id, idx) => {
+          const parent1 = prevTier[idx % prevTier.length];
+          const parent2 = prevTier[Math.floor(Math.random() * prevTier.length)];
+          const chosenParents = parent1 === parent2 ? [parent1] : [parent1, parent2];
+          parents[id] = chosenParents;
+          chosenParents.forEach((pId) => {
+            edges.push([pId, id]);
+          });
         });
       }
 
       runVictoryTree = { tiers, parents, edges };
+      return runVictoryTree;
     }
 
     function ensureVictoryTree() {
@@ -4673,26 +4779,114 @@
         ctx.restore();
       });
 
-      // Scia della pallina principale
-      const trailCol = ball.undeadActive
-        ? 'rgba(168, 85, 247, 0.58)'
-        : (ball.giantActive
-          ? 'rgba(74, 222, 128, 0.55)'
-          : (gameState.activeGreenPower ? gameState.activeGreenPower.trailColor : 'rgba(201, 191, 175, 0.35)'));
+      // Scia e particellari graduali della pallina principale
+      const heatRatio = getIncandescenceRatio();
+      spawnGradualHeatParticles(heatRatio);
+
       ballTrail.forEach((t, idx) => {
         const ratio = (idx + 1) / ballTrail.length;
         ctx.beginPath();
         ctx.arc(t.x, t.y, ball.radius * ratio * 0.85, 0, Math.PI * 2);
-        ctx.fillStyle = trailCol;
+        if (heatRatio > 0.35) {
+          ctx.fillStyle = `rgba(251, 146, 60, ${t.alpha * (0.28 + heatRatio * 0.35)})`;
+        } else if (ball.undeadActive) {
+          ctx.fillStyle = `rgba(192, 132, 252, ${t.alpha * 0.42})`;
+        } else if (ball.giantActive) {
+          ctx.fillStyle = `rgba(74, 222, 128, ${t.alpha * 0.42})`;
+        } else {
+          ctx.fillStyle = gameState.activeGreenPower
+            ? gameState.activeGreenPower.trailColor
+            : `rgba(214, 207, 194, ${t.alpha * 0.35})`;
+        }
         ctx.fill();
       });
 
-      // Pallina principale (nascosta quando esplode a fine round)
-      if (!ball.inTunnel && !gameState.ballDraining && !gameState.finishExploded) {
+      // Pallina principale (nascosta quando esplode a fine round o per eccesso di calore)
+      if (!ball.inTunnel && !gameState.ballDraining && !gameState.finishExploded && !ball.overheatBursting) {
+        const jitterX = heatRatio > 0.25 ? (Math.random() - 0.5) * heatRatio * 3.6 : 0;
+        const jitterY = heatRatio > 0.25 ? (Math.random() - 0.5) * heatRatio * 3.6 : 0;
+        const bx = ball.x + jitterX;
+        const by = ball.y + jitterY;
+
         ctx.save();
+        if (heatRatio > 0.01) {
+          const auraR = ball.radius + 1.5 + Math.pow(heatRatio, 0.9) * 16;
+          const aura = ctx.createRadialGradient(bx, by, ball.radius * 0.2, bx, by, auraR);
+          aura.addColorStop(0, `rgba(254, 249, 195, ${Math.min(0.95, Math.pow(heatRatio, 1.15) * 0.9)})`);
+          aura.addColorStop(0.45, `rgba(251, 146, 60, ${Math.min(0.88, heatRatio * 0.76)})`);
+          aura.addColorStop(0.78, `rgba(220, 38, 38, ${Math.min(0.76, 0.04 + heatRatio * 0.64)})`);
+          aura.addColorStop(1, 'rgba(220, 38, 38, 0)');
+          ctx.beginPath();
+          ctx.arc(bx, by, auraR, 0, Math.PI * 2);
+          ctx.fillStyle = aura;
+          ctx.fill();
+        }
+
+        // Lingue di fuoco a crescita continua e fitta gradazione cromatica
+        if (heatRatio > 0.04) {
+          const flameCount = Math.floor(3 + heatRatio * 15);
+          const nowSec = performance.now() * 0.011;
+          for (let fi = 0; fi < flameCount; fi++) {
+            const baseAng = (fi / flameCount) * Math.PI * 2 + Math.sin(nowSec + fi * 1.7) * 0.22;
+            const flicker = 0.68 + 0.32 * Math.sin(nowSec * 1.75 + fi * 2.3);
+            const flameLen = (1.4 + Math.pow(heatRatio, 1.1) * 16.5) * flicker;
+            const flameW = (1.1 + heatRatio * 3.2) * flicker;
+            const startR = ball.radius * (0.65 + heatRatio * 0.14);
+
+            const sx = bx + Math.cos(baseAng) * startR;
+            const sy = by + Math.sin(baseAng) * startR;
+            const tipX = bx + Math.cos(baseAng - 0.07) * (startR + flameLen);
+            const tipY = by + Math.sin(baseAng - 0.07) * (startR + flameLen) - heatRatio * 4.5;
+
+            const perpX = -Math.sin(baseAng) * flameW;
+            const perpY = Math.cos(baseAng) * flameW;
+
+            ctx.beginPath();
+            ctx.moveTo(sx + perpX, sy + perpY);
+            ctx.quadraticCurveTo(
+              (sx + tipX) * 0.5 + perpX * 0.5,
+              (sy + tipY) * 0.5 + perpY * 0.5,
+              tipX,
+              tipY
+            );
+            ctx.quadraticCurveTo(
+              (sx + tipX) * 0.5 - perpX * 0.5,
+              (sy + tipY) * 0.5 - perpY * 0.5,
+              sx - perpX,
+              sy - perpY
+            );
+            ctx.closePath();
+
+            if (heatRatio >= 0.82) {
+              ctx.fillStyle = fi % 2 === 0 ? '#fef9c3' : '#fde047';
+            } else if (heatRatio >= 0.62) {
+              ctx.fillStyle = fi % 2 === 0 ? '#fde047' : '#fb923c';
+            } else if (heatRatio >= 0.42) {
+              ctx.fillStyle = fi % 2 === 0 ? '#fb923c' : '#f97316';
+            } else if (heatRatio >= 0.22) {
+              ctx.fillStyle = fi % 2 === 0 ? '#ef4444' : '#ea580c';
+            } else {
+              ctx.fillStyle = fi % 2 === 0 ? '#b91c1c' : '#991b1b';
+            }
+            ctx.fill();
+          }
+        }
+
         ctx.beginPath();
-        ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
-        if (ball.undeadActive) {
+        ctx.arc(bx, by, ball.radius, 0, Math.PI * 2);
+        if (heatRatio >= 0.88) {
+          ctx.fillStyle = '#fef9c3';
+        } else if (heatRatio >= 0.72) {
+          ctx.fillStyle = '#fde047';
+        } else if (heatRatio >= 0.54) {
+          ctx.fillStyle = '#fb923c';
+        } else if (heatRatio >= 0.36) {
+          ctx.fillStyle = '#f97316';
+        } else if (heatRatio >= 0.18) {
+          ctx.fillStyle = '#dc2626';
+        } else if (heatRatio >= 0.04) {
+          ctx.fillStyle = '#991b1b';
+        } else if (ball.undeadActive) {
           ctx.fillStyle = '#c084fc';
         } else if (ball.giantActive) {
           ctx.fillStyle = '#4ade80';
@@ -4703,14 +4897,16 @@
         }
         ctx.fill();
 
-        ctx.strokeStyle = ball.undeadActive ? '#3b0764' : (ball.giantActive ? '#052e16' : '#141311');
-        ctx.lineWidth = (ball.giantActive || ball.undeadActive) ? 2 : 1.5;
+        ctx.strokeStyle = heatRatio > 0.35
+          ? '#7f1d1d'
+          : (ball.undeadActive ? '#3b0764' : (ball.giantActive ? '#052e16' : '#141311'));
+        ctx.lineWidth = (heatRatio > 0.4 || ball.giantActive || ball.undeadActive) ? 2 : 1.5;
         ctx.stroke();
 
         ctx.fillStyle = '#ffffff';
         const glOff = ball.giantActive ? 4 : 3;
         const glSize = ball.giantActive ? 4 : 3;
-        ctx.fillRect(Math.round(ball.x - glOff), Math.round(ball.y - glOff), glSize, glSize);
+        ctx.fillRect(Math.round(bx - glOff), Math.round(by - glOff), glSize, glSize);
         ctx.restore();
       }
 
@@ -5229,12 +5425,16 @@
     window.addEventListener('keydown', handleFirstFullscreenGesture, { passive: true });
 
     // Inizializzazione iniziale
-    resizeCanvas();
-    updateFullscreenButtonUI();
-    renderPersonalBestUI();
-    initCollectibles();
-    updateHUD();
-    requestAnimationFrame(gameLoop);
+    try {
+      resizeCanvas();
+      updateFullscreenButtonUI();
+      renderPersonalBestUI();
+      initCollectibles();
+      updateHUD();
+      requestAnimationFrame(gameLoop);
+    } catch (err) {
+      console.error('Errore inizializzazione gioco:', err);
+    }
   </script>
 </body>
 </html>
