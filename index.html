@@ -331,6 +331,21 @@
       animation: crimsonRomanPulse 1.5s infinite ease-in-out;
     }
 
+    /* Lampeggio rosso leggero quando rimane 1 sola pallina */
+    @keyframes lastBallPulse {
+      0%, 100% {
+        color: #fca5a5;
+        text-shadow: 0 0 6px rgba(239, 68, 68, 0.55);
+      }
+      50% {
+        color: #ef4444;
+        text-shadow: 0 0 14px rgba(239, 68, 68, 0.95);
+      }
+    }
+    .last-ball-warning {
+      animation: lastBallPulse 1.15s infinite ease-in-out;
+    }
+
     @keyframes tableCrimsonAura {
       0%, 100% {
         border-color: #991b1b;
@@ -596,15 +611,15 @@
     <!-- Sezione Inferiore: Risorse, Ante/Manche e Pulsanti Azione -->
     <div class="flex flex-col gap-1.5 sm:gap-2">
       <div class="grid grid-cols-3 gap-1.5 sm:gap-2 text-center">
-        <div class="grit-box py-1.5 sm:py-2 px-1">
+        <div id="hud-balls-box" class="grit-box py-1 sm:py-1.5 px-1 flex flex-col items-center justify-center">
           <div class="text-[10px] sm:text-xs font-bold text-[#7a7267]">PALLINE</div>
-          <div id="hud-balls" class="font-pixel font-bold text-xs sm:text-base text-[#7ca3c2] mt-0.5">1/1</div>
+          <div id="hud-balls" class="font-pixel font-bold text-xl sm:text-3xl text-[#8ab8de] leading-none mt-0.5">1</div>
         </div>
-        <div class="grit-box py-1.5 sm:py-2 px-1">
+        <div class="grit-box py-1.5 sm:py-2 px-1 flex flex-col items-center justify-center">
           <div class="text-[10px] sm:text-xs font-bold text-[#7a7267]">PT VITT.</div>
-          <div id="hud-upgrade-pts" class="font-yellow-legible text-sm sm:text-lg text-[#fde047] mt-0.5">0</div>
+          <div id="hud-upgrade-pts" class="font-yellow-legible text-base sm:text-xl text-[#fde047] mt-0.5">0</div>
         </div>
-        <div class="grit-box py-1.5 sm:py-2 px-1">
+        <div class="grit-box py-1.5 sm:py-2 px-1 flex flex-col items-center justify-center">
           <div class="text-[10px] sm:text-xs font-bold text-[#7a7267] flex items-center justify-center gap-1">
             <span>SIGILLI</span>
             <svg viewBox="0 0 16 16" class="w-3.5 h-3.5 text-[#facc15]" fill="none">
@@ -612,7 +627,7 @@
               <circle cx="8" cy="8" r="2.2" fill="#fef08a"/>
             </svg>
           </div>
-          <div id="hud-crowns" class="font-yellow-legible text-sm sm:text-lg text-[#facc15] mt-0.5">0</div>
+          <div id="hud-crowns" class="font-yellow-legible text-base sm:text-xl text-[#facc15] mt-0.5">0</div>
         </div>
       </div>
 
@@ -1468,6 +1483,60 @@
           });
         } catch (e) {}
       }
+
+      playAngelicSave() {
+        if (this.muted || this.pausedMute || !this.ctx) return;
+        const finalVol = 0.14 * this.masterVolume * this.sfxVolume;
+        if (finalVol <= 0.0001) return;
+
+        try {
+          const now = this.ctx.currentTime;
+          // Coro celestiale "Oooooh" (accordo maggiore luminoso Do5 - Mi5 - Sol5 - Si5 - Do6)
+          const choirNotes = [523.25, 659.25, 783.99, 987.77, 1046.50];
+
+          const vibrato = this.ctx.createOscillator();
+          const vibratoGain = this.ctx.createGain();
+          vibrato.type = 'sine';
+          vibrato.frequency.setValueAtTime(5.6, now);
+          vibratoGain.gain.setValueAtTime(5.5, now);
+          vibrato.connect(vibratoGain);
+          vibrato.start(now);
+          vibrato.stop(now + 1.35);
+
+          choirNotes.forEach((freq, idx) => {
+            const voice = this.ctx.createOscillator();
+            const harmonic = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+
+            voice.type = 'sine';
+            harmonic.type = 'triangle';
+
+            const startAt = now + idx * 0.035;
+            voice.frequency.setValueAtTime(freq * 0.96, startAt);
+            voice.frequency.exponentialRampToValueAtTime(freq, startAt + 0.18);
+
+            harmonic.frequency.setValueAtTime(freq * 0.96, startAt);
+            harmonic.frequency.exponentialRampToValueAtTime(freq, startAt + 0.18);
+
+            vibratoGain.connect(voice.frequency);
+
+            const perVoiceVol = (finalVol * 0.42) / Math.sqrt(choirNotes.length);
+            gain.gain.setValueAtTime(0.0008, startAt);
+            gain.gain.linearRampToValueAtTime(perVoiceVol, startAt + 0.24);
+            gain.gain.setValueAtTime(perVoiceVol * 0.92, startAt + 0.65);
+            gain.gain.exponentialRampToValueAtTime(0.0004, startAt + 1.32);
+
+            voice.connect(gain);
+            harmonic.connect(gain);
+            gain.connect(this.ctx.destination);
+
+            voice.start(startAt);
+            harmonic.start(startAt);
+            voice.stop(startAt + 1.34);
+            harmonic.stop(startAt + 1.34);
+          });
+        } catch (e) {}
+      }
     }
 
     const audio = new RetroAudio();
@@ -1556,6 +1625,7 @@
         bumperPower: 0,
         flipperFrenzy: 0,
         ballSaver: 0,
+        spareBallsToPoints: 0,
         skipBoss: 0,
         hotCore: 0,
         greenOrbsUnlock: 0,
@@ -1915,6 +1985,17 @@
         glow: 'rgba(96, 165, 250, 0.48)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><path d="M3 3 H13 V8 C13 11.5 8 14 8 14 C8 14 3 11.5 3 8 Z" fill="#1e3a8a" stroke="#60a5fa" stroke-width="1.4"/><path d="M6 8 L7.5 9.5 L10.5 6.5" stroke="#bfdbfe" stroke-width="1.5"/></svg>`,
         desc: (lvl) => `Recupera la prima pallina persa in ogni Boss${lvl >= 1 ? ' e può salvarne una seconda' : ''}.`
+      },
+      spareBallsToPoints: {
+        id: 'spareBallsToPoints',
+        title: 'CONVERSIONE PALLINE',
+        maxLevel: 1,
+        currency: 'victory',
+        costs: [3],
+        accent: '#fde047',
+        glow: 'rgba(253, 224, 71, 0.55)',
+        icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><circle cx="4.8" cy="8" r="2.7" fill="#d6cfc2" stroke="#141311" stroke-width="1.2"/><path d="M8.2 8 H10.6 M9.6 6.8 L10.8 8 L9.6 9.2" stroke="#fde047" stroke-width="1.4" stroke-linecap="round"/><polygon points="13.2,5.3 15.6,8 13.2,10.7 10.8,8" fill="#eab308" stroke="#fef08a" stroke-width="1"/></svg>`,
+        desc: () => `A fine round converte ogni pallina non usata rimasta in +1 Punto Vittoria bonus.`
       },
       skipBoss: {
         id: 'skipBoss',
@@ -2848,10 +2929,24 @@
 
       const chipsStr = gameState.chips.toLocaleString('it-IT');
       const multStr = gameState.mult.toLocaleString('it-IT');
+      const ballsLeft = Math.max(0, gameState.ballsRemaining);
 
       document.getElementById('hud-chips').textContent = chipsStr;
       document.getElementById('hud-mult').textContent = multStr;
-      document.getElementById('hud-balls').textContent = `${Math.max(0, gameState.ballsRemaining)}/${gameState.maxBallsPerRound}`;
+
+      const hudBallsEl = document.getElementById('hud-balls');
+      const hudBallsBox = document.getElementById('hud-balls-box');
+      if (hudBallsEl) {
+        hudBallsEl.textContent = `${ballsLeft}`;
+        if (ballsLeft === 1) {
+          hudBallsEl.className = 'font-pixel font-bold text-xl sm:text-3xl last-ball-warning leading-none mt-0.5';
+          if (hudBallsBox) hudBallsBox.style.borderColor = '#7f1d1d';
+        } else {
+          hudBallsEl.className = 'font-pixel font-bold text-xl sm:text-3xl text-[#8ab8de] leading-none mt-0.5';
+          if (hudBallsBox) hudBallsBox.style.borderColor = '';
+        }
+      }
+
       document.getElementById('hud-upgrade-pts').textContent = gameState.upgradePoints;
       document.getElementById('hud-crowns').textContent = gameState.crowns;
       document.getElementById('hud-money').textContent = `$${gameState.money}`;
@@ -2994,7 +3089,12 @@
       audio.playBossWin();
       audio.setBossMusicMode(false);
 
-      gameState.upgradePoints += enc.rewardPts;
+      const spareBallsCount = (!wasSkipped && gameState.skills.spareBallsToPoints > 0)
+        ? Math.max(0, gameState.ballsRemaining)
+        : 0;
+      const totalVictoryGain = enc.rewardPts + spareBallsCount;
+
+      gameState.upgradePoints += totalVictoryGain;
       if (enc.isFinalBoss) {
         gameState.crowns += 1;
       }
@@ -3020,17 +3120,28 @@
         container.appendChild(orb);
       }
 
+      for (let i = 0; i < spareBallsCount; i++) {
+        const spareOrb = document.createElement('div');
+        spareOrb.className = 'victory-orb-pop w-11 h-11 rounded-full bg-gradient-to-br from-[#e0f2fe] via-[#38bdf8] to-[#1e3a8a] border-2 border-[#fde047] shadow-[0_0_14px_rgba(56,189,248,0.75),2px_2px_0_#000] flex items-center justify-center font-yellow-legible text-base text-[#ffffff]';
+        spareOrb.style.animationDelay = `${(enc.rewardPts + i) * 0.14}s`;
+        spareOrb.textContent = '⚪+1';
+        container.appendChild(spareOrb);
+      }
+
       if (enc.isFinalBoss) {
         const crownOrb = document.createElement('div');
         crownOrb.className = 'victory-orb-pop w-12 h-12 rounded-full bg-gradient-to-br from-[#fef08a] via-[#eab308] to-[#854d0e] border-2 border-[#ffffff] shadow-[0_0_16px_rgba(250,204,21,0.8),2px_2px_0_#000] flex items-center justify-center font-yellow-legible text-base text-[#1a1103]';
-        crownOrb.style.animationDelay = `${enc.rewardPts * 0.14}s`;
+        crownOrb.style.animationDelay = `${totalVictoryGain * 0.14}s`;
         crownOrb.textContent = '◆ +1';
         container.appendChild(crownOrb);
       }
 
+      const spareNote = spareBallsCount > 0
+        ? ` (+${spareBallsCount} DA PALLINE RIMASTE)`
+        : '';
       document.getElementById('summary-reward-text').textContent = enc.isFinalBoss
-        ? `+${enc.rewardPts} PUNTI VITTORIA & +1 SIGILLO ◆ OTTENUTI!`
-        : `+${enc.rewardPts} PUNTI VITTORIA OTTENUTI`;
+        ? `+${totalVictoryGain} PT VITTORIA${spareNote} & +1 SIGILLO ◆!`
+        : `+${totalVictoryGain} PUNTI VITTORIA OTTENUTI${spareNote}`;
 
       document.getElementById('modal-round-summary').classList.remove('hidden');
     }
@@ -3135,7 +3246,7 @@
       const allVictoryPool = [
         'densePellets', 'rustedMint', 'slingshotOverdrive',
         'pelletSynergy', 'tunnelEcho', 'goldMagnet', 'rampMastery', 'pocketInterest',
-        'goldenMultiplier', 'bumperPower', 'flipperFrenzy',
+        'goldenMultiplier', 'bumperPower', 'flipperFrenzy', 'spareBallsToPoints',
         'comboGears', 'chainSpark', 'ballSaver', 'skipBoss', 'hotCore'
       ];
 
@@ -3145,12 +3256,12 @@
         [allVictoryPool[i], allVictoryPool[j]] = [allVictoryPool[j], allVictoryPool[i]];
       }
 
-      // Struttura rami variabile ad ogni run (es. 3 -> 4 -> 5 -> 4 oppure 2 -> 4 -> 5 -> 5)
+      // Struttura rami variabile ad ogni run (17 nodi divisi su 4 livelli dopo la radice)
       const branchLayouts = [
-        [3, 4, 5, 4],
-        [2, 4, 5, 5],
-        [3, 5, 4, 4],
-        [2, 5, 5, 4]
+        [3, 4, 5, 5],
+        [3, 5, 5, 4],
+        [4, 4, 5, 4],
+        [3, 5, 4, 5]
       ];
       const chosenLayout = branchLayouts[Math.floor(Math.random() * branchLayouts.length)];
 
@@ -3869,7 +3980,11 @@
       const saverLvl = gameState.skills.ballSaver;
       if (saverLvl >= 1 && !gameState.ballSaverUsedThisRound) {
         gameState.ballSaverUsedThisRound = true;
-        showBanner('SALVA PALLINA ATTIVATO!');
+        audio.playAngelicSave();
+        spawnShockwave(212, 620, '#fef08a', 68);
+        spawnParticles(212, 620, '#fef08a', 20);
+        spawnParticles(212, 620, '#93c5fd', 16);
+        showBanner('😇 SALVA PALLINA ATTIVATO!');
         setTimeout(() => {
           if (gameState.phase !== 'PLAYING') return;
           gameState.ballDraining = false;
@@ -3878,7 +3993,11 @@
         }, 650);
         return;
       } else if (saverLvl >= 2 && Math.random() < 0.5) {
-        showBanner('SALVA PALLINA FORTUNATO!');
+        audio.playAngelicSave();
+        spawnShockwave(212, 620, '#fef08a', 68);
+        spawnParticles(212, 620, '#fef08a', 20);
+        spawnParticles(212, 620, '#93c5fd', 16);
+        showBanner('😇 SALVA PALLINA FORTUNATO!');
         setTimeout(() => {
           if (gameState.phase !== 'PLAYING') return;
           gameState.ballDraining = false;
