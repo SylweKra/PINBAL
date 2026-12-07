@@ -560,7 +560,7 @@
       </div>
 
       <!-- Banner Potere Sfera Verde Attivo (Solo Desktop; su Mobile usa i quadratini clessidra accanto a PALLE) -->
-      <div id="active-power-banner" class="hidden md:block grit-box p-2 sm:p-2.5 border-[#277353] bg-[#0b1a13]">
+      <div id="active-power-banner" class="hidden grit-box p-2 sm:p-2.5 border-[#277353] bg-[#0b1a13]">
         <div class="flex items-center justify-between font-pixel text-xs text-[#59b88e]">
           <span id="active-power-name">VELOCITÀ POTENZIATA</span>
           <span id="active-power-timer">10.0s</span>
@@ -1383,7 +1383,148 @@
       }
 
       playFlipper() {
-        this.playTone(170, 'square', 0.07, 0.075, 310, 'sfx');
+        if (this.muted || this.pausedMute || !this.ctx) return;
+        const finalVol = 0.11 * this.masterVolume * this.sfxVolume;
+        if (finalVol <= 0.0001) return;
+
+        try {
+          const now = this.ctx.currentTime;
+          // Scatto solenoide elettromeccanico stile 3D Pinball Windows
+          const osc1 = this.ctx.createOscillator();
+          const gain1 = this.ctx.createGain();
+          osc1.type = 'square';
+          osc1.frequency.setValueAtTime(240, now);
+          osc1.frequency.exponentialRampToValueAtTime(520, now + 0.024);
+          osc1.frequency.exponentialRampToValueAtTime(115, now + 0.068);
+          gain1.gain.setValueAtTime(finalVol, now);
+          gain1.gain.exponentialRampToValueAtTime(0.0005, now + 0.072);
+          osc1.connect(gain1);
+          gain1.connect(this.ctx.destination);
+          osc1.start(now);
+          osc1.stop(now + 0.075);
+
+          // Colpo metallico di fine corsa della paletta
+          const osc2 = this.ctx.createOscillator();
+          const gain2 = this.ctx.createGain();
+          osc2.type = 'triangle';
+          osc2.frequency.setValueAtTime(780, now + 0.018);
+          osc2.frequency.exponentialRampToValueAtTime(190, now + 0.062);
+          gain2.gain.setValueAtTime(finalVol * 0.85, now + 0.018);
+          gain2.gain.exponentialRampToValueAtTime(0.0005, now + 0.066);
+          osc2.connect(gain2);
+          gain2.connect(this.ctx.destination);
+          osc2.start(now + 0.018);
+          osc2.stop(now + 0.07);
+        } catch (e) {}
+      }
+
+      playFlipperMultProc() {
+        if (this.muted || this.pausedMute || !this.ctx) return;
+        const finalVol = 0.13 * this.masterVolume * this.sfxVolume;
+        if (finalVol <= 0.0001) return;
+
+        // Scarica energetica sulla paletta quando attiva Frenesia delle Palette
+        this.playTone(587.33, 'square', 0.075, 0.09, 880, 'sfx');
+        setTimeout(() => {
+          this.playTone(880, 'triangle', 0.12, 0.095, 1174.66, 'sfx');
+        }, 42);
+      }
+
+      playMultStepSound(currentMult) {
+        if (this.muted || this.pausedMute || !this.ctx) return;
+        const finalVol = 0.11 * this.masterVolume * this.sfxVolume;
+        if (finalVol <= 0.0001) return;
+
+        try {
+          const now = this.ctx.currentTime;
+          const stepIndex = Math.max(0, Math.min(15, currentMult - 2));
+          // Scala cromatica/pentatonica crescente stile trick combo 2D retrò
+          const baseFreq = 261.63 * Math.pow(1.072, stepIndex);
+          const intensity = 0.68 + (stepIndex / 15) * 0.55;
+
+          // Voce principale 2D pixellata con sweep rapido verso l'alto
+          const lead = this.ctx.createOscillator();
+          const leadGain = this.ctx.createGain();
+          lead.type = 'square';
+          lead.frequency.setValueAtTime(baseFreq * 0.92, now);
+          lead.frequency.exponentialRampToValueAtTime(baseFreq * 1.18, now + 0.095);
+
+          leadGain.gain.setValueAtTime(0.001, now);
+          leadGain.gain.linearRampToValueAtTime(finalVol * intensity, now + 0.01);
+          leadGain.gain.exponentialRampToValueAtTime(0.0004, now + 0.16);
+
+          lead.connect(leadGain);
+          leadGain.connect(this.ctx.destination);
+          lead.start(now);
+          lead.stop(now + 0.17);
+
+          // Code di riverbero retrò (due echi ritardati attenuati)
+          [0.065, 0.13].forEach((delaySec, idx) => {
+            const echoOsc = this.ctx.createOscillator();
+            const echoGain = this.ctx.createGain();
+            echoOsc.type = 'triangle';
+            const startAt = now + delaySec;
+            echoOsc.frequency.setValueAtTime(baseFreq * 1.18, startAt);
+            echoOsc.frequency.exponentialRampToValueAtTime(baseFreq * 1.24, startAt + 0.12);
+
+            const echoVol = finalVol * intensity * (idx === 0 ? 0.42 : 0.2);
+            echoGain.gain.setValueAtTime(echoVol, startAt);
+            echoGain.gain.exponentialRampToValueAtTime(0.0003, startAt + 0.14);
+
+            echoOsc.connect(echoGain);
+            echoGain.connect(this.ctx.destination);
+            echoOsc.start(startAt);
+            echoOsc.stop(startAt + 0.15);
+          });
+        } catch (e) {}
+      }
+
+      playComboCulmination() {
+        if (this.muted || this.pausedMute || !this.ctx) return;
+        const finalVol = 0.15 * this.masterVolume * this.sfxVolume;
+        if (finalVol <= 0.0001) return;
+
+        try {
+          const now = this.ctx.currentTime;
+          // Fanfara di chiusura combo ("TA-DA-DAAAM!" stile arcade 2D con riverbero)
+          const notes = [
+            { t: 0.00, dur: 0.09, freq: 523.25 },
+            { t: 0.08, dur: 0.09, freq: 659.25 },
+            { t: 0.16, dur: 0.09, freq: 783.99 },
+            { t: 0.25, dur: 0.44, freq: 1046.50 }
+          ];
+
+          notes.forEach((n) => {
+            const startAt = now + n.t;
+            const osc = this.ctx.createOscillator();
+            const sub = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+
+            osc.type = 'square';
+            sub.type = 'triangle';
+            osc.frequency.setValueAtTime(n.freq, startAt);
+            sub.frequency.setValueAtTime(n.freq * 0.5, startAt);
+
+            gain.gain.setValueAtTime(0.001, startAt);
+            gain.gain.linearRampToValueAtTime(finalVol, startAt + 0.012);
+            gain.gain.exponentialRampToValueAtTime(0.0004, startAt + n.dur);
+
+            osc.connect(gain);
+            sub.connect(gain);
+            gain.connect(this.ctx.destination);
+
+            osc.start(startAt);
+            sub.start(startAt);
+            osc.stop(startAt + n.dur + 0.02);
+            sub.stop(startAt + n.dur + 0.02);
+          });
+
+          // Eco riverberato sull'accordo finale
+          setTimeout(() => {
+            this.playTone(1046.50, 'triangle', 0.34, 0.07, 1054, 'sfx');
+            this.playTone(1318.51, 'sine', 0.34, 0.055, null, 'sfx');
+          }, 330);
+        } catch (e) {}
       }
 
       playBumper() {
@@ -2816,7 +2957,8 @@
         activeAngle: -0.48,
         angle: 0.40,
         angularVel: 0,
-        pressed: false
+        pressed: false,
+        frenzyFlashTimer: 0
       },
       {
         side: 'right',
@@ -2827,7 +2969,8 @@
         activeAngle: Math.PI + 0.48,
         angle: Math.PI - 0.40,
         angularVel: 0,
-        pressed: false
+        pressed: false,
+        frenzyFlashTimer: 0
       }
     ];
 
@@ -3163,6 +3306,7 @@
     function addMult(amount, x, y, color = '#ff9999') {
       const finalMult = Math.round(amount);
       if (finalMult === 0) return;
+      const prevMult = gameState.mult;
       gameState.mult = Math.max(1, gameState.mult + finalMult);
       const sign = finalMult >= 0 ? '+' : '';
       spawnFloatingText(x, y - 12, `${sign}${finalMult}x`, color);
@@ -3170,6 +3314,21 @@
       updateMultiplierVisuals(true);
       triggerTotalScoreEffect('surge');
       updateHUD();
+
+      if (finalMult > 0) {
+        const hitCulmination =
+          (prevMult < 8 && gameState.mult >= 8) ||
+          (prevMult < 12 && gameState.mult >= 12) ||
+          (prevMult < 15 && gameState.mult >= 15);
+
+        if (hitCulmination) {
+          audio.playComboCulmination();
+          spawnShockwave(x, y, '#fde047', 58);
+          spawnParticles(x, y, '#fde047', 16);
+        } else {
+          audio.playMultStepSound(gameState.mult);
+        }
+      }
 
       if (gameState.mult >= OVERHEAT_MULT_THRESHOLD && !ball.waitingOnPlunger && !ball.inTunnel) {
         triggerOverheatExplosion();
@@ -3596,12 +3755,16 @@
       }
 
       const powerBanner = document.getElementById('active-power-banner');
-      if (gameState.activeGreenPower) {
-        powerBanner.classList.remove('hidden');
-        document.getElementById('active-power-name').textContent = gameState.activeGreenPower.name;
-        document.getElementById('active-power-timer').textContent = `${Math.max(0, gameState.activeGreenPower.timer).toFixed(1)}s`;
-      } else {
-        powerBanner.classList.add('hidden');
+      if (powerBanner) {
+        if (gameState.activeGreenPower) {
+          powerBanner.classList.remove('hidden');
+          powerBanner.classList.add('md:block');
+          document.getElementById('active-power-name').textContent = gameState.activeGreenPower.name;
+          document.getElementById('active-power-timer').textContent = `${Math.max(0, gameState.activeGreenPower.timer).toFixed(1)}s`;
+        } else {
+          powerBanner.classList.add('hidden');
+          powerBanner.classList.remove('md:block');
+        }
       }
 
       renderMobilePerkHourglasses();
@@ -5442,6 +5605,9 @@
       });
 
       flippers.forEach((f) => {
+        if (f.frenzyFlashTimer > 0) {
+          f.frenzyFlashTimer = Math.max(0, f.frenzyFlashTimer - dt);
+        }
         const target = f.pressed ? f.activeAngle : f.restAngle;
         const prevAngle = f.angle;
         const speed = f.pressed ? 24 : 18;
@@ -5776,7 +5942,13 @@
               if (gameState.activeCurse?.id === 'BOUNCE_TAX') {
                 addChips(-15, cp.x, cp.y - 14, '#ef4444');
               } else if (tryTriggerSkill('flipperFrenzy')) {
-                spawnShockwave(cp.x, cp.y, '#f43f5e', 30);
+                f.frenzyFlashTimer = 0.42;
+                audio.playFlipperMultProc();
+                spawnShockwave(cp.x, cp.y, '#fde047', 42);
+                spawnShockwave(cp.x, cp.y, '#f43f5e', 26);
+                spawnParticles(cp.x, cp.y, '#fde047', 14);
+                spawnParticles(cp.x, cp.y, '#f43f5e', 10);
+                spawnFloatingText(cp.x, cp.y - 36, 'FRENESIA!', '#fde047');
                 addChips(gameState.skills.flipperFrenzy * 40, cp.x, cp.y - 12, '#fecdd3');
                 addMult(gameState.skills.flipperFrenzy, cp.x, cp.y - 24, '#f43f5e');
               }
@@ -6200,29 +6372,44 @@
       flippers.forEach((f) => {
         const tipX = f.px + Math.cos(f.angle) * f.length;
         const tipY = f.py + Math.sin(f.angle) * f.length;
+        const isFrenzyGlowing = f.frenzyFlashTimer > 0;
 
         ctx.save();
+        if (isFrenzyGlowing) {
+          ctx.beginPath();
+          ctx.moveTo(f.px, f.py);
+          ctx.lineTo(tipX, tipY);
+          ctx.strokeStyle = 'rgba(253, 224, 71, 0.45)';
+          ctx.lineWidth = 22;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+        }
+
         ctx.beginPath();
         ctx.moveTo(f.px, f.py);
         ctx.lineTo(tipX, tipY);
-        ctx.strokeStyle = gameState.skills.flipperFrenzy > 0 ? '#be123c' : (isBossIII ? '#991b1b' : '#6e1e1e');
-        ctx.lineWidth = 13;
+        ctx.strokeStyle = isFrenzyGlowing
+          ? '#fde047'
+          : (gameState.skills.flipperFrenzy > 0 ? '#be123c' : (isBossIII ? '#991b1b' : '#6e1e1e'));
+        ctx.lineWidth = isFrenzyGlowing ? 15 : 13;
         ctx.lineCap = 'round';
         ctx.stroke();
 
         ctx.beginPath();
         ctx.moveTo(f.px, f.py);
         ctx.lineTo(tipX, tipY);
-        ctx.strokeStyle = f.pressed
-          ? (gameState.skills.flipperFrenzy > 0 ? '#fda4af' : '#e07a7a')
-          : (gameState.skills.flipperFrenzy > 0 ? '#f43f5e' : '#9c2b2b');
-        ctx.lineWidth = 5;
+        ctx.strokeStyle = isFrenzyGlowing
+          ? '#ffffff'
+          : (f.pressed
+            ? (gameState.skills.flipperFrenzy > 0 ? '#fda4af' : '#e07a7a')
+            : (gameState.skills.flipperFrenzy > 0 ? '#f43f5e' : '#9c2b2b'));
+        ctx.lineWidth = isFrenzyGlowing ? 7 : 5;
         ctx.lineCap = 'round';
         ctx.stroke();
 
         ctx.beginPath();
         ctx.arc(f.px, f.py, 4.5, 0, Math.PI * 2);
-        ctx.fillStyle = '#c4bdb0';
+        ctx.fillStyle = isFrenzyGlowing ? '#fde047' : '#c4bdb0';
         ctx.fill();
         ctx.restore();
       });
