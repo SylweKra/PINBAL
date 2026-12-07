@@ -610,24 +610,41 @@
 
     <!-- Sezione Inferiore: Risorse, Ante/Manche e Pulsanti Azione -->
     <div class="flex flex-col gap-1.5 sm:gap-2">
-      <div class="grid grid-cols-3 gap-1.5 sm:gap-2 text-center">
-        <div id="hud-balls-box" class="grit-box py-1 sm:py-1.5 px-1 flex flex-col items-center justify-center">
-          <div class="text-[10px] sm:text-xs font-bold text-[#7a7267]">PALLINE</div>
-          <div id="hud-balls" class="font-pixel font-bold text-xl sm:text-3xl text-[#8ab8de] leading-none mt-0.5">1</div>
+      <!-- Griglia Desktop (Palline, Pt Vitt., Sigilli) -->
+      <div class="hidden md:grid grid-cols-3 gap-2 text-center">
+        <div id="hud-balls-box" class="grit-box py-1.5 px-1 flex flex-col items-center justify-center">
+          <div class="text-xs font-bold text-[#7a7267]">PALLINE</div>
+          <div id="hud-balls" class="font-pixel font-bold text-3xl text-[#8ab8de] leading-none mt-0.5">1</div>
         </div>
-        <div class="grit-box py-1.5 sm:py-2 px-1 flex flex-col items-center justify-center">
-          <div class="text-[10px] sm:text-xs font-bold text-[#7a7267]">PT VITT.</div>
-          <div id="hud-upgrade-pts" class="font-yellow-legible text-base sm:text-xl text-[#fde047] mt-0.5">0</div>
+        <div class="grit-box py-2 px-1 flex flex-col items-center justify-center">
+          <div class="text-xs font-bold text-[#7a7267]">PT VITT.</div>
+          <div id="hud-upgrade-pts" class="font-yellow-legible text-xl text-[#fde047] mt-0.5">0</div>
         </div>
-        <div class="grit-box py-1.5 sm:py-2 px-1 flex flex-col items-center justify-center">
-          <div class="text-[10px] sm:text-xs font-bold text-[#7a7267] flex items-center justify-center gap-1">
+        <div class="grit-box py-2 px-1 flex flex-col items-center justify-center">
+          <div class="text-xs font-bold text-[#7a7267] flex items-center justify-center gap-1">
             <span>SIGILLI</span>
             <svg viewBox="0 0 16 16" class="w-3.5 h-3.5 text-[#facc15]" fill="none">
               <polygon points="8,1.5 14.5,8 8,14.5 1.5,8" stroke="currentColor" stroke-width="1.8" fill="#422006"/>
               <circle cx="8" cy="8" r="2.2" fill="#fef08a"/>
             </svg>
           </div>
-          <div id="hud-crowns" class="font-yellow-legible text-base sm:text-xl text-[#facc15] mt-0.5">0</div>
+          <div id="hud-crowns" class="font-yellow-legible text-xl text-[#facc15] mt-0.5">0</div>
+        </div>
+      </div>
+
+      <!-- Griglia Mobile: Totale | Punti | Moltiplicatore -->
+      <div class="grid md:hidden grid-cols-3 gap-1.5 text-center">
+        <div class="grit-box py-1.5 px-1 flex flex-col items-center justify-center border-[#4a3920] bg-[#12100d]">
+          <div class="text-[10px] font-bold text-[#a39887]">TOTALE</div>
+          <div id="mobile-card-total-score" class="score-num-dynamic font-pixel font-bold text-sm text-[#e0d8cc] leading-tight mt-0.5">0</div>
+        </div>
+        <div class="bg-[#101b26] border-2 border-[#35546e] shadow-[2px_2px_0_#000] py-1.5 px-1 flex flex-col items-center justify-center">
+          <div class="text-[10px] font-bold text-[#7ca3c2]">PUNTI</div>
+          <div id="mobile-card-chips" class="score-num-dynamic font-pixel font-bold text-sm text-[#dce6f0] leading-tight mt-0.5">0</div>
+        </div>
+        <div id="mobile-card-mult-box" class="mult-tier-1 border-2 shadow-[2px_2px_0_#000] py-1.5 px-1 flex flex-col items-center justify-center transition-colors duration-200">
+          <div class="text-[10px] font-bold text-[#fca5a5]">MOLT</div>
+          <div id="mobile-card-mult" class="mult-num-dynamic font-yellow-legible text-sm text-[#fde047] leading-tight mt-0.5">1x</div>
         </div>
       </div>
 
@@ -651,14 +668,26 @@
         ⏭ SALTA BOSS ($20)
       </button>
 
-      <div class="grid grid-cols-3 gap-1.5 sm:gap-2 pt-0.5">
-        <button id="btn-open-tree-hud" type="button" class="btn-blood py-2 sm:py-2.5 px-1.5 font-pixel font-bold text-[11px] sm:text-xs tracking-wider">
+      <!-- Pulsanti Mobile (Abilità + Volumi/Audio uniti in un unico riquadro) -->
+      <div class="grid md:hidden grid-cols-2 gap-1.5 pt-0.5">
+        <button id="btn-open-tree-mobile" type="button" class="btn-blood py-2 px-1.5 font-pixel font-bold text-[11px] tracking-wider">
           ABILITÀ
         </button>
-        <button id="btn-open-settings-hud" type="button" class="btn-grit py-2 sm:py-2.5 px-1.5 font-pixel font-bold text-[11px] sm:text-xs tracking-wider">
+        <button id="btn-mobile-audio-box" type="button" class="btn-grit py-1.5 px-1.5 font-pixel font-bold text-[10px] leading-tight flex flex-col items-center justify-center">
+          <span>VOLUMI</span>
+          <span id="mobile-audio-status-label" class="text-[9px] text-[#fde047] mt-0.5">AUDIO: ON</span>
+        </button>
+      </div>
+
+      <!-- Pulsanti Desktop -->
+      <div class="hidden md:grid grid-cols-3 gap-2 pt-0.5">
+        <button id="btn-open-tree-hud" type="button" class="btn-blood py-2.5 px-1.5 font-pixel font-bold text-xs tracking-wider">
+          ABILITÀ
+        </button>
+        <button id="btn-open-settings-hud" type="button" class="btn-grit py-2.5 px-1.5 font-pixel font-bold text-xs tracking-wider">
           VOLUMI
         </button>
-        <button id="btn-toggle-sound" type="button" class="btn-grit py-2 sm:py-2.5 px-1.5 font-pixel font-bold text-[11px] sm:text-xs tracking-wider">
+        <button id="btn-toggle-sound" type="button" class="btn-grit py-2.5 px-1.5 font-pixel font-bold text-xs tracking-wider">
           AUDIO: ON
         </button>
       </div>
@@ -669,27 +698,15 @@
   <!-- AREA PRINCIPALE DESTRA: TAVOLO DA FLIPPER 2D & CONTROLLI TOUCH        -->
   <!-- ===================================================================== -->
   <main class="relative flex-1 h-full flex flex-col items-center justify-center p-1 sm:p-2 bg-[#040404] overflow-hidden">
-    <!-- HUD compatto integrato nello spazio intorno al flipper su telefono -->
-    <div id="mobile-hud-bar" class="md:hidden w-full flex items-center justify-between gap-1.5 px-1.5 py-1 z-20 shrink-0">
-      <div id="mobile-total-score-box" class="relative overflow-hidden bg-[#0e0d0c]/95 border border-[#2e2923] px-2 py-1 flex items-center gap-1.5">
-        <span class="relative z-10 font-pixel text-[9px] text-[#8a8275]">TOT</span>
-        <span id="mobile-hud-total-score" class="relative z-10 score-num-dynamic font-pixel font-bold text-xs text-[#e0d8cc]">0</span>
-      </div>
-      <div class="bg-[#101b26]/95 border border-[#35546e] px-2 py-1 flex items-center gap-1">
-        <span class="font-pixel text-[9px] text-[#7ca3c2]">PT</span>
-        <span id="mobile-hud-chips" class="score-num-dynamic font-pixel font-bold text-xs text-[#dce6f0]">0</span>
-      </div>
-      <div id="mobile-mult-box" class="mult-tier-1 border px-2.5 py-1 flex items-center gap-1 transition-colors duration-200">
-        <span class="font-yellow-legible text-[10px] text-[#fca5a5]">MOLT</span>
-        <span id="mobile-hud-mult" class="mult-num-dynamic font-yellow-legible text-sm text-[#fde047]" style="transform-origin: center;">1x</span>
-      </div>
-      <div class="bg-[#0e0d0c]/95 border border-[#263b2f] px-2 py-1 flex items-center gap-1">
-        <span class="font-pixel text-[9px] text-[#59a382]">$</span>
-        <span id="mobile-hud-money" class="font-pixel font-bold text-xs text-[#59a382]">0</span>
+    <!-- HUD compatto sopra il flipper su telefono: solo conteggio palle ingrandito -->
+    <div id="mobile-hud-bar" class="md:hidden w-full flex items-center justify-start px-2 py-1.5 z-20 shrink-0">
+      <div id="mobile-balls-box" class="relative overflow-hidden bg-[#0e0d0c]/95 border-2 border-[#35546e] shadow-[2px_2px_0_#000] px-3.5 py-1.5 flex items-center gap-2.5">
+        <span class="relative z-10 font-pixel text-xs text-[#7ca3c2]">PALLE</span>
+        <span id="mobile-hud-balls" class="relative z-10 font-pixel font-bold text-xl text-[#8ab8de] leading-none">1</span>
       </div>
     </div>
 
-    <div id="table-banner" class="hidden pointer-events-none absolute top-11 md:top-4 z-20 px-4 py-2 bg-[#0e0d0b]/95 border-2 border-[#8c6223] shadow-[3px_3px_0_#000]">
+    <div id="table-banner" class="hidden pointer-events-none absolute top-14 md:top-4 z-20 px-4 py-2 bg-[#0e0d0b]/95 border-2 border-[#8c6223] shadow-[3px_3px_0_#000]">
       <span id="banner-text" class="font-yellow-legible text-sm sm:text-base text-[#fde047] tracking-wider">
         PALLINA LANCIATA!
       </span>
@@ -697,18 +714,6 @@
 
     <!-- Area Touch Completa: occupa tutto lo spazio attorno al flipper su mobile -->
     <div id="playfield-touch-zone" class="relative flex-1 w-full flex items-center justify-center min-h-0">
-      <!-- Badge Moltiplicatore laterale nello spazio intorno al flipper su mobile -->
-      <div id="mobile-side-mult-box" class="md:hidden pointer-events-none absolute left-1.5 top-1/2 -translate-y-1/2 z-10 flex flex-col items-center mult-tier-1 border px-1.5 py-2 shadow-[2px_2px_0_#000] transition-colors duration-200">
-        <span class="font-pixel text-[8px] text-[#c27c7c]">MOLT</span>
-        <span id="mobile-side-mult" class="mult-num-dynamic font-yellow-legible text-sm text-[#fde047] mt-0.5" style="transform-origin: center;">1x</span>
-      </div>
-
-      <!-- Indicatore touch destra (molla / paletta destra) su mobile -->
-      <div class="md:hidden pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 z-10 flex flex-col items-center bg-[#12110f]/90 border border-[#38322a] px-1.5 py-2 shadow-[2px_2px_0_#000]">
-        <span id="mobile-plunger-hint" class="font-pixel text-[8px] text-[#d4ad63]">TIRO</span>
-        <span class="font-pixel text-[9px] text-[#9e9587] mt-0.5">▼</span>
-      </div>
-
       <canvas id="pinball-canvas" class="crt-bezel border-4 border-[#26221d] shadow-[0_0_40px_rgba(0,0,0,0.95)] bg-[#080808]"></canvas>
     </div>
   </main>
@@ -781,22 +786,22 @@
             </svg>
             <span>:</span>
           </span>
-          <span id="tree-crowns-display" class="font-yellow-legible text-base sm:text-lg text-[#facc15]">0</span>
-        </div>
-      </div>
-    </div>
-
-    <div id="tree-canvas-wrapper" class="relative flex-1 w-full overflow-hidden flex items-center justify-center p-4 cursor-grab active:cursor-grabbing select-none">
-      <div id="tree-zoom-stage" class="relative flex flex-col items-center justify-center origin-center transition-transform duration-75">
+    <div id="tree-canvas-wrapper" style="touch-action: none;" class="relative flex-1 w-full overflow-hidden flex items-center justify-center p-4 cursor-grab active:cursor-grabbing select-none">
+      <div id="tree-zoom-stage" class="relative flex flex-col items-center justify-center origin-center">
         <svg id="tree-connections-svg" class="pointer-events-none absolute inset-0 w-full h-full"></svg>
         <div id="skill-tree-nodes" class="relative z-10 flex flex-col items-center gap-6 p-6"></div>
       </div>
 
-      <!-- Piccola legenda comandi zoom/spostamento in basso a destra -->
-      <div class="pointer-events-none absolute bottom-2.5 right-3 z-20 bg-[#0b0a09]/90 border border-[#36312b] px-2.5 py-1.5 font-pixel text-[10px] text-[#9e9587] flex items-center gap-2.5 shadow-[2px_2px_0_#000]">
-        <span>🖱️ ROTELLA: ZOOM (<span id="tree-zoom-label" class="text-[#fde047]">100%</span>)</span>
-        <span>•</span>
-        <span>TRASCINA: MUOVI</span>
+      <!-- Pulsante rapido + legenda comandi zoom/spostamento in basso a destra -->
+      <div class="absolute bottom-2.5 right-3 z-20 flex items-center gap-2">
+        <button id="btn-reset-tree-view" type="button" class="btn-grit px-2.5 py-1.5 font-pixel text-[10px] text-[#fde047] border-[#8c6223]">
+          ⌖ CENTRA (<span id="tree-zoom-label">100%</span>)
+        </button>
+        <div class="hidden sm:flex pointer-events-none bg-[#0b0a09]/90 border border-[#36312b] px-2.5 py-1.5 font-pixel text-[10px] text-[#9e9587] items-center gap-2 shadow-[2px_2px_0_#000]">
+          <span>🖱️ ROTELLA: ZOOM</span>
+          <span>•</span>
+          <span>TRASCINA: MUOVI</span>
+        </div>
       </div>
     </div>
 
@@ -822,35 +827,49 @@
         </div>
       </div>
 
-      <button id="btn-next-round" type="button" data-mode="advance" class="btn-blood px-6 py-3 font-pixel font-bold text-xs sm:text-sm tracking-wider">
-        PROSSIMO BOSS ▶
-      </button>
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <button id="btn-reset-pending-skills" type="button" class="hidden btn-grit px-3.5 py-2.5 font-pixel font-bold text-xs tracking-wider text-[#fca5a5] border-[#7f1d1d]">
+          ↺ ANNULLA SELEZIONE
+        </button>
+        <button id="btn-confirm-skills" type="button" class="hidden btn-grit px-4 py-2.5 font-yellow-legible text-xs sm:text-sm tracking-wider text-[#59b38c] border-[#2a7a58] bg-[#0f1f18]">
+          ✓ CONFERMA ACQUISTI (0)
+        </button>
+        <button id="btn-next-round" type="button" data-mode="advance" class="btn-blood px-6 py-3 font-pixel font-bold text-xs sm:text-sm tracking-wider">
+          PROSSIMO BOSS ▶
+        </button>
+      </div>
     </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODALE 3: MAIN MENU SU SFONDO NERO + PERSONAL BEST                    -->
+  <!-- MODALE 3: SCHERMATA TITOLO & GAME OVER                                -->
   <!-- ===================================================================== -->
-  <div id="modal-overlay" class="fixed inset-0 z-40 bg-[#000000] flex items-center justify-center p-4 overflow-y-auto">
-    <div id="main-menu-view" class="w-full max-w-xl flex flex-col items-center text-center my-auto py-2">
-      <div class="relative w-full flex items-center justify-center">
-        <canvas id="menu-atom-canvas" width="520" height="190" class="w-full max-w-[520px] h-auto pointer-events-none"></canvas>
+  <div id="modal-overlay" class="fixed inset-0 z-40 bg-black/95 flex items-center justify-center p-4 overflow-y-auto">
+    <!-- Vista Menu Principale -->
+    <div id="main-menu-view" class="w-full max-w-xl flex flex-col items-center text-center gap-4">
+      <div class="font-pixel text-[11px] sm:text-xs text-[#8a8275] tracking-[0.25em]">
+        EDIZIONE ARCADE // CRT 1989
       </div>
 
-      <div class="font-arcade font-bold text-3xl sm:text-5xl text-[#9e2b2b] tracking-[0.22em] roguelike-banner-text -mt-2 mb-6 select-none">
-        ROGUELIKE
+      <div class="relative flex flex-col items-center justify-center w-full">
+        <canvas id="menu-atom-canvas" width="520" height="175" class="w-full max-w-[460px] h-auto block"></canvas>
+        <div class="font-arcade font-bold text-xl sm:text-3xl tracking-[0.28em] text-[#9e2626] roguelike-banner-text -mt-3">
+          ROGUELIKE
+        </div>
       </div>
 
-      <div class="w-full max-w-xs flex flex-col gap-3.5 mb-6">
-        <button id="btn-start-run" type="button" class="btn-blood w-full py-3.5 font-arcade font-bold text-lg sm:text-xl tracking-[0.18em]">
+      <div class="w-full max-w-sm flex flex-col gap-3 mt-1">
+        <button id="btn-start-run" type="button" class="btn-blood w-full py-3.5 font-arcade font-bold text-lg sm:text-xl tracking-widest">
           ▶ GIOCA
         </button>
-        <button id="btn-menu-settings" type="button" class="btn-grit w-full py-2.5 font-arcade font-bold text-sm sm:text-base tracking-[0.16em]">
-          ⚙ IMPOSTAZIONI AUDIO
-        </button>
-        <button id="btn-exit-game" type="button" class="btn-grit w-full py-3 font-arcade font-bold text-base sm:text-lg tracking-[0.18em]">
-          ✕ ESCI
-        </button>
+        <div class="grid grid-cols-2 gap-3">
+          <button id="btn-menu-settings" type="button" class="btn-grit py-2.5 font-arcade font-bold text-sm sm:text-base tracking-wider">
+            ⚙ VOLUMI
+          </button>
+          <button id="btn-exit-game" type="button" class="btn-grit py-2.5 font-arcade font-bold text-sm sm:text-base tracking-wider">
+            ✕ ESCI
+          </button>
+        </div>
       </div>
 
       <!-- Pannello Personal Best & Storico Run -->
@@ -917,11 +936,11 @@
       </div>
 
       <div class="flex flex-col gap-3">
-        <button id="btn-retry-run" type="button" class="btn-blood w-full py-3.5 font-arcade font-bold text-base sm:text-lg tracking-widest">
-          NUOVA PARTITA
+        <button id="btn-retry-run" type="button" class="btn-blood w-full py-3.5 font-arcade font-bold text-base tracking-wider">
+          NUOVA PARTITA ▶
         </button>
-        <button id="btn-back-main-menu" type="button" class="btn-grit w-full py-3 font-arcade font-bold text-sm sm:text-base tracking-wider">
-          MAIN MENU
+        <button id="btn-back-main-menu" type="button" class="btn-grit w-full py-3 font-arcade font-bold text-sm tracking-wider">
+          TORNA AL MAIN MENU
         </button>
       </div>
     </div>
@@ -2722,9 +2741,10 @@
 
       const multBox = document.getElementById('mult-box');
       const mobileMultBox = document.getElementById('mobile-mult-box');
+      const mobileCardMultBox = document.getElementById('mobile-card-mult-box');
       const mobileSideMultBox = document.getElementById('mobile-side-mult-box');
 
-      [multBox, mobileMultBox, mobileSideMultBox].forEach((box) => {
+      [multBox, mobileMultBox, mobileCardMultBox, mobileSideMultBox].forEach((box) => {
         if (!box) return;
         box.classList.remove('mult-tier-1', 'mult-tier-2', 'mult-tier-3', 'mult-tier-4');
         box.classList.add(tierClass);
@@ -2758,15 +2778,18 @@
 
       const hudMultEl = document.getElementById('hud-mult');
       const mobMultEl = document.getElementById('mobile-hud-mult');
+      const mobCardMultEl = document.getElementById('mobile-card-mult');
       const sideMultEl = document.getElementById('mobile-side-mult');
 
       if (hudMultEl) hudMultEl.style.color = numColor;
       if (mobMultEl) mobMultEl.style.color = m >= 4 ? numColor : '#fde047';
+      if (mobCardMultEl) mobCardMultEl.style.color = m >= 4 ? numColor : '#fde047';
       if (sideMultEl) sideMultEl.style.color = m >= 4 ? numColor : '#fde047';
 
       const boost = pulse ? 0.24 : 0;
       applyDynamicNumberScale(hudMultEl, m, 'mult', boost);
       applyDynamicNumberScale(mobMultEl, m, 'mult', boost * 0.75);
+      applyDynamicNumberScale(mobCardMultEl, m, 'mult', boost * 0.75);
       applyDynamicNumberScale(sideMultEl, m, 'mult', boost * 0.75);
     }
 
@@ -2858,10 +2881,10 @@
 
       gameState.chips = Math.max(0, gameState.chips + finalAmt);
       const sign = finalAmt >= 0 ? '+' : '';
-      spawnFloatingText(x, y, labelOverride || `${sign}${finalAmt}`, color);
-      triggerScoreBoxPop('chips-box', 'chips-delta', `${sign}${finalAmt}`);
+      const formatted = finalAmt.toLocaleString('it-IT');
       applyDynamicNumberScale(document.getElementById('hud-chips'), gameState.chips, 'score', 0.14);
       applyDynamicNumberScale(document.getElementById('mobile-hud-chips'), gameState.chips, 'score', 0.1);
+      applyDynamicNumberScale(document.getElementById('mobile-card-chips'), gameState.chips, 'score', 0.1);
       if (Math.abs(finalAmt) >= 250) {
         triggerTotalScoreEffect('surge');
       }
@@ -2911,9 +2934,9 @@
           totalEl.textContent = formatted;
           applyDynamicNumberScale(totalEl, gameState.displayedTotalScore, 'score', 0.08);
         }
-        const mobTotalEl = document.getElementById('mobile-hud-total-score');
-        if (mobTotalEl) {
-          mobTotalEl.textContent = formatted;
+        const mobCardTotalEl = document.getElementById('mobile-card-total-score');
+        if (mobCardTotalEl) {
+          mobCardTotalEl.textContent = formatted;
         }
       }
     }
@@ -2936,14 +2959,28 @@
 
       const hudBallsEl = document.getElementById('hud-balls');
       const hudBallsBox = document.getElementById('hud-balls-box');
+      const mobHudBallsEl = document.getElementById('mobile-hud-balls');
+      const mobBallsBox = document.getElementById('mobile-balls-box');
+
       if (hudBallsEl) {
         hudBallsEl.textContent = `${ballsLeft}`;
         if (ballsLeft === 1) {
-          hudBallsEl.className = 'font-pixel font-bold text-xl sm:text-3xl last-ball-warning leading-none mt-0.5';
+          hudBallsEl.className = 'font-pixel font-bold text-3xl last-ball-warning leading-none mt-0.5';
           if (hudBallsBox) hudBallsBox.style.borderColor = '#7f1d1d';
         } else {
-          hudBallsEl.className = 'font-pixel font-bold text-xl sm:text-3xl text-[#8ab8de] leading-none mt-0.5';
+          hudBallsEl.className = 'font-pixel font-bold text-3xl text-[#8ab8de] leading-none mt-0.5';
           if (hudBallsBox) hudBallsBox.style.borderColor = '';
+        }
+      }
+
+      if (mobHudBallsEl) {
+        mobHudBallsEl.textContent = `${ballsLeft}`;
+        if (ballsLeft === 1) {
+          mobHudBallsEl.className = 'relative z-10 font-pixel font-bold text-xl last-ball-warning leading-none';
+          if (mobBallsBox) mobBallsBox.style.borderColor = '#991b1b';
+        } else {
+          mobHudBallsEl.className = 'relative z-10 font-pixel font-bold text-xl text-[#8ab8de] leading-none';
+          if (mobBallsBox) mobBallsBox.style.borderColor = '#35546e';
         }
       }
 
@@ -2955,20 +2992,25 @@
 
       // Aggiorna anche l'HUD compatto per telefono
       const mobChips = document.getElementById('mobile-hud-chips');
+      const mobCardChips = document.getElementById('mobile-card-chips');
       const mobMult = document.getElementById('mobile-hud-mult');
+      const mobCardMult = document.getElementById('mobile-card-mult');
       const sideMult = document.getElementById('mobile-side-mult');
       const mobMoney = document.getElementById('mobile-hud-money');
-      const mobTotal = document.getElementById('mobile-hud-total-score');
+      const mobCardTotal = document.getElementById('mobile-card-total-score');
       if (mobChips) mobChips.textContent = chipsStr;
+      if (mobCardChips) mobCardChips.textContent = chipsStr;
       if (mobMult) mobMult.textContent = `${multStr}x`;
+      if (mobCardMult) mobCardMult.textContent = `${multStr}x`;
       if (sideMult) sideMult.textContent = `${multStr}x`;
       if (mobMoney) mobMoney.textContent = gameState.money;
-      if (mobTotal && gameState.displayedTotalScore === totalScore) {
-        mobTotal.textContent = totalScore.toLocaleString('it-IT');
+      if (mobCardTotal && gameState.displayedTotalScore === totalScore) {
+        mobCardTotal.textContent = totalScore.toLocaleString('it-IT');
       }
 
       applyDynamicNumberScale(document.getElementById('hud-chips'), gameState.chips, 'score', 0);
       applyDynamicNumberScale(mobChips, gameState.chips, 'score', 0);
+      applyDynamicNumberScale(mobCardChips, gameState.chips, 'score', 0);
       updateMultiplierVisuals(false);
 
       document.getElementById('boss-tier-label').textContent = enc.tierName;
@@ -3205,11 +3247,68 @@
 
     /**
      * =========================================================================
-     * COSTELLAZIONE ABILITÀ PROGRESSIVA A NEBBIA DI GUERRA + EMPORIO SOLDI
+     * COSTELLAZIONE ABILITÀ PROGRESSIVA CON SELEZIONE, CONFERMA E RESET
      * =========================================================================
      */
     const newlyDiscoveredSkills = new Set();
     let runVictoryTree = null;
+    const pendingSkillLevels = {};
+
+    function getEffectiveSkillLevel(skillId) {
+      return (gameState.skills[skillId] || 0) + (pendingSkillLevels[skillId] || 0);
+    }
+
+    function getPendingTotals() {
+      let victorySpent = 0;
+      let moneySpent = 0;
+      let crownsSpent = 0;
+      let totalSelectedCount = 0;
+
+      Object.keys(pendingSkillLevels).forEach((skillId) => {
+        const addCount = pendingSkillLevels[skillId] || 0;
+        if (addCount <= 0) return;
+        const def = SKILL_DEFINITIONS[skillId];
+        if (!def) return;
+        const baseLvl = gameState.skills[skillId] || 0;
+        for (let step = 0; step < addCount; step++) {
+          const cost = def.costs[baseLvl + step] || 0;
+          if (def.currency === 'crown') crownsSpent += cost;
+          else if (def.currency === 'money') moneySpent += cost;
+          else victorySpent += cost;
+          totalSelectedCount++;
+        }
+      });
+
+      return {
+        victorySpent,
+        moneySpent,
+        crownsSpent,
+        totalSelectedCount,
+        availVictory: Math.max(0, gameState.upgradePoints - victorySpent),
+        availMoney: Math.max(0, gameState.money - moneySpent),
+        availCrowns: Math.max(0, gameState.crowns - crownsSpent)
+      };
+    }
+
+    function hasAnyAffordableVisibleSkill() {
+      const totals = getPendingTotals();
+      return Object.keys(SKILL_DEFINITIONS).some((id) => {
+        if (!isSkillVisible(id)) return false;
+        const def = SKILL_DEFINITIONS[id];
+        const effLvl = getEffectiveSkillLevel(id);
+        if (effLvl >= def.maxLevel) return false;
+        const cost = def.costs[effLvl];
+        if (def.currency === 'crown') return totals.availCrowns >= cost;
+        if (def.currency === 'money') return totals.availMoney >= cost;
+        return totals.availVictory >= cost;
+      });
+    }
+
+    function clearPendingSkillSelections() {
+      Object.keys(pendingSkillLevels).forEach((k) => {
+        delete pendingSkillLevels[k];
+      });
+    }
 
     // Stato pan & zoom della costellazione delle abilità
     const treeViewport = {
@@ -3217,17 +3316,25 @@
       panX: 0,
       panY: 0,
       dragging: false,
+      movedDuringGesture: false,
       startX: 0,
       startY: 0,
       lastPanX: 0,
-      lastPanY: 0
+      lastPanY: 0,
+      pinching: false,
+      pinchStartDist: 0,
+      pinchStartScale: 1,
+      pinchMidX: 0,
+      pinchMidY: 0,
+      pinchStartPanX: 0,
+      pinchStartPanY: 0
     };
 
     function applyTreeViewportTransform() {
       const stage = document.getElementById('tree-zoom-stage');
       const zoomLabel = document.getElementById('tree-zoom-label');
       if (stage) {
-        stage.style.transform = `translate(${Math.round(treeViewport.panX)}px, ${Math.round(treeViewport.panY)}px) scale(${treeViewport.scale.toFixed(2)})`;
+        stage.style.transform = `translate3d(${treeViewport.panX.toFixed(1)}px, ${treeViewport.panY.toFixed(1)}px, 0) scale(${treeViewport.scale.toFixed(3)})`;
       }
       if (zoomLabel) {
         zoomLabel.textContent = `${Math.round(treeViewport.scale * 100)}%`;
@@ -3235,10 +3342,12 @@
     }
 
     function resetTreeViewport() {
-      treeViewport.scale = 1;
+      treeViewport.scale = window.innerWidth < 768 ? 0.85 : 1;
       treeViewport.panX = 0;
       treeViewport.panY = 0;
       treeViewport.dragging = false;
+      treeViewport.pinching = false;
+      treeViewport.movedDuringGesture = false;
       applyTreeViewportTransform();
     }
 
@@ -3312,7 +3421,6 @@
     }
 
     function isSkillVisible(skillId) {
-      const s = gameState.skills;
       const vTree = ensureVictoryTree();
 
       if (skillId === 'extraBalls') {
@@ -3320,36 +3428,37 @@
       }
 
       if (vTree.parents[skillId]) {
-        return vTree.parents[skillId].some((parentId) => (s[parentId] || 0) >= 1);
+        return vTree.parents[skillId].some((parentId) => getEffectiveSkillLevel(parentId) >= 1);
       }
 
+      const totals = getPendingTotals();
       switch (skillId) {
         // Reliquie del Sigillo
         case 'greenOrbsUnlock':
         case 'royalMultiplier':
-          return gameState.crowns > 0 || s.greenOrbsUnlock > 0 || s.royalMultiplier > 0;
+          return gameState.crowns > 0 || totals.availCrowns > 0 || getEffectiveSkillLevel('greenOrbsUnlock') > 0 || getEffectiveSkillLevel('royalMultiplier') > 0;
         case 'greenPowerMastery':
         case 'greenMultiball':
-          return s.greenOrbsUnlock >= 1;
+          return getEffectiveSkillLevel('greenOrbsUnlock') >= 1;
         case 'luckyBallCrown':
         case 'multiballEcho':
-          return s.royalMultiplier >= 1 || s.greenOrbsUnlock >= 1;
+          return getEffectiveSkillLevel('royalMultiplier') >= 1 || getEffectiveSkillLevel('greenOrbsUnlock') >= 1;
         case 'giantGreenBall':
         case 'cosmicOrbit':
-          return s.greenMultiball >= 1;
+          return getEffectiveSkillLevel('greenMultiball') >= 1;
         case 'dragonBreath':
-          return s.luckyBallCrown >= 1;
+          return getEffectiveSkillLevel('luckyBallCrown') >= 1;
         case 'phoenixRebirth':
-          return s.multiballEcho >= 1;
+          return getEffectiveSkillLevel('multiballEcho') >= 1;
 
         // Emporio Clandestino (Acquistabili con Soldi $)
         case 'extraBumpers':
         case 'undeadResurrection':
           return true;
         case 'heavyCaliber':
-          return s.extraBumpers >= 1;
+          return getEffectiveSkillLevel('extraBumpers') >= 1;
         case 'goldenBailout':
-          return s.undeadResurrection >= 1;
+          return getEffectiveSkillLevel('undeadResurrection') >= 1;
 
         default:
           return false;
@@ -3359,52 +3468,67 @@
     function updateTreeTooltip(skillId) {
       const def = SKILL_DEFINITIONS[skillId];
       if (!def) return;
-      const lvl = gameState.skills[skillId] || 0;
-      const isMax = lvl >= def.maxLevel;
-      const cost = isMax ? 0 : def.costs[lvl];
+      const confirmedLvl = gameState.skills[skillId] || 0;
+      const pendingLvl = pendingSkillLevels[skillId] || 0;
+      const effLvl = confirmedLvl + pendingLvl;
+      const isMax = effLvl >= def.maxLevel;
+      const cost = isMax ? 0 : def.costs[effLvl];
       const currLabel = def.currency === 'crown'
         ? 'SIGILLO ◆'
         : (def.currency === 'money' ? 'SOLDI ($)' : 'PT VITTORIA');
       const costText = def.currency === 'money' ? `COSTO: $${cost}` : `COSTO: ${cost} ${currLabel}`;
 
       const titleEl = document.getElementById('tooltip-title');
-      titleEl.textContent = `${def.title} (${lvl}/${def.maxLevel})`;
+      const pendingTag = pendingLvl > 0 ? ` [+${pendingLvl} IN CODA]` : '';
+      titleEl.textContent = `${def.title} (${effLvl}/${def.maxLevel})${pendingTag}`;
       titleEl.className = 'font-yellow-legible text-base sm:text-xl';
       titleEl.style.color = def.accent || '#fde047';
 
       const badge = document.getElementById('tooltip-cost-badge');
       if (isMax) {
-        badge.textContent = 'POTENZIAMENTO MAX';
+        badge.textContent = pendingLvl > 0 ? 'IN CODA (MAX) · TASTO DESTRO / RESET PER RIMBORSARE' : 'POTENZIAMENTO MAX · TASTO DESTRO PER RESET';
         badge.className = 'font-yellow-legible text-xs sm:text-sm px-3 py-1 bg-[#12261c] border border-[#2a7a58] text-[#59b38c]';
       } else {
-        badge.textContent = costText;
+        badge.textContent = effLvl > 0 ? `${costText} · TASTO DESTRO PER RESET` : costText;
         badge.className = 'font-yellow-legible text-xs sm:text-sm px-3 py-1 bg-[#14120f]';
         badge.style.border = `1px solid ${def.accent || '#8c6223'}`;
         badge.style.color = def.accent || '#fde047';
       }
-      document.getElementById('tooltip-desc').textContent = def.desc(lvl);
+      document.getElementById('tooltip-desc').textContent = def.desc(effLvl);
     }
 
-    function purchaseSkill(skillId) {
+    function toggleSelectSkill(skillId) {
       const def = SKILL_DEFINITIONS[skillId];
       if (!def || !isSkillVisible(skillId)) return;
-      const lvl = gameState.skills[skillId] || 0;
-      if (lvl >= def.maxLevel) return;
 
-      const cost = def.costs[lvl];
-      if (def.currency === 'crown') {
-        if (gameState.crowns < cost) return;
-        gameState.crowns -= cost;
-      } else if (def.currency === 'money') {
-        if (gameState.money < cost) return;
-        gameState.money -= cost;
-      } else {
-        if (gameState.upgradePoints < cost) return;
-        gameState.upgradePoints -= cost;
+      const confirmedLvl = gameState.skills[skillId] || 0;
+      const pendingLvl = pendingSkillLevels[skillId] || 0;
+      const effLvl = confirmedLvl + pendingLvl;
+      const totals = getPendingTotals();
+
+      if (effLvl >= def.maxLevel) {
+        if (pendingLvl > 0) {
+          refundOrDeselectSkill(skillId);
+        }
+        return;
+      }
+
+      const cost = def.costs[effLvl];
+      const canAfford = def.currency === 'crown'
+        ? totals.availCrowns >= cost
+        : (def.currency === 'money' ? totals.availMoney >= cost : totals.availVictory >= cost);
+
+      if (!canAfford) {
+        if (pendingLvl > 0) {
+          refundOrDeselectSkill(skillId);
+        } else {
+          audio.playMechanicalClick(0.65);
+        }
+        return;
       }
 
       const prevVisible = new Set(Object.keys(SKILL_DEFINITIONS).filter((id) => isSkillVisible(id)));
-      gameState.skills[skillId] = lvl + 1;
+      pendingSkillLevels[skillId] = pendingLvl + 1;
       const nowVisible = Object.keys(SKILL_DEFINITIONS).filter((id) => isSkillVisible(id));
 
       newlyDiscoveredSkills.clear();
@@ -3414,70 +3538,171 @@
         }
       });
 
-      audio.playUpgrade();
-      audio.playMechanicalClick(1.15);
+      audio.playMechanicalClick(1.22);
+      renderSkillTree();
+      updateTreeTooltip(skillId);
+    }
+
+    function refundOrDeselectSkill(skillId) {
+      const def = SKILL_DEFINITIONS[skillId];
+      if (!def) return;
+
+      const pendingLvl = pendingSkillLevels[skillId] || 0;
+      if (pendingLvl > 0) {
+        if (pendingLvl === 1) {
+          delete pendingSkillLevels[skillId];
+        } else {
+          pendingSkillLevels[skillId] = pendingLvl - 1;
+        }
+        // Rimuove eventuali selezioni in coda su nodi figli che non sono più visibili
+        let pruned = true;
+        while (pruned) {
+          pruned = false;
+          Object.keys(pendingSkillLevels).forEach((childId) => {
+            if (!isSkillVisible(childId)) {
+              delete pendingSkillLevels[childId];
+              pruned = true;
+            }
+          });
+        }
+        audio.playMechanicalClick(0.82);
+        renderSkillTree();
+        updateTreeTooltip(skillId);
+        return;
+      }
+
+      // Rimborso di un livello già confermato: restituisce Punti Vittoria, Soldi o Sigilli spesi
+      const confirmedLvl = gameState.skills[skillId] || 0;
+      if (confirmedLvl <= 0) return;
+
+      const refundedCost = def.costs[confirmedLvl - 1] || 0;
+      gameState.skills[skillId] = confirmedLvl - 1;
+
+      if (def.currency === 'crown') {
+        gameState.crowns += refundedCost;
+      } else if (def.currency === 'money') {
+        gameState.money += refundedCost;
+      } else {
+        gameState.upgradePoints += refundedCost;
+      }
 
       if (skillId === 'extraBalls') {
         gameState.maxBallsPerRound = 1 + gameState.skills.extraBalls;
-        gameState.ballsRemaining = Math.min(gameState.maxBallsPerRound, gameState.ballsRemaining + 1);
-      }
-
-      if (skillId === 'extraBumpers') {
+        gameState.ballsRemaining = Math.min(gameState.maxBallsPerRound, Math.max(1, gameState.ballsRemaining - 1));
+      } else if (skillId === 'extraBumpers') {
         buildBumpers();
+      } else if (skillId === 'skipBoss' && gameState.skills.skipBoss === 0 && !gameState.skipBossUsedThisRun) {
+        gameState.skipBossUnlocked = false;
       }
 
-      if (skillId === 'skipBoss') {
-        gameState.skipBossUnlocked = true;
-      }
-
-      if ((skillId === 'greenOrbsUnlock' || skillId === 'greenMultiball' || skillId === 'giantGreenBall') && gameState.phase === 'SKILL_TREE') {
-        initCollectibles();
-      }
-
+      audio.playCoin();
+      showBanner(`ABILITÀ RESETTATA: +${def.currency === 'money' ? '$' + refundedCost : refundedCost + (def.currency === 'crown' ? ' ◆' : ' PT')}`);
       updateHUD();
       renderSkillTree();
       updateTreeTooltip(skillId);
     }
 
+    function confirmPendingSkills() {
+      const totals = getPendingTotals();
+      if (totals.totalSelectedCount <= 0) return;
+
+      gameState.upgradePoints = Math.max(0, gameState.upgradePoints - totals.victorySpent);
+      gameState.money = Math.max(0, gameState.money - totals.moneySpent);
+      gameState.crowns = Math.max(0, gameState.crowns - totals.crownsSpent);
+
+      let refreshCollectibles = false;
+      Object.keys(pendingSkillLevels).forEach((skillId) => {
+        const addCount = pendingSkillLevels[skillId] || 0;
+        if (addCount <= 0) return;
+        gameState.skills[skillId] = (gameState.skills[skillId] || 0) + addCount;
+
+        if (skillId === 'extraBalls') {
+          gameState.maxBallsPerRound = 1 + gameState.skills.extraBalls;
+          gameState.ballsRemaining = Math.min(gameState.maxBallsPerRound, gameState.ballsRemaining + addCount);
+        }
+        if (skillId === 'extraBumpers') {
+          buildBumpers();
+        }
+        if (skillId === 'skipBoss') {
+          gameState.skipBossUnlocked = true;
+        }
+        if (skillId === 'greenOrbsUnlock' || skillId === 'greenMultiball' || skillId === 'giantGreenBall') {
+          refreshCollectibles = true;
+        }
+      });
+
+      clearPendingSkillSelections();
+      newlyDiscoveredSkills.clear();
+
+      if (refreshCollectibles && gameState.phase === 'SKILL_TREE') {
+        initCollectibles();
+      }
+
+      audio.playUpgrade();
+      audio.playCarriageReturn();
+      updateHUD();
+      renderSkillTree();
+    }
+
     function createSkillNodeElement(skillId, extraClasses = '') {
       const def = SKILL_DEFINITIONS[skillId];
-      const lvl = gameState.skills[skillId] || 0;
-      const isMax = lvl >= def.maxLevel;
-      const cost = isMax ? 0 : def.costs[lvl];
+      const confirmedLvl = gameState.skills[skillId] || 0;
+      const pendingLvl = pendingSkillLevels[skillId] || 0;
+      const effLvl = confirmedLvl + pendingLvl;
+      const isMax = effLvl >= def.maxLevel;
+      const cost = isMax ? 0 : def.costs[effLvl];
+      const totals = getPendingTotals();
+
       const canAfford = !isMax && (def.currency === 'crown'
-        ? gameState.crowns >= cost
-        : (def.currency === 'money' ? gameState.money >= cost : gameState.upgradePoints >= cost));
+        ? totals.availCrowns >= cost
+        : (def.currency === 'money' ? totals.availMoney >= cost : totals.availVictory >= cost));
       const isNew = newlyDiscoveredSkills.has(skillId);
+      const isUnaffordableGray = !isMax && !canAfford && pendingLvl === 0 && confirmedLvl === 0;
+      const isPartiallyUnaffordable = !isMax && !canAfford && pendingLvl === 0 && confirmedLvl > 0;
 
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.dataset.skillId = skillId;
 
       let borderClass = 'border-[#332f29] bg-[#12110f]';
-      if (isMax) {
+      if (pendingLvl > 0) {
+        borderClass = 'border-[#fde047] bg-[#211b0f]';
+      } else if (isMax) {
         borderClass = 'border-[#2e8560] bg-[#0f1f18]';
       } else if (canAfford) {
         borderClass = 'node-available bg-[#171410]';
       }
 
+      const grayClass = (isUnaffordableGray || isPartiallyUnaffordable) ? 'grayscale opacity-55' : '';
       const animClass = isNew ? 'node-newly-discovered' : 'node-appear';
-      btn.className = `${animClass} relative w-16 h-16 sm:w-[72px] sm:h-[72px] border-2 ${borderClass} shadow-[3px_3px_0_#000] flex flex-col items-center justify-center transition-transform hover:scale-110 focus:outline-none ${extraClasses}`;
-      if (def.accent) {
+      btn.className = `${animClass} ${grayClass} relative w-16 h-16 sm:w-[72px] sm:h-[72px] border-2 ${borderClass} shadow-[3px_3px_0_#000] flex flex-col items-center justify-center transition-transform hover:scale-110 focus:outline-none ${extraClasses}`;
+
+      if (pendingLvl > 0) {
+        btn.style.borderColor = '#fde047';
+        btn.style.boxShadow = '0 0 16px rgba(253, 224, 71, 0.72), 3px 3px 0 #000';
+      } else if (def.accent && !isUnaffordableGray && !isPartiallyUnaffordable) {
         btn.style.borderColor = isMax ? def.accent : (canAfford ? def.accent : '#38322a');
-        btn.style.boxShadow = (lvl > 0 || canAfford)
+        btn.style.boxShadow = (effLvl > 0 || canAfford)
           ? `0 0 12px ${def.glow || 'rgba(212,173,99,0.25)'}, 3px 3px 0 #000`
           : '3px 3px 0 #000';
       }
 
-      const newTagHtml = isNew
-        ? `<span class="absolute -top-2.5 px-1.5 py-0.5 bg-[#2e1010] border border-[#f87171] font-pixel text-[8px] text-[#fde047] tracking-wider leading-none">NUOVO</span>`
+      const topBadgeHtml = pendingLvl > 0
+        ? `<span class="absolute -top-2.5 px-1.5 py-0.5 bg-[#1f2912] border border-[#fde047] font-pixel text-[8px] text-[#fde047] tracking-wider leading-none">+${pendingLvl}</span>`
+        : (isNew
+          ? `<span class="absolute -top-2.5 px-1.5 py-0.5 bg-[#2e1010] border border-[#f87171] font-pixel text-[8px] text-[#fde047] tracking-wider leading-none">NUOVO</span>`
+          : '');
+
+      const resetBadgeHtml = effLvl > 0
+        ? `<span data-reset-skill="${skillId}" title="Resetta abilità e rimborsa" class="absolute -top-2 -right-2 w-5 h-5 bg-[#2e1010] hover:bg-[#5c1919] border border-[#f87171] text-[#fca5a5] font-pixel text-[10px] flex items-center justify-center shadow-[1px_1px_0_#000] z-20">↺</span>`
         : '';
 
       btn.innerHTML = `
-        ${newTagHtml}
+        ${topBadgeHtml}
+        ${resetBadgeHtml}
         ${def.icon}
-        <span class="absolute -bottom-2.5 px-1.5 py-0.5 bg-[#080807] border border-[#36312b] font-yellow-legible text-xs leading-none ${isMax ? 'text-[#59b38c]' : 'text-[#fde047]'}" style="${def.accent && !isMax ? `color:${def.accent}` : ''}">
-          ${isMax ? 'MAX' : `${lvl}/${def.maxLevel}`}
+        <span class="absolute -bottom-2.5 px-1.5 py-0.5 bg-[#080807] border border-[#36312b] font-yellow-legible text-xs leading-none ${isMax ? 'text-[#59b38c]' : 'text-[#fde047]'}" style="${def.accent && !isMax && !isUnaffordableGray ? `color:${def.accent}` : ''}">
+          ${isMax ? 'MAX' : `${effLvl}/${def.maxLevel}`}
         </span>
       `;
 
@@ -3486,12 +3711,182 @@
         updateTreeTooltip(skillId);
       });
       btn.addEventListener('focus', () => updateTreeTooltip(skillId));
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', (e) => {
+        if (treeViewport.movedDuringGesture) {
+          e.preventDefault();
+          e.stopPropagation();
+          return;
+        }
+        if (e.target && e.target.dataset && e.target.dataset.resetSkill) {
+          e.stopPropagation();
+          refundOrDeselectSkill(skillId);
+          return;
+        }
         updateTreeTooltip(skillId);
-        purchaseSkill(skillId);
+        toggleSelectSkill(skillId);
+      });
+      btn.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        refundOrDeselectSkill(skillId);
       });
 
       return btn;
+    }
+
+    // Zoom con rotella del mouse, trascinamento e pinch-to-zoom touch nell'Albero delle Abilità
+    const treeWrapperEl = document.getElementById('tree-canvas-wrapper');
+    const btnResetTreeView = document.getElementById('btn-reset-tree-view');
+    if (btnResetTreeView) {
+      btnResetTreeView.addEventListener('click', (e) => {
+        e.stopPropagation();
+        audio.playMechanicalClick(1.0);
+        resetTreeViewport();
+      });
+    }
+
+    if (treeWrapperEl) {
+      treeWrapperEl.addEventListener('wheel', (e) => {
+        if (gameState.phase !== 'SKILL_TREE') return;
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 0.12 : -0.12;
+        treeViewport.scale = Math.max(0.42, Math.min(2.1, treeViewport.scale + delta));
+        applyTreeViewportTransform();
+      }, { passive: false });
+
+      // Gestione Mouse Desktop
+      treeWrapperEl.addEventListener('mousedown', (e) => {
+        if (gameState.phase !== 'SKILL_TREE') return;
+        if (e.target.closest('#btn-reset-tree-view')) return;
+        treeViewport.dragging = true;
+        treeViewport.movedDuringGesture = false;
+        treeViewport.startX = e.clientX;
+        treeViewport.startY = e.clientY;
+        treeViewport.lastPanX = treeViewport.panX;
+        treeViewport.lastPanY = treeViewport.panY;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!treeViewport.dragging || gameState.phase !== 'SKILL_TREE') return;
+        const dx = e.clientX - treeViewport.startX;
+        const dy = e.clientY - treeViewport.startY;
+        if (Math.hypot(dx, dy) > 6) {
+          treeViewport.movedDuringGesture = true;
+        }
+        treeViewport.panX = treeViewport.lastPanX + dx;
+        treeViewport.panY = treeViewport.lastPanY + dy;
+        applyTreeViewportTransform();
+      });
+
+      window.addEventListener('mouseup', () => {
+        treeViewport.dragging = false;
+        setTimeout(() => {
+          treeViewport.movedDuringGesture = false;
+        }, 40);
+      });
+
+      // Gestione Touch Mobile (1 dito per spostarsi, 2 dita per pinch-to-zoom + pan fluido)
+      treeWrapperEl.addEventListener('touchstart', (e) => {
+        if (gameState.phase !== 'SKILL_TREE') return;
+        if (e.target.closest('#btn-reset-tree-view')) return;
+
+        if (e.touches.length === 1) {
+          const t = e.touches[0];
+          treeViewport.pinching = false;
+          treeViewport.dragging = true;
+          treeViewport.movedDuringGesture = false;
+          treeViewport.startX = t.clientX;
+          treeViewport.startY = t.clientY;
+          treeViewport.lastPanX = treeViewport.panX;
+          treeViewport.lastPanY = treeViewport.panY;
+        } else if (e.touches.length >= 2) {
+          e.preventDefault();
+          const t1 = e.touches[0];
+          const t2 = e.touches[1];
+          treeViewport.dragging = false;
+          treeViewport.pinching = true;
+          treeViewport.movedDuringGesture = true;
+          treeViewport.pinchStartDist = Math.max(10, Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY));
+          treeViewport.pinchStartScale = treeViewport.scale;
+          treeViewport.pinchMidX = (t1.clientX + t2.clientX) * 0.5;
+          treeViewport.pinchMidY = (t1.clientY + t2.clientY) * 0.5;
+          treeViewport.pinchStartPanX = treeViewport.panX;
+          treeViewport.pinchStartPanY = treeViewport.panY;
+        }
+      }, { passive: false });
+
+      treeWrapperEl.addEventListener('touchmove', (e) => {
+        if (gameState.phase !== 'SKILL_TREE') return;
+        e.preventDefault();
+
+        if (e.touches.length === 1 && treeViewport.dragging && !treeViewport.pinching) {
+          const t = e.touches[0];
+          const dx = t.clientX - treeViewport.startX;
+          const dy = t.clientY - treeViewport.startY;
+          if (Math.hypot(dx, dy) > 8) {
+            treeViewport.movedDuringGesture = true;
+          }
+          treeViewport.panX = treeViewport.lastPanX + dx;
+          treeViewport.panY = treeViewport.lastPanY + dy;
+          applyTreeViewportTransform();
+        } else if (e.touches.length >= 2) {
+          const t1 = e.touches[0];
+          const t2 = e.touches[1];
+          const currDist = Math.max(10, Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY));
+          const currMidX = (t1.clientX + t2.clientX) * 0.5;
+          const currMidY = (t1.clientY + t2.clientY) * 0.5;
+
+          if (!treeViewport.pinching) {
+            treeViewport.pinching = true;
+            treeViewport.movedDuringGesture = true;
+            treeViewport.pinchStartDist = currDist;
+            treeViewport.pinchStartScale = treeViewport.scale;
+            treeViewport.pinchMidX = currMidX;
+            treeViewport.pinchMidY = currMidY;
+            treeViewport.pinchStartPanX = treeViewport.panX;
+            treeViewport.pinchStartPanY = treeViewport.panY;
+            return;
+          }
+
+          const zoomFactor = currDist / treeViewport.pinchStartDist;
+          const newScale = Math.max(0.42, Math.min(2.1, treeViewport.pinchStartScale * zoomFactor));
+          const actualRatio = newScale / treeViewport.pinchStartScale;
+
+          const rect = treeWrapperEl.getBoundingClientRect();
+          const centerX = rect.left + rect.width * 0.5;
+          const centerY = rect.top + rect.height * 0.5;
+
+          const relMidX = treeViewport.pinchMidX - centerX;
+          const relMidY = treeViewport.pinchMidY - centerY;
+
+          treeViewport.scale = newScale;
+          treeViewport.panX = (currMidX - treeViewport.pinchMidX) + relMidX - (relMidX - treeViewport.pinchStartPanX) * actualRatio;
+          treeViewport.panY = (currMidY - treeViewport.pinchMidY) + relMidY - (relMidY - treeViewport.pinchStartPanY) * actualRatio;
+          applyTreeViewportTransform();
+        }
+      }, { passive: false });
+
+      const endTreeTouch = (e) => {
+        if (gameState.phase !== 'SKILL_TREE') return;
+        if (e.touches.length === 1) {
+          // Passaggio fluido da 2 dita a 1 dito senza scatti
+          const t = e.touches[0];
+          treeViewport.pinching = false;
+          treeViewport.dragging = true;
+          treeViewport.startX = t.clientX;
+          treeViewport.startY = t.clientY;
+          treeViewport.lastPanX = treeViewport.panX;
+          treeViewport.lastPanY = treeViewport.panY;
+        } else if (e.touches.length === 0) {
+          treeViewport.dragging = false;
+          treeViewport.pinching = false;
+          setTimeout(() => {
+            treeViewport.movedDuringGesture = false;
+          }, 60);
+        }
+      };
+
+      treeWrapperEl.addEventListener('touchend', endTreeTouch, { passive: false });
+      treeWrapperEl.addEventListener('touchcancel', endTreeTouch, { passive: false });
     }
 
     function drawTreeConnections() {
@@ -3535,22 +3930,66 @@
         const targetDef = SKILL_DEFINITIONS[toId];
         const isCrownLink = targetDef?.currency === 'crown';
         const isMoneyLink = targetDef?.currency === 'money';
+        const toEffLvl = getEffectiveSkillLevel(toId);
         const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
         line.setAttribute('x1', x1);
         line.setAttribute('y1', y1);
         line.setAttribute('x2', x2);
         line.setAttribute('y2', y2);
-        line.setAttribute('stroke', (gameState.skills[toId] > 0 && targetDef?.accent) ? targetDef.accent : (isMoneyLink ? '#2a7a58' : (isCrownLink ? '#8c6b23' : '#4a4339')));
-        line.setAttribute('stroke-width', gameState.skills[toId] > 0 ? '3' : '2.5');
+        line.setAttribute('stroke', (toEffLvl > 0 && targetDef?.accent) ? targetDef.accent : (isMoneyLink ? '#2a7a58' : (isCrownLink ? '#8c6b23' : '#4a4339')));
+        line.setAttribute('stroke-width', toEffLvl > 0 ? '3' : '2.5');
         line.setAttribute('stroke-dasharray', (isCrownLink || isMoneyLink) ? '5 4' : '4 3');
         svg.appendChild(line);
       });
     }
 
+    function updateTreeActionButtons() {
+      const totals = getPendingTotals();
+      const confirmBtn = document.getElementById('btn-confirm-skills');
+      const resetSelBtn = document.getElementById('btn-reset-pending-skills');
+      const noMoreAffordable = !hasAnyAffordableVisibleSkill();
+
+      if (confirmBtn) {
+        if (totals.totalSelectedCount > 0) {
+          confirmBtn.classList.remove('hidden');
+          const spentParts = [];
+          if (totals.victorySpent > 0) spentParts.push(`${totals.victorySpent} PT`);
+          if (totals.moneySpent > 0) spentParts.push(`$${totals.moneySpent}`);
+          if (totals.crownsSpent > 0) spentParts.push(`${totals.crownsSpent} ◆`);
+          const spentSummary = spentParts.join(' · ');
+
+          if (noMoreAffordable) {
+            confirmBtn.textContent = `✓ CONFERMA TUTTI GLI ACQUISTI (${spentSummary})`;
+            confirmBtn.className = 'btn-blood px-4 py-2.5 font-yellow-legible text-xs sm:text-sm tracking-wider text-[#fde047] border-[#fde047] animate-pulse';
+          } else {
+            confirmBtn.textContent = `✓ CONFERMA SELEZIONE (${totals.totalSelectedCount} · ${spentSummary})`;
+            confirmBtn.className = 'btn-grit px-4 py-2.5 font-yellow-legible text-xs sm:text-sm tracking-wider text-[#59b38c] border-[#2a7a58] bg-[#0f1f18]';
+          }
+        } else {
+          confirmBtn.classList.add('hidden');
+        }
+      }
+
+      if (resetSelBtn) {
+        if (totals.totalSelectedCount > 0) {
+          resetSelBtn.classList.remove('hidden');
+        } else {
+          resetSelBtn.classList.add('hidden');
+        }
+      }
+    }
+
     function renderSkillTree() {
-      document.getElementById('tree-points-display').textContent = gameState.upgradePoints;
-      document.getElementById('tree-money-display').textContent = `$${gameState.money}`;
-      document.getElementById('tree-crowns-display').textContent = gameState.crowns;
+      const totals = getPendingTotals();
+      document.getElementById('tree-points-display').textContent = totals.victorySpent > 0
+        ? `${totals.availVictory} (-${totals.victorySpent})`
+        : `${gameState.upgradePoints}`;
+      document.getElementById('tree-money-display').textContent = totals.moneySpent > 0
+        ? `$${totals.availMoney} (-$${totals.moneySpent})`
+        : `$${gameState.money}`;
+      document.getElementById('tree-crowns-display').textContent = totals.crownsSpent > 0
+        ? `${totals.availCrowns} (-${totals.crownsSpent})`
+        : `${gameState.crowns}`;
 
       const container = document.getElementById('skill-tree-nodes');
       container.innerHTML = '';
@@ -3621,11 +4060,13 @@
         });
       }
 
+      updateTreeActionButtons();
       requestAnimationFrame(drawTreeConnections);
     }
 
     function openSkillTree(advanceAfter = true) {
       gameState.phase = 'SKILL_TREE';
+      clearPendingSkillSelections();
       audio.playCarriageReturn();
       document.getElementById('modal-round-summary').classList.add('hidden');
 
@@ -3669,8 +4110,8 @@
       const formattedStart = gameState.displayedTotalScore.toLocaleString('it-IT');
       const totalEl = document.getElementById('hud-total-score');
       if (totalEl) totalEl.textContent = formattedStart;
-      const mobTotalEl = document.getElementById('mobile-hud-total-score');
-      if (mobTotalEl) mobTotalEl.textContent = formattedStart;
+      const mobCardTotalEl = document.getElementById('mobile-card-total-score');
+      if (mobCardTotalEl) mobCardTotalEl.textContent = formattedStart;
 
       gameState.maxBallsPerRound = 1 + gameState.skills.extraBalls;
       gameState.ballsRemaining = gameState.maxBallsPerRound;
@@ -5819,13 +6260,41 @@
       openSkillTree(true);
     });
 
+    document.getElementById('btn-confirm-skills').addEventListener('click', () => {
+      confirmPendingSkills();
+    });
+
+    document.getElementById('btn-reset-pending-skills').addEventListener('click', () => {
+      clearPendingSkillSelections();
+      audio.playMechanicalClick(0.8);
+      renderSkillTree();
+    });
+
     document.getElementById('btn-open-tree-hud').addEventListener('click', () => {
       if (gameState.phase === 'PLAYING') {
         openSkillTree(false);
       }
     });
 
+    const btnOpenTreeMobile = document.getElementById('btn-open-tree-mobile');
+    if (btnOpenTreeMobile) {
+      btnOpenTreeMobile.addEventListener('click', () => {
+        if (gameState.phase === 'PLAYING') {
+          openSkillTree(false);
+        }
+      });
+    }
+
+    const btnMobileAudioBox = document.getElementById('btn-mobile-audio-box');
+    if (btnMobileAudioBox) {
+      btnMobileAudioBox.addEventListener('click', openAudioSettings);
+    }
+
     document.getElementById('btn-next-round').addEventListener('click', (e) => {
+      const totals = getPendingTotals();
+      if (totals.totalSelectedCount > 0) {
+        confirmPendingSkills();
+      }
       const mode = e.currentTarget.dataset.mode;
       document.getElementById('modal-skill-tree').classList.add('hidden');
       audio.playCarriageReturn();
@@ -5847,41 +6316,14 @@
     document.getElementById('btn-toggle-sound').addEventListener('click', (e) => {
       audio.init();
       const muted = audio.toggleMute();
-      e.target.textContent = muted ? 'AUDIO: OFF' : 'AUDIO: ON';
+      const label = muted ? 'AUDIO: OFF' : 'AUDIO: ON';
+      e.target.textContent = label;
+      const mobAudioLabel = document.getElementById('mobile-audio-status-label');
+      if (mobAudioLabel) {
+        mobAudioLabel.textContent = label;
+        mobAudioLabel.style.color = muted ? '#ef4444' : '#fde047';
+      }
     });
-
-    // Zoom con rotella del mouse e trascinamento nell'Albero delle Abilità
-    const treeWrapperEl = document.getElementById('tree-canvas-wrapper');
-    if (treeWrapperEl) {
-      treeWrapperEl.addEventListener('wheel', (e) => {
-        if (gameState.phase !== 'SKILL_TREE') return;
-        e.preventDefault();
-        const delta = e.deltaY < 0 ? 0.12 : -0.12;
-        treeViewport.scale = Math.max(0.45, Math.min(1.85, treeViewport.scale + delta));
-        applyTreeViewportTransform();
-      }, { passive: false });
-
-      treeWrapperEl.addEventListener('pointerdown', (e) => {
-        if (gameState.phase !== 'SKILL_TREE') return;
-        if (e.target.closest('button')) return;
-        treeViewport.dragging = true;
-        treeViewport.startX = e.clientX;
-        treeViewport.startY = e.clientY;
-        treeViewport.lastPanX = treeViewport.panX;
-        treeViewport.lastPanY = treeViewport.panY;
-      });
-
-      window.addEventListener('pointermove', (e) => {
-        if (!treeViewport.dragging || gameState.phase !== 'SKILL_TREE') return;
-        treeViewport.panX = treeViewport.lastPanX + (e.clientX - treeViewport.startX);
-        treeViewport.panY = treeViewport.lastPanY + (e.clientY - treeViewport.startY);
-        applyTreeViewportTransform();
-      });
-
-      window.addEventListener('pointerup', () => {
-        treeViewport.dragging = false;
-      });
-    }
 
     window.addEventListener('resize', () => {
       if (gameState.phase === 'SKILL_TREE') {
