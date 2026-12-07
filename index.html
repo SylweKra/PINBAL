@@ -1787,19 +1787,19 @@
      * Sistema interno di probabilità casuale e cooldown temporali per le abilità attive
      */
     const SKILL_PROCS = {
-      greenMultiball:     { chances: [0, 0.42, 0.68], cooldown: 14 },
-      giantGreenBall:     { chances: [0, 0.36, 0.60], cooldown: 16 },
-      bumperPower:        { chances: [0, 0.35, 0.52, 0.70], cooldown: 1.5 },
-      slingshotOverdrive: { chances: [0, 0.35, 0.50, 0.68], cooldown: 1.8 },
-      flipperFrenzy:      { chances: [0, 0.30, 0.48, 0.65], cooldown: 2.2 },
-      rampMastery:        { chances: [0, 0.45, 0.65, 0.85], cooldown: 4.0 },
-      tunnelEcho:         { chances: [0, 0.45, 0.65, 0.85], cooldown: 4.0 },
-      pelletSynergy:      { chances: [0, 0.45, 0.70], cooldown: 3.5 },
-      goldenMultiplier:   { chances: [0, 0.45, 0.70], cooldown: 3.0 },
-      multiballEcho:      { chances: [0, 0.40, 0.65], cooldown: 8.0 },
-      chainSpark:         { chances: [0, 0.30, 0.48, 0.65], cooldown: 2.5 },
-      dragonBreath:       { chances: [0, 0.35, 0.55], cooldown: 6.0 },
-      cosmicOrbit:        { chances: [0, 0.40, 0.65], cooldown: 5.0 }
+      greenMultiball:     { chances: [0, 0.55, 0.80], cooldown: 10 },
+      giantGreenBall:     { chances: [0, 0.50, 0.75], cooldown: 12 },
+      bumperPower:        { chances: [0, 0.50, 0.70, 0.90], cooldown: 0.7 },
+      slingshotOverdrive: { chances: [0, 0.55, 0.75, 0.95], cooldown: 0.8 },
+      flipperFrenzy:      { chances: [0, 0.65, 0.85, 1.00], cooldown: 0.7 },
+      rampMastery:        { chances: [0, 0.75, 0.90, 1.00], cooldown: 1.5 },
+      tunnelEcho:         { chances: [0, 0.75, 0.90, 1.00], cooldown: 1.5 },
+      pelletSynergy:      { chances: [0, 1.00, 1.00], cooldown: 0.4 },
+      goldenMultiplier:   { chances: [0, 0.70, 0.95], cooldown: 0.8 },
+      multiballEcho:      { chances: [0, 0.65, 0.90], cooldown: 3.5 },
+      chainSpark:         { chances: [0, 0.45, 0.65, 0.85], cooldown: 1.2 },
+      dragonBreath:       { chances: [0, 0.45, 0.70], cooldown: 3.5 },
+      cosmicOrbit:        { chances: [0, 0.60, 0.85], cooldown: 1.5 }
     };
 
     function tryTriggerSkill(skillId) {
@@ -4728,7 +4728,9 @@
 
             const armDist = cp.t * f.length;
             const swingSpeed = Math.abs(f.angularVel) * armDist;
-            const isActiveHit = (f.side === 'left' && f.angularVel < -1.5) || (f.side === 'right' && f.angularVel > 1.5);
+            const isMovingUp = (f.side === 'left' && f.angularVel < -0.5) || (f.side === 'right' && f.angularVel > 0.5);
+            const isHeldAtTop = f.pressed && Math.abs(f.angle - f.activeAngle) < 0.14;
+            const isActiveHit = isMovingUp || isHeldAtTop;
 
             const vn = ball.vx * nx + ball.vy * ny;
             if (vn < 0) {
