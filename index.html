@@ -677,9 +677,18 @@
       </div>
     </div>
 
-    <div id="tree-canvas-wrapper" class="relative flex-1 w-full overflow-y-auto flex flex-col items-center justify-center p-4">
-      <svg id="tree-connections-svg" class="pointer-events-none absolute inset-0 w-full h-full"></svg>
-      <div id="skill-tree-nodes" class="relative z-10 w-full flex flex-col items-center gap-6 py-4"></div>
+    <div id="tree-canvas-wrapper" class="relative flex-1 w-full overflow-hidden flex items-center justify-center p-4 cursor-grab active:cursor-grabbing select-none">
+      <div id="tree-zoom-stage" class="relative flex flex-col items-center justify-center origin-center transition-transform duration-75">
+        <svg id="tree-connections-svg" class="pointer-events-none absolute inset-0 w-full h-full"></svg>
+        <div id="skill-tree-nodes" class="relative z-10 flex flex-col items-center gap-6 p-6"></div>
+      </div>
+
+      <!-- Piccola legenda comandi zoom/spostamento in basso a destra -->
+      <div class="pointer-events-none absolute bottom-2.5 right-3 z-20 bg-[#0b0a09]/90 border border-[#36312b] px-2.5 py-1.5 font-pixel text-[10px] text-[#9e9587] flex items-center gap-2.5 shadow-[2px_2px_0_#000]">
+        <span>🖱️ ROTELLA: ZOOM (<span id="tree-zoom-label" class="text-[#fde047]">100%</span>)</span>
+        <span>•</span>
+        <span>TRASCINA: MUOVI</span>
+      </div>
     </div>
 
     <div id="tree-tooltip" class="w-full bg-[#11100f] border-t-2 border-[#36312b] px-4 py-3.5 text-center shrink-0">
@@ -2700,54 +2709,125 @@
      * =========================================================================
      */
     const newlyDiscoveredSkills = new Set();
+    let runVictoryTree = null;
+
+    // Stato pan & zoom della costellazione delle abilità
+    const treeViewport = {
+      scale: 1,
+      panX: 0,
+      panY: 0,
+      dragging: false,
+      startX: 0,
+      startY: 0,
+      lastPanX: 0,
+      lastPanY: 0
+    };
+
+    function applyTreeViewportTransform() {
+      const stage = document.getElementById('tree-zoom-stage');
+      const zoomLabel = document.getElementById('tree-zoom-label');
+      if (stage) {
+        stage.style.transform = `translate(${Math.round(treeViewport.panX)}px, ${Math.round(treeViewport.panY)}px) scale(${treeViewport.scale.toFixed(2)})`;
+      }
+      if (zoomLabel) {
+        zoomLabel.textContent = `${Math.round(treeViewport.scale * 100)}%`;
+      }
+    }
+
+    function resetTreeViewport() {
+      treeViewport.scale = 1;
+      treeViewport.panX = 0;
+      treeViewport.panY = 0;
+      treeViewport.dragging = false;
+      applyTreeViewportTransform();
+    }
+
+    function generateRandomizedVictoryTree() {
+      const allVictoryPool = [
+        'densePellets', 'rustedMint', 'slingshotOverdrive',
+        'pelletSynergy', 'tunnelEcho', 'goldMagnet', 'rampMastery', 'pocketInterest',
+        'goldenMultiplier', 'bumperPower', 'flipperFrenzy',
+        'comboGears', 'chainSpark', 'ballSaver', 'skipBoss', 'hotCore'
+      ];
+
+      // Mescolamento Fisher-Yates completo dell'intero pool
+      for (let i = allVictoryPool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [allVictoryPool[i], allVictoryPool[j]] = [allVictoryPool[j], allVictoryPool[i]];
+      }
+
+      // Struttura rami variabile ad ogni run (es. 3 -> 4 -> 5 -> 4 oppure 2 -> 4 -> 5 -> 5)
+      const branchLayouts = [
+        [3, 4, 5, 4],
+        [2, 4, 5, 5],
+        [3, 5, 4, 4],
+        [2, 5, 5, 4]
+      ];
+      const chosenLayout = branchLayouts[Math.floor(Math.random() * branchLayouts.length)];
+
+      const tiers = [['extraBalls']];
+      let cursor = 0;
+      chosenLayout.forEach((count) => {
+        tiers.push(allVictoryPool.slice(cursor, cursor + count));
+        cursor += count;
+      });
+      if (cursor < allVictoryPool.length) {
+        tiers[tiers.length - 1].push(...allVictoryPool.slice(cursor));
+      }
+
+      const parents = {};
+      const edges = [];
+
+      // La radice fissa è sempre extraBalls, che sblocca il primo ventaglio casuale
+      tiers[1].forEach((id) => {
+        parents[id] = ['extraBalls'];
+        edges.push(['extraBalls', id]);
+      });
+
+      // Collega ogni livello successivo a genitori casuali del livello precedente
+      for (let t = 2; t < tiers.length; t++) {
+        const prevTier = tiers[t - 1];
+        const currTier = tiers[t];
+
+        currTier.forEach((childId, idx) => {
+          const p1 = prevTier[Math.floor(Math.random() * prevTier.length)];
+          parents[childId] = [p1];
+          edges.push([p1, childId]);
+
+          if (prevTier.length > 1 && Math.random() < 0.35) {
+            const p2 = prevTier[(idx + 1) % prevTier.length];
+            if (p2 !== p1) {
+              parents[childId].push(p2);
+              edges.push([p2, childId]);
+            }
+          }
+        });
+      }
+
+      runVictoryTree = { tiers, parents, edges };
+    }
+
+    function ensureVictoryTree() {
+      if (!runVictoryTree) {
+        generateRandomizedVictoryTree();
+      }
+      return runVictoryTree;
+    }
 
     function isSkillVisible(skillId) {
       const s = gameState.skills;
+      const vTree = ensureVictoryTree();
+
+      if (skillId === 'extraBalls') {
+        return true;
+      }
+
+      if (vTree.parents[skillId]) {
+        return vTree.parents[skillId].some((parentId) => (s[parentId] || 0) >= 1);
+      }
 
       switch (skillId) {
-        // TIER 0 (Radice iniziale: la pallina in più è la prima abilità sbloccabile)
-        case 'extraBalls':
-          return true;
-
-        // TIER 1 (Primi rami sbloccati dopo la prima pallina extra)
-        case 'densePellets':
-        case 'rustedMint':
-        case 'slingshotOverdrive':
-          return s.extraBalls >= 1;
-
-        // TIER 2 (Rami intermedi)
-        case 'pelletSynergy':
-          return s.densePellets >= 1;
-        case 'goldMagnet':
-          return s.rustedMint >= 1;
-        case 'pocketInterest':
-          return s.slingshotOverdrive >= 1;
-        case 'tunnelEcho':
-          return s.densePellets >= 1 || s.extraBalls >= 2;
-        case 'rampMastery':
-          return s.slingshotOverdrive >= 1 || s.extraBalls >= 2;
-
-        // TIER 3 (Potenziamenti meccanici e combo)
-        case 'goldenMultiplier':
-          return s.goldMagnet >= 1 || s.pelletSynergy >= 1;
-        case 'bumperPower':
-          return s.tunnelEcho >= 1 || s.densePellets >= 2;
-        case 'flipperFrenzy':
-          return s.rampMastery >= 1 || s.pocketInterest >= 1;
-
-        // TIER 4 (Abilità avanzate ad alto impatto)
-        case 'comboGears':
-          return s.rampMastery >= 1 || s.tunnelEcho >= 1;
-        case 'chainSpark':
-          return s.bumperPower >= 1;
-        case 'ballSaver':
-          return s.flipperFrenzy >= 1 || s.extraBalls >= 2;
-        case 'skipBoss':
-          return s.goldenMultiplier >= 1 && s.pocketInterest >= 1;
-        case 'hotCore':
-          return s.comboGears >= 1 || s.chainSpark >= 1;
-
-        // TIER 5 (Reliquie del Sigillo - Ondata 1 & 2)
+        // Reliquie del Sigillo
         case 'greenOrbsUnlock':
         case 'royalMultiplier':
           return gameState.crowns > 0 || s.greenOrbsUnlock > 0 || s.royalMultiplier > 0;
@@ -2757,8 +2837,6 @@
         case 'luckyBallCrown':
         case 'multiballEcho':
           return s.royalMultiplier >= 1 || s.greenOrbsUnlock >= 1;
-
-        // TIER 6 (Reliquie del Sigillo - Ondata 3: poteri finali più forti)
         case 'giantGreenBall':
         case 'cosmicOrbit':
           return s.greenMultiball >= 1;
@@ -2767,7 +2845,7 @@
         case 'phoenixRebirth':
           return s.multiballEcho >= 1;
 
-        // EMPORIO CLANDESTINO (Acquistabili con Soldi $)
+        // Emporio Clandestino (Acquistabili con Soldi $)
         case 'extraBumpers':
         case 'undeadResurrection':
           return true;
@@ -2921,34 +2999,16 @@
 
     function drawTreeConnections() {
       const svg = document.getElementById('tree-connections-svg');
-      const wrapper = document.getElementById('tree-canvas-wrapper');
-      if (!svg || !wrapper) return;
+      const stage = document.getElementById('tree-zoom-stage');
+      if (!svg || !stage) return;
 
-      const wrapRect = wrapper.getBoundingClientRect();
+      const stageRect = stage.getBoundingClientRect();
+      const invScale = 1 / Math.max(0.2, treeViewport.scale);
       svg.innerHTML = '';
 
+      const vTree = ensureVictoryTree();
       const pairs = [
-        ['extraBalls', 'densePellets'],
-        ['extraBalls', 'rustedMint'],
-        ['extraBalls', 'slingshotOverdrive'],
-        ['densePellets', 'pelletSynergy'],
-        ['densePellets', 'tunnelEcho'],
-        ['rustedMint', 'goldMagnet'],
-        ['slingshotOverdrive', 'pocketInterest'],
-        ['slingshotOverdrive', 'rampMastery'],
-        ['goldMagnet', 'goldenMultiplier'],
-        ['pelletSynergy', 'goldenMultiplier'],
-        ['tunnelEcho', 'bumperPower'],
-        ['rampMastery', 'flipperFrenzy'],
-        ['pocketInterest', 'flipperFrenzy'],
-        ['rampMastery', 'comboGears'],
-        ['tunnelEcho', 'comboGears'],
-        ['bumperPower', 'chainSpark'],
-        ['flipperFrenzy', 'ballSaver'],
-        ['goldenMultiplier', 'skipBoss'],
-        ['pocketInterest', 'skipBoss'],
-        ['comboGears', 'hotCore'],
-        ['chainSpark', 'hotCore'],
+        ...vTree.edges,
         ['greenOrbsUnlock', 'greenPowerMastery'],
         ['greenOrbsUnlock', 'greenMultiball'],
         ['royalMultiplier', 'luckyBallCrown'],
@@ -2963,17 +3023,17 @@
 
       pairs.forEach(([fromId, toId]) => {
         if (!isSkillVisible(fromId) || !isSkillVisible(toId)) return;
-        const fromEl = wrapper.querySelector(`[data-skill-id="${fromId}"]`);
-        const toEl = wrapper.querySelector(`[data-skill-id="${toId}"]`);
+        const fromEl = stage.querySelector(`[data-skill-id="${fromId}"]`);
+        const toEl = stage.querySelector(`[data-skill-id="${toId}"]`);
         if (!fromEl || !toEl) return;
 
         const r1 = fromEl.getBoundingClientRect();
         const r2 = toEl.getBoundingClientRect();
 
-        const x1 = r1.left + r1.width / 2 - wrapRect.left;
-        const y1 = r1.top + r1.height / 2 - wrapRect.top + wrapper.scrollTop;
-        const x2 = r2.left + r2.width / 2 - wrapRect.left;
-        const y2 = r2.top + r2.height / 2 - wrapRect.top + wrapper.scrollTop;
+        const x1 = (r1.left + r1.width / 2 - stageRect.left) * invScale;
+        const y1 = (r1.top + r1.height / 2 - stageRect.top) * invScale;
+        const x2 = (r2.left + r2.width / 2 - stageRect.left) * invScale;
+        const y2 = (r2.top + r2.height / 2 - stageRect.top) * invScale;
 
         const targetDef = SKILL_DEFINITIONS[toId];
         const isCrownLink = targetDef?.currency === 'crown';
@@ -2998,13 +3058,8 @@
       const container = document.getElementById('skill-tree-nodes');
       container.innerHTML = '';
 
-      const victoryTiers = [
-        ['extraBalls'],
-        ['densePellets', 'rustedMint', 'slingshotOverdrive'],
-        ['pelletSynergy', 'tunnelEcho', 'goldMagnet', 'rampMastery', 'pocketInterest'],
-        ['goldenMultiplier', 'bumperPower', 'flipperFrenzy'],
-        ['comboGears', 'chainSpark', 'ballSaver', 'skipBoss', 'hotCore']
-      ];
+      const vTree = ensureVictoryTree();
+      const victoryTiers = vTree.tiers;
 
       victoryTiers.forEach((tierIds, idx) => {
         const visibleIds = tierIds.filter((id) => isSkillVisible(id));
@@ -3095,9 +3150,11 @@
       }
 
       renderSkillTree();
+      resetTreeViewport();
       const firstVisible = Object.keys(SKILL_DEFINITIONS).find((id) => isSkillVisible(id)) || 'extraBalls';
       updateTreeTooltip(firstVisible);
       document.getElementById('modal-skill-tree').classList.remove('hidden');
+      requestAnimationFrame(drawTreeConnections);
     }
 
     /**
@@ -3304,6 +3361,7 @@
       Object.keys(gameState.skills).forEach((k) => {
         gameState.skills[k] = 0;
       });
+      generateRandomizedVictoryTree();
 
       document.getElementById('modal-overlay').classList.add('hidden');
       document.getElementById('modal-round-summary').classList.add('hidden');
@@ -5118,6 +5176,39 @@
       const muted = audio.toggleMute();
       e.target.textContent = muted ? 'AUDIO: OFF' : 'AUDIO: ON';
     });
+
+    // Zoom con rotella del mouse e trascinamento nell'Albero delle Abilità
+    const treeWrapperEl = document.getElementById('tree-canvas-wrapper');
+    if (treeWrapperEl) {
+      treeWrapperEl.addEventListener('wheel', (e) => {
+        if (gameState.phase !== 'SKILL_TREE') return;
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 0.12 : -0.12;
+        treeViewport.scale = Math.max(0.45, Math.min(1.85, treeViewport.scale + delta));
+        applyTreeViewportTransform();
+      }, { passive: false });
+
+      treeWrapperEl.addEventListener('pointerdown', (e) => {
+        if (gameState.phase !== 'SKILL_TREE') return;
+        if (e.target.closest('button')) return;
+        treeViewport.dragging = true;
+        treeViewport.startX = e.clientX;
+        treeViewport.startY = e.clientY;
+        treeViewport.lastPanX = treeViewport.panX;
+        treeViewport.lastPanY = treeViewport.panY;
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!treeViewport.dragging || gameState.phase !== 'SKILL_TREE') return;
+        treeViewport.panX = treeViewport.lastPanX + (e.clientX - treeViewport.startX);
+        treeViewport.panY = treeViewport.lastPanY + (e.clientY - treeViewport.startY);
+        applyTreeViewportTransform();
+      });
+
+      window.addEventListener('pointerup', () => {
+        treeViewport.dragging = false;
+      });
+    }
 
     window.addEventListener('resize', () => {
       if (gameState.phase === 'SKILL_TREE') {
