@@ -24,6 +24,10 @@
       user-select: none;
       -webkit-user-select: none;
       -webkit-touch-callout: none;
+    }
+
+    canvas,
+    svg {
       image-rendering: pixelated;
     }
 
@@ -254,14 +258,16 @@
     /* Ingrandimento dinamico dei numeri */
     .score-num-dynamic {
       display: inline-block;
-      transform-origin: center right;
+      transform-origin: center center;
       transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s ease, text-shadow 0.18s ease;
+      will-change: transform;
     }
 
     .mult-num-dynamic {
       display: inline-block;
-      transform-origin: center left;
+      transform-origin: center center;
       transition: transform 0.13s cubic-bezier(0.18, 1.4, 0.32, 1), color 0.18s ease, text-shadow 0.18s ease;
+      will-change: transform;
     }
 
     @keyframes deltaRise {
@@ -337,6 +343,94 @@
     }
     .boss-table-glow {
       animation: tableCrimsonAura 2.2s infinite ease-in-out;
+    }
+
+    /* Schianto esplosivo del Boss Finale sul tavolo con crepa e vibrazione */
+    @keyframes bossSlamImpact {
+      0% {
+        opacity: 0;
+        transform: scale(2.45) translateY(-90px) rotate(-5deg);
+        filter: brightness(2.8);
+      }
+      14% {
+        opacity: 1;
+        transform: scale(0.92) translateY(8px) rotate(1.5deg);
+        filter: brightness(1.9);
+      }
+      24% {
+        transform: scale(1.04) translate(-9px, -6px) rotate(-1.8deg);
+      }
+      34% {
+        transform: scale(0.99) translate(8px, 5px) rotate(1.4deg);
+      }
+      45% {
+        transform: scale(1.02) translate(-5px, 3px) rotate(-0.8deg);
+      }
+      60% {
+        transform: scale(1) translate(3px, -2px) rotate(0.4deg);
+        filter: brightness(1);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translate(0, 0) rotate(0deg);
+        filter: brightness(1);
+      }
+    }
+    .boss-slam-card {
+      animation: bossSlamImpact 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes screenCrackFlash {
+      0% { opacity: 0; transform: scale(1.2); }
+      15% { opacity: 1; transform: scale(1); }
+      75% { opacity: 0.92; transform: scale(1); }
+      100% { opacity: 0; transform: scale(1.03); }
+    }
+    .boss-crack-overlay {
+      animation: screenCrackFlash 2.35s ease-out forwards;
+    }
+
+    /* Rettangoli sbattuti e appiccicati uno dopo l'altro sul riquadro del Boss Finale */
+    @keyframes stickerSlamAttach {
+      0% {
+        opacity: 0;
+        transform: scale(1.75) translate(26px, -22px) rotate(6deg);
+        filter: brightness(2.4);
+      }
+      55% {
+        opacity: 1;
+        transform: scale(0.95) translate(-3px, 3px) rotate(-1.5deg);
+        filter: brightness(1.35);
+      }
+      78% {
+        transform: scale(1.03) translate(2px, -1px) rotate(0.7deg);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translate(0, 0) rotate(0deg);
+        filter: brightness(1);
+      }
+    }
+
+    .boss-sticker-slam {
+      opacity: 0;
+      animation: stickerSlamAttach 0.34s cubic-bezier(0.18, 1, 0.3, 1) forwards;
+    }
+
+    .boss-sticker-delay-1 {
+      animation-delay: 0.24s;
+    }
+
+    .boss-sticker-delay-2 {
+      animation-delay: 0.48s;
+    }
+
+    .boss-sticker-delay-3 {
+      animation-delay: 0.72s;
+    }
+
+    .boss-sticker-delay-4 {
+      animation-delay: 0.96s;
     }
 
     /* Evidenziazione Tutorial Interattivo */
@@ -898,6 +992,80 @@
   </div>
 
   <!-- ===================================================================== -->
+  <!-- PRESENTAZIONE ESPLOSIVA BOSS FINALE (SCHIANTO + CREPA + CHITARRE)     -->
+  <!-- ===================================================================== -->
+  <div id="modal-final-boss-intro" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4 overflow-hidden select-none">
+    <!-- Crepa esplosiva sullo sfondo -->
+    <svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" class="boss-crack-overlay pointer-events-none fixed inset-0 w-full h-full opacity-95">
+      <defs>
+        <radialGradient id="crackGlowGrad" cx="50%" cy="50%" r="48%">
+          <stop offset="0%" stop-color="#ef4444" stop-opacity="0.45"/>
+          <stop offset="55%" stop-color="#7f1d1d" stop-opacity="0.16"/>
+          <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <rect width="1000" height="1000" fill="url(#crackGlowGrad)"/>
+      <g stroke="#050505" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <path d="M500 500 L420 390 L270 310 L90 140 L-10 40"/>
+        <path d="M500 500 L615 375 L765 260 L920 95 L1015 10"/>
+        <path d="M500 500 L385 620 L230 740 L75 910 L-15 1010"/>
+        <path d="M500 500 L625 635 L780 770 L945 925 L1020 1005"/>
+        <path d="M500 500 L330 485 L155 520 L-15 495"/>
+        <path d="M500 500 L685 510 L865 470 L1015 515"/>
+        <path d="M500 500 L485 295 L525 120 L495 -15"/>
+        <path d="M500 500 L515 720 L475 885 L510 1015"/>
+      </g>
+      <g stroke="#ff5252" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <path d="M500 500 L420 390 L270 310 L90 140 L-10 40"/>
+        <path d="M500 500 L615 375 L765 260 L920 95 L1015 10"/>
+        <path d="M500 500 L385 620 L230 740 L75 910 L-15 1010"/>
+        <path d="M500 500 L625 635 L780 770 L945 925 L1020 1005"/>
+        <path d="M500 500 L330 485 L155 520 L-15 495"/>
+        <path d="M500 500 L685 510 L865 470 L1015 515"/>
+        <path d="M500 500 L485 295 L525 120 L495 -15"/>
+        <path d="M500 500 L515 720 L475 885 L510 1015"/>
+        <path d="M270 310 L215 205 M765 260 L835 345 M230 740 L165 845 M780 770 L860 685"/>
+      </g>
+    </svg>
+
+    <div id="final-boss-intro-card" class="boss-slam-card relative z-10 w-full max-w-lg bg-[#120707] border-4 border-[#ef4444] shadow-[0_0_55px_rgba(220,38,38,0.75),8px_8px_0_#000] p-6 text-center">
+      <div id="fbi-sticker-ante" class="boss-sticker-slam boss-sticker-delay-1 inline-block px-3 py-1 bg-[#2b0909] border-2 border-[#f87171] shadow-[3px_3px_0_#000] font-pixel text-xs sm:text-sm text-[#fca5a5] tracking-widest mb-2">
+        ⚡ <span id="fbi-ante-label">ANTE I</span> · BOSS FINALE III ⚡
+      </div>
+
+      <div id="fbi-sticker-riff" class="boss-sticker-slam boss-sticker-delay-1 font-arcade font-bold text-2xl sm:text-3xl text-[#fde047] tracking-[0.18em] drop-shadow-[3px_3px_0_#000] mb-1">
+        TARRAAAM!!
+      </div>
+
+      <div id="fbi-sticker-name" class="boss-sticker-slam boss-sticker-delay-2 bg-[#1e0808] border-2 border-[#dc2626] shadow-[4px_4px_0_#000] px-3 py-2 mb-4">
+        <h2 id="fbi-boss-name" class="font-pixel font-bold text-xl sm:text-3xl text-[#ffffff] drop-shadow-[0_0_14px_rgba(239,68,68,0.95)]">
+          IL BOIA DELLA SALA
+        </h2>
+      </div>
+
+      <div id="fbi-sticker-target" class="boss-sticker-slam boss-sticker-delay-3 bg-[#090404] border-2 border-[#ef4444] shadow-[4px_4px_0_#000] p-3.5 mb-4 flex flex-col gap-2">
+        <div class="font-pixel text-[11px] text-[#fca5a5] tracking-wider">PUNTEGGIO DA BATTERE</div>
+        <div id="fbi-target-score" class="font-pixel font-bold text-2xl sm:text-4xl text-[#ff4747] drop-shadow-[0_0_12px_rgba(239,68,68,0.7)]">
+          3,000
+        </div>
+      </div>
+
+      <div id="fbi-curse-box" class="boss-sticker-slam boss-sticker-delay-4 bg-[#1d0909] border-2 border-[#dc2626] shadow-[4px_4px_0_#000] p-3.5 mb-5 text-left">
+        <div class="font-pixel text-xs text-[#fde047] tracking-wider mb-1">
+          ☠ MALUS ATTIVO: <span id="fbi-curse-name" class="text-[#ff6b6b]">TUNNEL MALEDETTO</span>
+        </div>
+        <div id="fbi-curse-desc" class="text-sm sm:text-base text-[#f3d5d5] leading-snug">
+          Entrare nel tunnel sotterraneo dimezza i Punti attuali!
+        </div>
+      </div>
+
+      <button id="btn-start-final-boss" type="button" class="boss-sticker-slam boss-sticker-delay-4 btn-blood w-full py-3.5 font-arcade font-bold text-sm sm:text-base tracking-widest text-[#fde047] border-[#ef4444]">
+        ⚔ AFFRONTA IL BOSS FINALE ▶
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
   <!-- OVERLAY TUTORIAL GUIDATO PER NUOVI GIOCATORI                          -->
   <!-- ===================================================================== -->
   <div id="tutorial-overlay" class="hidden fixed inset-0 z-[60] pointer-events-auto">
@@ -1130,6 +1298,13 @@
         });
       }
 
+      playUpgrade() {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, idx) => {
+          setTimeout(() => this.playTone(n, 'triangle', 0.14, 0.08, null, 'sfx'), idx * 55);
+        });
+      }
+
       playBallExplosion() {
         this.playTone(135, 'sawtooth', 0.45, 0.14, 28, 'sfx');
         this.playTone(95, 'square', 0.38, 0.12, 22, 'sfx');
@@ -1137,9 +1312,112 @@
         setTimeout(() => this.playTone(880, 'sine', 0.28, 0.07, 1320, 'sfx'), 110);
       }
 
-      playUpgrade() {
-        this.playTone(523.25, 'triangle', 0.11, 0.065, null, 'sfx');
-        setTimeout(() => this.playTone(659.25, 'triangle', 0.16, 0.065, null, 'sfx'), 80);
+      playHeavyBassHit(freq = 65.41) {
+        if (this.muted || this.pausedMute || !this.ctx) return;
+        const finalVol = 0.24 * this.masterVolume * this.sfxVolume;
+        if (finalVol <= 0.0001) return;
+
+        try {
+          const now = this.ctx.currentTime;
+
+          // Sub-bass profondo con drop d'attacco
+          const subOsc = this.ctx.createOscillator();
+          const subGain = this.ctx.createGain();
+          subOsc.type = 'sine';
+          subOsc.frequency.setValueAtTime(freq * 1.45, now);
+          subOsc.frequency.exponentialRampToValueAtTime(freq, now + 0.055);
+          subOsc.frequency.exponentialRampToValueAtTime(Math.max(24, freq * 0.52), now + 0.34);
+
+          subGain.gain.setValueAtTime(0.001, now);
+          subGain.gain.linearRampToValueAtTime(finalVol * 1.25, now + 0.012);
+          subGain.gain.exponentialRampToValueAtTime(0.0005, now + 0.36);
+
+          subOsc.connect(subGain);
+          subGain.connect(this.ctx.destination);
+          subOsc.start(now);
+          subOsc.stop(now + 0.37);
+
+          // Corpo basso distorto/ringhioso (sawtooth + triangle ottava sotto)
+          const gritOsc = this.ctx.createOscillator();
+          const gritGain = this.ctx.createGain();
+          gritOsc.type = 'sawtooth';
+          gritOsc.frequency.setValueAtTime(freq, now);
+          gritOsc.frequency.exponentialRampToValueAtTime(Math.max(26, freq * 0.72), now + 0.26);
+
+          gritGain.gain.setValueAtTime(0.001, now);
+          gritGain.gain.linearRampToValueAtTime(finalVol * 0.75, now + 0.01);
+          gritGain.gain.exponentialRampToValueAtTime(0.0005, now + 0.28);
+
+          gritOsc.connect(gritGain);
+          gritGain.connect(this.ctx.destination);
+          gritOsc.start(now);
+          gritOsc.stop(now + 0.29);
+        } catch (e) {}
+      }
+
+      playFinalBossGuitarRiff() {
+        if (this.muted || this.pausedMute || !this.ctx) return;
+        const finalVol = 0.16 * this.masterVolume * this.sfxVolume;
+        if (finalVol <= 0.0001) return;
+
+        try {
+          const now = this.ctx.currentTime;
+
+          // Schianto iniziale di impatto / tom basso
+          const slamOsc = this.ctx.createOscillator();
+          const slamGain = this.ctx.createGain();
+          slamOsc.type = 'sawtooth';
+          slamOsc.frequency.setValueAtTime(165, now);
+          slamOsc.frequency.exponentialRampToValueAtTime(34, now + 0.35);
+          slamGain.gain.setValueAtTime(finalVol * 1.15, now);
+          slamGain.gain.exponentialRampToValueAtTime(0.0005, now + 0.38);
+          slamOsc.connect(slamGain);
+          slamGain.connect(this.ctx.destination);
+          slamOsc.start(now);
+          slamOsc.stop(now + 0.39);
+
+          // Power-chord / riff "TARRAAAM" di chitarre distorte (Mi5 -> Fa5 -> Sol5 -> La5)
+          const chordGroups = [
+            { t: 0.02, dur: 0.22, notes: [82.41, 123.47, 164.81, 246.94] },
+            { t: 0.24, dur: 0.22, notes: [87.31, 130.81, 174.61, 261.63] },
+            { t: 0.48, dur: 0.24, notes: [98.00, 146.83, 196.00, 293.66] },
+            { t: 0.72, dur: 0.24, notes: [103.83, 155.56, 207.65, 311.13] },
+            { t: 0.96, dur: 1.05, notes: [110.00, 164.81, 220.00, 329.63, 440.00] }
+          ];
+
+          chordGroups.forEach((grp) => {
+            grp.notes.forEach((freq, idx) => {
+              const osc = this.ctx.createOscillator();
+              const osc2 = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+
+              osc.type = 'sawtooth';
+              osc2.type = 'square';
+              const startAt = now + grp.t;
+              osc.frequency.setValueAtTime(freq, startAt);
+              osc2.frequency.setValueAtTime(freq * 1.007, startAt);
+
+              if (grp.dur > 0.7) {
+                osc.frequency.linearRampToValueAtTime(freq * 1.03, startAt + grp.dur * 0.65);
+                osc.frequency.exponentialRampToValueAtTime(freq * 0.96, startAt + grp.dur);
+              }
+
+              const perVoiceVol = (finalVol * 0.42) / Math.sqrt(grp.notes.length + idx * 0.25);
+              gain.gain.setValueAtTime(0.001, startAt);
+              gain.gain.linearRampToValueAtTime(perVoiceVol, startAt + 0.02);
+              gain.gain.exponentialRampToValueAtTime(0.0005, startAt + grp.dur);
+
+              osc.connect(gain);
+              osc2.connect(gain);
+              gain.connect(this.ctx.destination);
+
+              osc.start(startAt);
+              osc2.start(startAt);
+              osc.stop(startAt + grp.dur + 0.02);
+              osc2.stop(startAt + grp.dur + 0.02);
+            });
+          });
+        } catch (e) {}
       }
 
       playHalloweenResurrection() {
@@ -2466,15 +2744,17 @@
         baseScale = 1.0 + Math.min(0.32, Math.log10(numVal + 1) * 0.08);
       }
 
-      const targetScale = baseScale + popBoost;
-      el.style.transform = `scale(${targetScale.toFixed(3)})`;
+      const roundedBase = Number(baseScale.toFixed(2));
+      const roundedBoost = Number(popBoost.toFixed(2));
+      const targetScale = roundedBase + roundedBoost;
+      el.style.transform = `translateZ(0) scale(${targetScale})`;
 
       if (popBoost > 0) {
         if (el._scaleResetTimer) {
           clearTimeout(el._scaleResetTimer);
         }
         el._scaleResetTimer = setTimeout(() => {
-          el.style.transform = `scale(${baseScale.toFixed(3)})`;
+          el.style.transform = `translateZ(0) scale(${roundedBase})`;
         }, 150);
       }
     }
@@ -3299,7 +3579,12 @@
       if (enc.isFinalBoss) {
         gameState.activeCurse = BOSS_CURSES[Math.floor(Math.random() * BOSS_CURSES.length)];
         audio.setBossMusicMode(true);
-        showBanner(`BOSS FINALE ${enc.roman}! ${gameState.activeCurse.name}`);
+        buildBumpers();
+        initCollectibles();
+        resetBallToPlunger();
+        updateHUD();
+        triggerFinalBossIntro(enc);
+        return;
       } else {
         gameState.activeCurse = null;
         audio.setBossMusicMode(false);
@@ -3311,6 +3596,76 @@
       resetBallToPlunger();
       gameState.phase = 'PLAYING';
       updateHUD();
+    }
+
+    function triggerFinalBossIntro(enc) {
+      gameState.phase = 'BOSS_INTRO';
+      const modal = document.getElementById('modal-final-boss-intro');
+      const card = document.getElementById('final-boss-intro-card');
+      const crackSvg = modal ? modal.querySelector('.boss-crack-overlay') : null;
+      if (!modal || !card) {
+        gameState.phase = 'PLAYING';
+        return;
+      }
+
+      document.getElementById('fbi-ante-label').textContent = `ANTE ${enc.anteRoman}`;
+      document.getElementById('fbi-boss-name').textContent = enc.name;
+      document.getElementById('fbi-target-score').textContent = enc.target.toLocaleString('it-IT');
+      document.getElementById('fbi-curse-name').textContent = gameState.activeCurse ? gameState.activeCurse.name : 'MALEDIZIONE OSCURA';
+      document.getElementById('fbi-curse-desc').textContent = gameState.activeCurse ? gameState.activeCurse.desc : 'Il Boss Finale scatena tutta la sua furia!';
+
+      // Riavvia animazione di schianto sul tavolo e crepa sullo sfondo
+      card.classList.remove('boss-slam-card');
+      void card.offsetWidth;
+      card.classList.add('boss-slam-card');
+
+      const stickerEls = card.querySelectorAll('.boss-sticker-slam');
+      stickerEls.forEach((el) => {
+        el.classList.remove('boss-sticker-slam');
+        void el.offsetWidth;
+        el.classList.add('boss-sticker-slam');
+      });
+
+      if (crackSvg) {
+        crackSvg.classList.remove('boss-crack-overlay');
+        void crackSvg.offsetWidth;
+        crackSvg.classList.add('boss-crack-overlay');
+      }
+
+      modal.classList.remove('hidden');
+      audio.playFinalBossGuitarRiff();
+      spawnShockwave(212, 240, '#ef4444', 120);
+      spawnParticles(212, 240, '#fde047', 28);
+      spawnParticles(212, 240, '#ef4444', 28);
+
+      // Colpi di basso forte sincronizzati a tempo con l'aggancio di ogni rettangolo
+      const beatHits = [
+        { delay: 240, freq: 55.00, cx: 212, cy: 135, color: '#fca5a5' },
+        { delay: 480, freq: 61.74, cx: 212, cy: 235, color: '#fde047' },
+        { delay: 720, freq: 65.41, cx: 212, cy: 335, color: '#ef4444' },
+        { delay: 960, freq: 73.42, cx: 212, cy: 435, color: '#fde047' }
+      ];
+
+      beatHits.forEach((hit) => {
+        setTimeout(() => {
+          if (gameState.phase !== 'BOSS_INTRO') return;
+          audio.playHeavyBassHit(hit.freq);
+          audio.playMechanicalClick(1.15);
+          spawnShockwave(hit.cx, hit.cy, hit.color, 64);
+          spawnParticles(hit.cx, hit.cy, hit.color, 14);
+        }, hit.delay);
+      });
+    }
+
+    function dismissFinalBossIntro() {
+      const modal = document.getElementById('modal-final-boss-intro');
+      if (modal) modal.classList.add('hidden');
+      if (gameState.phase === 'BOSS_INTRO') {
+        gameState.phase = 'PLAYING';
+        const enc = getCurrentEncounter();
+        showBanner(`BOSS FINALE ${enc.roman}: ${enc.name}!`);
+        updateHUD();
+      }
     }
 
     /**
@@ -5234,6 +5589,7 @@
     document.getElementById('btn-start-run').addEventListener('click', startNewRun);
     document.getElementById('btn-retry-run').addEventListener('click', startNewRun);
     document.getElementById('btn-skip-boss').addEventListener('click', skipCurrentBossWithCash);
+    document.getElementById('btn-start-final-boss').addEventListener('click', dismissFinalBossIntro);
 
     document.getElementById('btn-tutorial-next').addEventListener('click', () => {
       audio.playMechanicalClick(1.15);
