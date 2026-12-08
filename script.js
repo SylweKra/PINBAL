@@ -1402,11 +1402,9 @@
         glow: 'rgba(56, 189, 248, 0.48)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><circle cx="5" cy="5" r="2" fill="#e0f2fe"/><circle cx="11" cy="5" r="2" fill="#e0f2fe"/><circle cx="8" cy="11" r="2.2" fill="#38bdf8"/></svg>`,
         desc: (lvl, isMax) => {
-          const currPts = 45 + lvl * 35;
-          const nextPts = 45 + (lvl + 1) * 35;
-          return isMax
-            ? `Ogni sfera bianca vale <span class="text-[#38bdf8] font-bold">${currPts} Punti</span> e riappare molto rapidamente.`
-            : `Le sfere bianche passano da <span class="text-[#38bdf8] font-bold">${currPts}</span> a <span class="text-[#38bdf8] font-bold">${nextPts} Punti</span> (+<span class="text-[#38bdf8] font-bold">35</span>) e riappaiono più in fretta.`;
+          const lv = isMax ? lvl : lvl + 1;
+          const pts = 45 + lv * 35;
+          return `Ogni sfera bianca vale <span class="text-[#38bdf8] font-bold">${pts} Punti</span> e riappare più in fretta.`;
         }
       },
       rustedMint: {
@@ -1419,13 +1417,10 @@
         glow: 'rgba(234, 179, 8, 0.45)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><circle cx="8" cy="8" r="5.5" fill="#92400e" stroke="#eab308" stroke-width="1.4"/><text x="8" y="10.5" text-anchor="middle" fill="#fef3c7" font-size="8" font-family="monospace" font-weight="bold">$</text></svg>`,
         desc: (lvl, isMax) => {
-          const currCash = 2 + lvl;
-          const nextCash = 2 + lvl + 1;
-          const currPts = lvl * 60;
-          const nextPts = (lvl + 1) * 60;
-          return isMax
-            ? `Le sfere dorate danno <span class="text-[#59b38c] font-bold">$${currCash}</span> e <span class="text-[#38bdf8] font-bold">+${currPts} Punti</span>.`
-            : `Le sfere dorate passano da <span class="text-[#59b38c] font-bold">$${currCash}</span> (+<span class="text-[#38bdf8] font-bold">${currPts} Punti</span>) a <span class="text-[#59b38c] font-bold">$${nextCash}</span> e <span class="text-[#38bdf8] font-bold">+${nextPts} Punti</span>.`;
+          const lv = isMax ? lvl : lvl + 1;
+          const cash = 2 + lv;
+          const pts = lv * 60;
+          return `Ogni sfera dorata dà <span class="text-[#59b38c] font-bold">$${cash}</span> e <span class="text-[#38bdf8] font-bold">+${pts} Punti</span>.`;
         }
       },
       pelletOverflow: {
@@ -1438,11 +1433,8 @@
         glow: 'rgba(148, 169, 189, 0.45)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><circle cx="4" cy="4" r="1.6" fill="#dfe7ee"/><circle cx="8" cy="6" r="1.6" fill="#c3d2df"/><circle cx="12" cy="4" r="1.6" fill="#dfe7ee"/><circle cx="6" cy="10" r="1.6" fill="#c3d2df"/><circle cx="10" cy="10" r="1.6" fill="#dfe7ee"/><circle cx="8" cy="13.5" r="1.4" fill="#a9bac9"/></svg>`,
         desc: (lvl, isMax) => {
-          const curr = lvl * 4;
-          const next = (lvl + 1) * 4;
-          return isMax
-            ? `Sul tavolo ci sono <b>+${curr}</b> sfere bianche extra.`
-            : `Aggiunge <b>${next}</b> sfere bianche sul tavolo (ora <b>${curr}</b>).`;
+          const lv = isMax ? lvl : lvl + 1;
+          return `Aggiunge <b>${lv * 4}</b> sfere bianche extra sul tavolo.`;
         }
       },
       goldRush: {
@@ -1455,11 +1447,8 @@
         glow: 'rgba(185, 160, 113, 0.45)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><circle cx="5" cy="6" r="2.6" fill="#6b5626" stroke="#c9b184" stroke-width="1.2"/><circle cx="11" cy="9.5" r="2.6" fill="#6b5626" stroke="#c9b184" stroke-width="1.2"/><text x="11" y="12" text-anchor="middle" fill="#e3d6b6" font-size="5" font-family="monospace" font-weight="bold">$</text></svg>`,
         desc: (lvl, isMax) => {
-          const curr = lvl * 2;
-          const next = (lvl + 1) * 2;
-          return isMax
-            ? `Sul tavolo ci sono <b>+${curr}</b> monete d'oro extra.`
-            : `Aggiunge <b>${next}</b> monete d'oro sul tavolo (ora <b>${curr}</b>).`;
+          const lv = isMax ? lvl : lvl + 1;
+          return `Aggiunge <b>${lv * 2}</b> monete d'oro extra sul tavolo.`;
         }
       },
       bumperMult: {
@@ -1472,11 +1461,9 @@
         glow: 'rgba(185, 117, 92, 0.45)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><circle cx="8" cy="8" r="5.5" fill="#4a2420" stroke="#c48a74" stroke-width="1.4"/><circle cx="8" cy="8" r="2.4" fill="#7a4a38"/><path d="M11.5 4.5 L14 2" stroke="#e0b6a4" stroke-width="1.4"/></svg>`,
         desc: (lvl, isMax) => {
-          const curr = (0.25 * (lvl + 1)).toFixed(2).replace('.', ',');
-          const next = (0.25 * (lvl + 2)).toFixed(2).replace('.', ',');
-          return isMax
-            ? `Ogni colpo ai funghi aggiunge <span class="text-[#f87171] font-bold">+${curr}x Molt</span>.`
-            : `Il moltiplicatore per colpo ai funghi passa da <span class="text-[#f87171] font-bold">+${curr}x</span> a <span class="text-[#f87171] font-bold">+${next}x</span>.`;
+          const lv = isMax ? lvl : lvl + 1;
+          const mult = (0.25 * (lv + 1)).toFixed(2).replace('.', ',');
+          return `Ogni colpo ai funghi aggiunge <span class="text-[#f87171] font-bold">+${mult}x Molt</span>.`;
         }
       },
       overheatCore: {
@@ -1489,9 +1476,12 @@
         glow: 'rgba(224, 162, 75, 0.5)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><circle cx="8" cy="8" r="5.5" fill="#7c2d12" stroke="#f3b562" stroke-width="1.4"/><circle cx="8" cy="8" r="2.4" fill="#fde68a"/><path d="M8 1 L9.4 5 M15 8 L11 9.4 M8 15 L6.6 11 M1 8 L5 6.6" stroke="#fbbf24" stroke-width="1.2"/></svg>`,
         desc: (lvl, isMax) => {
-          const radius = 120 + (lvl + 1) * 38;
-          const bonus = 2500 * (lvl + 1);
-          return `La pallina si fonde a <b>50x Molt</b> (surriscaldamento). Livello ${lvl + 1}: la detonazione ha raggio <b>${radius}px</b>, raccoglie le sfere vicine e converte il 50x in <span class="text-[#38bdf8] font-bold">≈+${bonus.toLocaleString('it-IT')} Punti</span>.`;
+          const lv = isMax ? lvl : lvl + 1;
+          const radius = 120 + lv * 38;
+          const pct = Math.round((radius / 158 - 1) * 100);
+          const bonus = 2500 * lv;
+          const radiusTxt = pct > 0 ? `<b>raggio +${pct}%</b>` : '<b>raggio base</b>';
+          return `La pallina si fonde a <b>50x Molt</b>: la detonazione ha ${radiusTxt}, raccoglie le sfere vicine e converte il 50x in <span class="text-[#38bdf8] font-bold">≈+${bonus.toLocaleString('it-IT')} Punti</span>.`;
         }
       },
       slingshotOverdrive: {
@@ -1504,15 +1494,13 @@
         glow: 'rgba(251, 146, 60, 0.48)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><path d="M4 3 L12 13" stroke="#fb923c" stroke-width="2.4" stroke-linecap="round"/><path d="M9 4 L6 8 L10 8 L7 12" stroke="#fed7aa" stroke-width="1.4"/></svg>`,
         desc: (lvl, isMax) => {
+          const lv = isMax ? lvl : lvl + 1;
           const table = [0, 55, 115, 180];
-          const currPts = 80 + (table[lvl] || 0);
-          const nextPts = 80 + (table[lvl + 1] || 180);
-          const multText = lvl >= 1
-            ? ` e possono dare <span class="text-[#f87171] font-bold">+1x Molt</span>`
+          const pts = 80 + (table[lv] || 0);
+          const multTxt = lv >= 2
+            ? ` e <span class="text-[#f87171] font-bold">+1x Molt</span>`
             : '';
-          return isMax
-            ? `Le fionde spingono più forte e possono dare <span class="text-[#38bdf8] font-bold">${currPts} Punti</span> e <span class="text-[#f87171] font-bold">+1x Molt</span>.`
-            : `Il bonus delle fionde passa da <span class="text-[#38bdf8] font-bold">${currPts}</span> a <span class="text-[#38bdf8] font-bold">${nextPts} Punti</span>${multText}.`;
+          return `Le fionde spingono più forte: <span class="text-[#38bdf8] font-bold">${pts} Punti</span> a colpo${multTxt}.`;
         }
       },
       extraBalls: {
@@ -1524,9 +1512,10 @@
         accent: '#e2d9c8',
         glow: 'rgba(226, 217, 200, 0.45)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><circle cx="8" cy="8" r="5.5" fill="#d6cfc2" stroke="#141311" stroke-width="1.5"/><rect x="5.5" y="5.5" width="2.5" height="2.5" fill="#ffffff"/></svg>`,
-        desc: (lvl, isMax) => isMax
-          ? `Affronti ogni Boss con <b>${lvl + 1}</b> palline disponibili.`
-          : `Aumenta le palline per ogni Boss da <b>${lvl + 1}</b> a <b>${lvl + 2}</b> (+1 pallina).`
+        desc: (lvl, isMax) => {
+          const lv = isMax ? lvl : lvl + 1;
+          return `Affronti ogni Boss con <b>${lv + 1}</b> palline disponibili.`;
+        }
       },
       pelletSynergy: {
         id: 'pelletSynergy',
@@ -1538,12 +1527,9 @@
         glow: 'rgba(129, 140, 248, 0.48)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><circle cx="4" cy="8" r="2" fill="#c7d2fe"/><path d="M6.5 8 H9.5" stroke="#818cf8" stroke-width="1.8"/><circle cx="12" cy="8" r="2.4" fill="#f87171"/></svg>`,
         desc: (lvl, isMax) => {
-          if (isMax) {
-            return `Ogni <b>4</b> sfere bianche raccolte aggiunge <span class="text-[#f87171] font-bold">+1x Moltiplicatore</span>.`;
-          }
-          return lvl === 0
-            ? `Attiva la sinergia: ogni <b>6</b> sfere bianche ottieni <span class="text-[#f87171] font-bold">+1x Moltiplicatore</span>.`
-            : `Riduce le sfere richieste da <b>6</b> a <b>4</b> per ottenere <span class="text-[#f87171] font-bold">+1x Moltiplicatore</span>.`;
+          const lv = isMax ? lvl : lvl + 1;
+          const req = lv === 1 ? 6 : 4;
+          return `Ogni <b>${req}</b> sfere bianche raccolte ottieni <span class="text-[#f87171] font-bold">+1x Moltiplicatore</span>.`;
         }
       },
       goldMagnet: {
@@ -1556,11 +1542,11 @@
         glow: 'rgba(251, 191, 36, 0.45)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><path d="M4 3 V8 C4 11 12 11 12 8 V3" stroke="#fbbf24" stroke-width="2.2"/><rect x="3" y="2" width="2" height="2.5" fill="#ef4444"/><rect x="11" y="2" width="2" height="2.5" fill="#38bdf8"/></svg>`,
         desc: (lvl, isMax) => {
-          const currR = lvl === 0 ? 0 : (lvl === 1 ? 55 : 85);
-          const nextR = lvl === 0 ? 55 : 85;
-          return isMax
-            ? `Attira le sfere vicine entro un raggio di <b>${currR}px</b>.`
-            : `Aumenta il raggio di attrazione delle sfere da <b>${currR}px</b> a <b>${nextR}px</b>.`;
+          const lv = isMax ? lvl : lvl + 1;
+          const radius = lv === 1 ? 55 : 85;
+          const pct = Math.round((radius / 55 - 1) * 100);
+          const radiusTxt = pct > 0 ? `<b>raggio +${pct}%</b>` : '<b>raggio base</b>';
+          return `Attira le sfere vicine entro un ${radiusTxt}.`;
         }
       },
       pocketInterest: {
@@ -1573,11 +1559,8 @@
         glow: 'rgba(52, 211, 153, 0.45)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><rect x="3" y="4" width="10" height="8" rx="1.5" stroke="#34d399" stroke-width="1.6"/><circle cx="8" cy="8" r="2" fill="#6ee7b7"/></svg>`,
         desc: (lvl, isMax) => {
-          const currPts = lvl * 120;
-          const nextPts = (lvl + 1) * 120;
-          return isMax
-            ? `Inizi ogni Boss con <span class="text-[#38bdf8] font-bold">+${currPts} Punti</span> già caricati.`
-            : `I punti di partenza per ogni Boss passano da <span class="text-[#38bdf8] font-bold">+${currPts}</span> a <span class="text-[#38bdf8] font-bold">+${nextPts} Punti</span> (+<span class="text-[#38bdf8] font-bold">120</span>).`;
+          const lv = isMax ? lvl : lvl + 1;
+          return `Inizi ogni Boss con <span class="text-[#38bdf8] font-bold">+${lv * 120} Punti</span> già caricati.`;
         }
       },
       rampMastery: {
@@ -1590,13 +1573,9 @@
         glow: 'rgba(245, 158, 11, 0.48)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><path d="M3 13 C3 6, 7 3, 13 3" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/><path d="M10 2 L13.5 3 L12 6.5" stroke="#fef08a" stroke-width="1.5"/></svg>`,
         desc: (lvl, isMax) => {
-          const currPts = 300 + lvl * 180;
-          const nextPts = 300 + (lvl + 1) * 180;
-          const currM = 1 + lvl;
-          const nextM = 1 + lvl + 1;
-          return isMax
-            ? `La rampa assegna fino a <span class="text-[#38bdf8] font-bold">+${currPts} Punti</span> e <span class="text-[#f87171] font-bold">+${currM}x Molt</span>.`
-            : `La rampa passa da <span class="text-[#38bdf8] font-bold">+${currPts} Punti</span> / <span class="text-[#f87171] font-bold">+${currM}x</span> a <span class="text-[#38bdf8] font-bold">+${nextPts} Punti</span> / <span class="text-[#f87171] font-bold">+${nextM}x Molt</span>.`;
+          const lv = isMax ? lvl : lvl + 1;
+          const pts = 300 + lv * 180;
+          return `La rampa dà fino a <span class="text-[#38bdf8] font-bold">+${pts} Punti</span> e <span class="text-[#f87171] font-bold">+${1 + lv}x Molt</span>.`;
         }
       },
       tunnelEcho: {
@@ -1609,13 +1588,9 @@
         glow: 'rgba(45, 212, 191, 0.48)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><circle cx="8" cy="8" r="5.5" stroke="#2dd4bf" stroke-width="1.8"/><circle cx="8" cy="8" r="2.5" stroke="#ccfbf1" stroke-width="1.4"/></svg>`,
         desc: (lvl, isMax) => {
-          const currPts = 250 + lvl * 160;
-          const nextPts = 250 + (lvl + 1) * 160;
-          const currM = lvl;
-          const nextM = lvl + 1;
-          return isMax
-            ? `Uscire dal tunnel dà fino a <span class="text-[#38bdf8] font-bold">+${currPts} Punti</span> e <span class="text-[#f87171] font-bold">+${currM}x Molt</span>.`
-            : `Il tunnel passa da <span class="text-[#38bdf8] font-bold">+${currPts} Punti</span> / <span class="text-[#f87171] font-bold">+${currM}x</span> a <span class="text-[#38bdf8] font-bold">+${nextPts} Punti</span> / <span class="text-[#f87171] font-bold">+${nextM}x Molt</span>.`;
+          const lv = isMax ? lvl : lvl + 1;
+          const pts = 250 + lv * 160;
+          return `Uscire dal tunnel dà fino a <span class="text-[#38bdf8] font-bold">+${pts} Punti</span> e <span class="text-[#f87171] font-bold">+${lv}x Molt</span>.`;
         }
       },
       goldenMultiplier: {
@@ -1627,9 +1602,10 @@
         accent: '#facc15',
         glow: 'rgba(250, 204, 21, 0.48)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><circle cx="4.5" cy="8" r="2.3" fill="#facc15"/><path d="M7.2 8 H9.5" stroke="#eab308" stroke-width="1.8"/><path d="M11 5.5 L14 10.5 M14 5.5 L11 10.5" stroke="#f87171" stroke-width="1.8"/></svg>`,
-        desc: (lvl, isMax) => isMax
-          ? `Le sfere dorate ($) possono aggiungere <span class="text-[#f87171] font-bold">+${lvl}x Moltiplicatore</span>.`
-          : `Le sfere dorate ($) passano da <span class="text-[#f87171] font-bold">+${lvl}x</span> a <span class="text-[#f87171] font-bold">+${lvl + 1}x Moltiplicatore</span>.`
+        desc: (lvl, isMax) => {
+          const lv = isMax ? lvl : lvl + 1;
+          return `Le sfere dorate aggiungono <span class="text-[#f87171] font-bold">+${lv}x Moltiplicatore</span>.`;
+        }
       },
       bumperPower: {
         id: 'bumperPower',
@@ -1641,11 +1617,8 @@
         glow: 'rgba(239, 68, 68, 0.48)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><circle cx="8" cy="8" r="6" fill="#7f1d1d" stroke="#ef4444" stroke-width="1.5"/><circle cx="8" cy="8" r="2.5" fill="#fbbf24"/></svg>`,
         desc: (lvl, isMax) => {
-          const currBonus = lvl * 90;
-          const nextBonus = (lvl + 1) * 90;
-          return isMax
-            ? `La scarica extra dei funghi vale <span class="text-[#38bdf8] font-bold">+${currBonus} Punti</span>.`
-            : `La scarica extra dei funghi passa da <span class="text-[#38bdf8] font-bold">+${currBonus}</span> a <span class="text-[#38bdf8] font-bold">+${nextBonus} Punti</span> (+<span class="text-[#38bdf8] font-bold">90</span>).`;
+          const lv = isMax ? lvl : lvl + 1;
+          return `La scarica extra dei funghi vale <span class="text-[#38bdf8] font-bold">+${lv * 90} Punti</span>.`;
         }
       },
       flipperFrenzy: {
@@ -1658,11 +1631,8 @@
         glow: 'rgba(244, 63, 94, 0.48)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><path d="M2 11 L7 13.5 L8 12 L3.5 9 Z" fill="#f43f5e"/><path d="M14 11 L9 13.5 L8 12 L12.5 9 Z" fill="#f43f5e"/><path d="M8 3 L9.5 6.5 L6.5 6.5 Z" fill="#fecdd3"/></svg>`,
         desc: (lvl, isMax) => {
-          const currPts = lvl * 40;
-          const nextPts = (lvl + 1) * 40;
-          return isMax
-            ? `Colpire con le palette può dare <span class="text-[#f87171] font-bold">+${lvl}x Molt</span> e <span class="text-[#38bdf8] font-bold">+${currPts} Punti</span>.`
-            : `Il colpo delle palette passa da <span class="text-[#f87171] font-bold">+${lvl}x</span> / <span class="text-[#38bdf8] font-bold">+${currPts} Punti</span> a <span class="text-[#f87171] font-bold">+${lvl + 1}x Molt</span> e <span class="text-[#38bdf8] font-bold">+${nextPts} Punti</span>.`;
+          const lv = isMax ? lvl : lvl + 1;
+          return `Colpire con le palette dà <span class="text-[#f87171] font-bold">+${lv}x Molt</span> e <span class="text-[#38bdf8] font-bold">+${lv * 40} Punti</span>.`;
         }
       },
       comboGears: {
@@ -1674,9 +1644,10 @@
         accent: '#f87171',
         glow: 'rgba(248, 113, 113, 0.48)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><circle cx="8" cy="8" r="4.5" stroke="#f87171" stroke-width="2"/><path d="M8 1.5 V3.5 M8 12.5 V14.5 M1.5 8 H3.5 M12.5 8 H14.5" stroke="#fecaca" stroke-width="1.8"/></svg>`,
-        desc: (lvl, isMax) => isMax
-          ? `Rampa e tunnel aggiungono <span class="text-[#f87171] font-bold">+${lvl}x Moltiplicatore</span> garantito.`
-          : `Il bonus di rampa e tunnel passa da <span class="text-[#f87171] font-bold">+${lvl}x</span> a <span class="text-[#f87171] font-bold">+${lvl + 1}x Moltiplicatore</span>.`
+        desc: (lvl, isMax) => {
+          const lv = isMax ? lvl : lvl + 1;
+          return `Rampa e tunnel aggiungono <span class="text-[#f87171] font-bold">+${lv}x Moltiplicatore</span> garantito.`;
+        }
       },
       chainSpark: {
         id: 'chainSpark',
@@ -1688,11 +1659,8 @@
         glow: 'rgba(96, 165, 250, 0.55)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><path d="M9 1.5 L4 8.5 H8 L7 14.5 L12 7.5 H8 Z" fill="#60a5fa" stroke="#dbeafe" stroke-width="0.9"/></svg>`,
         desc: (lvl, isMax) => {
-          const currPts = lvl * 140;
-          const nextPts = (lvl + 1) * 140;
-          return isMax
-            ? `La scintilla dei funghi colpisce una sfera per <span class="text-[#38bdf8] font-bold">+${currPts} Punti</span>.`
-            : `Il danno elettrico alle sfere vicine passa da <span class="text-[#38bdf8] font-bold">+${currPts}</span> a <span class="text-[#38bdf8] font-bold">+${nextPts} Punti</span> (+<span class="text-[#38bdf8] font-bold">140</span>).`;
+          const lv = isMax ? lvl : lvl + 1;
+          return `La scintilla dei funghi colpisce una sfera per <span class="text-[#38bdf8] font-bold">+${lv * 140} Punti</span>.`;
         }
       },
       ballSaver: {
@@ -1705,12 +1673,9 @@
         glow: 'rgba(96, 165, 250, 0.48)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><path d="M3 3 H13 V8 C13 11.5 8 14 8 14 C8 14 3 11.5 3 8 Z" fill="#1e3a8a" stroke="#60a5fa" stroke-width="1.4"/><path d="M6 8 L7.5 9.5 L10.5 6.5" stroke="#bfdbfe" stroke-width="1.5"/></svg>`,
         desc: (lvl, isMax) => {
-          if (isMax) {
-            return `<b>60%</b> di probabilità di salvare la pallina persa (un tentativo per Boss).`;
-          }
-          return lvl === 0
-            ? `Passa da <b>0</b> a <b>15%</b> di probabilità di salvare la pallina persa (un tentativo per Boss).`
-            : `La probabilità di salvataggio passa dal <b>15%</b> al <b>60%</b> (un tentativo per Boss).`;
+          const lv = isMax ? lvl : lvl + 1;
+          const pct = [0, 15, 60][Math.min(lv, 2)] || 0;
+          return `Salvi la pallina persa con il <b>${pct}%</b> di probabilità (un tentativo per Boss).`;
         }
       },
       spareBallsToPoints: {
@@ -1722,9 +1687,7 @@
         accent: '#fde047',
         glow: 'rgba(253, 224, 71, 0.55)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><circle cx="4.8" cy="8" r="2.7" fill="#d6cfc2" stroke="#141311" stroke-width="1.2"/><path d="M8.2 8 H10.6 M9.6 6.8 L10.8 8 L9.6 9.2" stroke="#fde047" stroke-width="1.4" stroke-linecap="round"/><polygon points="13.2,5.3 15.6,8 13.2,10.7 10.8,8" fill="#eab308" stroke="#fef08a" stroke-width="1"/></svg>`,
-        desc: (lvl, isMax) => isMax
-          ? `Ogni pallina non usata a fine round diventa <span class="text-[#fde047] font-bold">+1 Punto Vittoria</span>.`
-          : `Converte le palline rimaste a fine Boss da <span class="text-[#fde047] font-bold">0</span> a <span class="text-[#fde047] font-bold">+1 Punto Vittoria</span> ciascuna.`
+        desc: () => `Ogni pallina non usata a fine round vale <span class="text-[#fde047] font-bold">+1 Punto Vittoria</span>.`
       },
       skipBoss: {
         id: 'skipBoss',
@@ -1735,9 +1698,7 @@
         accent: '#fde047',
         glow: 'rgba(253, 224, 71, 0.55)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><path d="M3 4 L8 8 L3 12 Z" fill="#fde047"/><path d="M8 4 L13 8 L8 12 Z" fill="#f59e0b"/><rect x="13" y="4" width="1.5" height="8" fill="#fef08a"/></svg>`,
-        desc: (lvl, isMax) => isMax
-          ? `Puoi saltare un Boss una volta pagando <span class="text-[#59b38c] font-bold">$20</span>.`
-          : `Sblocca il comando per saltare istantaneamente un Boss (1 volta per partita) pagando <span class="text-[#59b38c] font-bold">$20</span>.`
+        desc: () => `Puoi saltare un Boss una volta pagando <span class="text-[#59b38c] font-bold">$20</span>.`
       },
       hotCore: {
         id: 'hotCore',
@@ -1748,9 +1709,10 @@
         accent: '#fb7185',
         glow: 'rgba(251, 113, 133, 0.55)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><path d="M8 2 C10 5, 13 6.5, 12 10.5 C11.3 13, 9.5 14, 8 14 C6.5 14, 4.7 13, 4 10.5 C3 6.5, 6 5, 8 2 Z" fill="#e11d48" stroke="#fda4af" stroke-width="1.2"/></svg>`,
-        desc: (lvl, isMax) => isMax
-          ? `Ogni 10 rimbalzi consecutivi ottieni <span class="text-[#f87171] font-bold">+${lvl}x Moltiplicatore</span>.`
-          : `Ogni 10 rimbalzi consecutivi passa da <span class="text-[#f87171] font-bold">+${lvl}x</span> a <span class="text-[#f87171] font-bold">+${lvl + 1}x Moltiplicatore</span>.`
+        desc: (lvl, isMax) => {
+          const lv = isMax ? lvl : lvl + 1;
+          return `Ogni 10 rimbalzi consecutivi ottieni <span class="text-[#f87171] font-bold">+${lv}x Moltiplicatore</span>.`;
+        }
       },
       greenOrbsUnlock: {
         id: 'greenOrbsUnlock',
@@ -1762,11 +1724,9 @@
         glow: 'rgba(52, 211, 153, 0.55)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><circle cx="8" cy="8" r="5.5" fill="#065f46" stroke="#34d399" stroke-width="1.5"/><path d="M8 4 L9.5 7 L12.5 8 L9.5 9.5 L8 12.5 L6.5 9.5 L3.5 8 L6.5 7 Z" fill="#a7f3d0"/></svg>`,
         desc: (lvl, isMax) => {
-          const currOrbs = lvl === 0 ? 0 : (lvl === 1 ? 3 : 5);
-          const nextOrbs = lvl === 0 ? 3 : 5;
-          return isMax
-            ? `Sul tavolo compaiono <b>${currOrbs}</b> Sfere Verdi che attivano poteri speciali.`
-            : `Aumenta le Sfere Verdi sul tavolo da <b>${currOrbs}</b> a <b>${nextOrbs}</b> per attivare poteri speciali.`;
+          const lv = isMax ? lvl : lvl + 1;
+          const orbs = [0, 3, 5][Math.min(lv, 2)] || 0;
+          return `Sul tavolo compaiono <b>${orbs}</b> Sfere Verdi che attivano poteri speciali.`;
         }
       },
       perfectLaunch: {
@@ -1779,17 +1739,14 @@
         glow: 'rgba(232, 210, 154, 0.55)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><path d="M8 1.5 V6" stroke="#e8d29a" stroke-width="1.6"/><path d="M5.5 14 L8 6 L10.5 14" stroke="#e8d29a" stroke-width="1.5" fill="none"/><path d="M6.4 11.6 H9.6 M5.6 13.4 H10.4" stroke="#8a7a55" stroke-width="1.2"/></svg>`,
         desc: (lvl, isMax) => {
+          const lv = isMax ? lvl : lvl + 1;
           const table = [null,
             { windowPct: 0.08, chips: 300 },
             { windowPct: 0.16, chips: 600 },
             { windowPct: 0.28, chips: 1000 }
           ];
-          const curr = table[Math.min(lvl + (isMax ? 0 : 0), 3)] || table[1];
-          const next = table[Math.min(lvl + 1, 3)] || table[3];
-          const pct = (v) => `${Math.round(v * 100)}%`;
-          return isMax
-            ? `Rilascia la molla nella zona dorata della barra: finestra <b>${pct(curr.windowPct)}</b> e <span class="text-[#38bdf8] font-bold">+${curr.chips} Punti</span> al lancio perfetto.`
-            : `Finestra del lancio perfetto da <b>${pct(curr.windowPct)}</b> a <b>${pct(next.windowPct)}</b> e premio da <span class="text-[#38bdf8] font-bold">${curr.chips}</span> a <span class="text-[#38bdf8] font-bold">${next.chips} Punti</span>.`;
+          const cfg = table[Math.min(Math.max(lv, 1), 3)];
+          return `Rilascia la molla nella zona dorata: finestra <b>${Math.round(cfg.windowPct * 100)}%</b> della barra e <span class="text-[#38bdf8] font-bold">+${cfg.chips} Punti</span>.`;
         }
       },
       perfectMomentum: {
@@ -1802,11 +1759,8 @@
         glow: 'rgba(246, 197, 107, 0.55)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><path d="M2 12 L8 5 L14 12" stroke="#f6c56b" stroke-width="2" fill="none"/><path d="M8 1.5 V7" stroke="#fff2c4" stroke-width="1.6"/><path d="M6.2 3 L8 1 L9.8 3" stroke="#fff2c4" stroke-width="1.6" fill="none"/></svg>`,
         desc: (lvl, isMax) => {
-          const curr = lvl + 1;
-          const next = lvl + 2;
-          return isMax
-            ? `Ogni colpo perfetto sulle fionde ottiene <span class="text-[#f87171] font-bold">+${curr}x Molt</span> extra.`
-            : `Il bonus Molt dei colpi perfetti passa da <span class="text-[#f87171] font-bold">+${curr}x</span> a <span class="text-[#f87171] font-bold">+${next}x</span> (serve TEMPO PERFETTO).`;
+          const lv = isMax ? lvl : lvl + 1;
+          return `Ogni colpo perfetto sulle fionde dà <span class="text-[#f87171] font-bold">+${lv + 1}x Molt</span> extra (serve TEMPO PERFETTO).`;
         }
       },
       perfectTiming: {
@@ -1819,17 +1773,13 @@
         glow: 'rgba(243, 217, 138, 0.6)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><circle cx="8" cy="8" r="5.5" fill="#3a2f16" stroke="#f3d98a" stroke-width="1.4"/><path d="M8 8 L8 4.4" stroke="#fef3c7" stroke-width="1.6"/><path d="M8 8 L10.8 9.6" stroke="#fef3c7" stroke-width="1.6"/><path d="M13.6 2.4 L14.8 1.2" stroke="#fde047" stroke-width="1.4"/></svg>`,
         desc: (lvl, isMax) => {
-          const cfg = [null,
+          const lv = isMax ? lvl : lvl + 1;
+          const table = [null,
             { window: 180, forceMult: 1.25, chips: 150, mult: 1 },
             { window: 240, forceMult: 1.45, chips: 320, mult: 2 }
-          ][Math.min(lvl + (isMax ? 0 : 1), 2)] || { window: 240, forceMult: 1.45, chips: 320, mult: 2 };
-          const nextCfg = [null,
-            { window: 180, forceMult: 1.25, chips: 150, mult: 1 },
-            { window: 240, forceMult: 1.45, chips: 320, mult: 2 }
-          ][Math.min(lvl + 1, 2)];
-          return isMax
-            ? `Colpo perfetto sulle fionde: finestra di <b>${cfg.window}ms</b>, spinta <b>×${cfg.forceMult}</b>, <span class="text-[#38bdf8] font-bold">+${cfg.chips} Punti</span> e <span class="text-[#f87171] font-bold">+${cfg.mult}x Molt</span>.`
-            : `Premi SPAZIO appena la pallina tocca la fionda: finestra da <b>${cfg.window}ms</b> a <b>${nextCfg.window}ms</b>, spinta fino a <b>×${nextCfg.forceMult}</b>, <span class="text-[#38bdf8] font-bold">+${nextCfg.chips} Punti</span> e <span class="text-[#f87171] font-bold">+${nextCfg.mult}x Molt</span>.`;
+          ];
+          const cfg = table[Math.min(Math.max(lv, 1), 2)];
+          return `Premi SPAZIO appena la pallina tocca la fionda: finestra <b>${cfg.window}ms</b>, spinta <b>×${cfg.forceMult}</b>, <span class="text-[#38bdf8] font-bold">+${cfg.chips} Punti</span> e <span class="text-[#f87171] font-bold">+${cfg.mult}x Molt</span>.`;
         }
       },
       royalMultiplier: {
@@ -1842,11 +1792,8 @@
         glow: 'rgba(251, 191, 36, 0.55)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><polygon points="8,1.5 14.5,8 8,14.5 1.5,8" fill="#92400e" stroke="#fde047" stroke-width="1.4"/><polygon points="8,4.5 11.5,8 8,11.5 4.5,8" fill="#fef08a"/></svg>`,
         desc: (lvl, isMax) => {
-          const currM = lvl * 3;
-          const nextM = (lvl + 1) * 3;
-          return isMax
-            ? `Inizi ogni scontro Boss con <span class="text-[#f87171] font-bold">+${currM}x Moltiplicatore</span> base.`
-            : `Il moltiplicatore iniziale passa da <span class="text-[#f87171] font-bold">+${currM}x</span> a <span class="text-[#f87171] font-bold">+${nextM}x Moltiplicatore</span> (+<span class="text-[#f87171] font-bold">3x</span>).`;
+          const lv = isMax ? lvl : lvl + 1;
+          return `Inizi ogni Boss con <span class="text-[#f87171] font-bold">+${lv * 3}x Moltiplicatore</span>.`;
         }
       },
       greenPowerMastery: {
@@ -1859,13 +1806,8 @@
         glow: 'rgba(16, 185, 129, 0.55)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><polygon points="8,1.5 14,5 14,11 8,14.5 2,11 2,5" fill="#047857" stroke="#6ee7b7" stroke-width="1.4"/><path d="M8 4.5 V11.5 M4.5 8 H11.5" stroke="#ecfdf5" stroke-width="1.6"/></svg>`,
         desc: (lvl, isMax) => {
-          const currSec = lvl * 4;
-          const nextSec = (lvl + 1) * 4;
-          const currPts = lvl * 250;
-          const nextPts = (lvl + 1) * 250;
-          return isMax
-            ? `Le Sfere Verdi danno <b>+${currSec}s</b> durata, <span class="text-[#38bdf8] font-bold">+${currPts} Punti</span> e <span class="text-[#f87171] font-bold">+${lvl}x Molt</span>.`
-            : `Potenzia le Sfere Verdi da <b>+${currSec}s</b> / <span class="text-[#38bdf8] font-bold">+${currPts} Punti</span> / <span class="text-[#f87171] font-bold">+${lvl}x</span> a <b>+${nextSec}s</b> / <span class="text-[#38bdf8] font-bold">+${nextPts} Punti</span> / <span class="text-[#f87171] font-bold">+${lvl + 1}x Molt</span>.`;
+          const lv = isMax ? lvl : lvl + 1;
+          return `Le Sfere Verdi durano <b>+${lv * 4}s</b> in più, danno <span class="text-[#38bdf8] font-bold">+${lv * 250} Punti</span> e <span class="text-[#f87171] font-bold">+${lv}x Molt</span>.`;
         }
       },
       greenMultiball: {
@@ -1878,11 +1820,9 @@
         glow: 'rgba(34, 197, 94, 0.6)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><circle cx="5" cy="6" r="2.6" fill="#4ade80" stroke="#052e16" stroke-width="1"/><circle cx="11" cy="6" r="2.6" fill="#4ade80" stroke="#052e16" stroke-width="1"/><circle cx="8" cy="11.2" r="2.6" fill="#bbf7d0" stroke="#052e16" stroke-width="1"/></svg>`,
         desc: (lvl, isMax) => {
-          const currBalls = lvl === 0 ? 1 : (lvl === 1 ? 2 : 3);
-          const nextBalls = lvl === 0 ? 2 : 3;
-          return isMax
-            ? `Le sfere verdi possono generare fino a <b>${currBalls}</b> palline contemporaneamente in campo.`
-            : `Aumenta le palline in campo della Multipalla da <b>${currBalls}</b> a <b>${nextBalls}</b>.`;
+          const lv = isMax ? lvl : lvl + 1;
+          const balls = [1, 2, 3][Math.min(lv, 2)] || 1;
+          return `Le sfere verdi mettono in campo fino a <b>${balls}</b> palline insieme.`;
         }
       },
       luckyBallCrown: {
@@ -1895,11 +1835,8 @@
         glow: 'rgba(253, 224, 71, 0.55)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><path d="M8 2 L9.8 5.8 L14 6.4 L11 9.3 L11.7 13.5 L8 11.5 L4.3 13.5 L5 9.3 L2 6.4 L6.2 5.8 Z" fill="#eab308" stroke="#fef08a" stroke-width="1"/></svg>`,
         desc: (lvl, isMax) => {
-          const currPct = lvl * 20;
-          const nextPct = (lvl + 1) * 20;
-          return isMax
-            ? `Probabilità del <span class="text-[#38bdf8] font-bold">${currPct}%</span> di raddoppiare i <span class="text-[#38bdf8] font-bold">Punti</span> ad ogni colpo.`
-            : `La probabilità di raddoppiare i <span class="text-[#38bdf8] font-bold">Punti</span> passa dal <span class="text-[#38bdf8] font-bold">${currPct}%</span> al <span class="text-[#38bdf8] font-bold">${nextPct}%</span>.`;
+          const lv = isMax ? lvl : lvl + 1;
+          return `Il <span class="text-[#38bdf8] font-bold">${lv * 20}%</span> delle volte raddoppi i Punti di un colpo.`;
         }
       },
       multiballEcho: {
@@ -1912,12 +1849,9 @@
         glow: 'rgba(192, 132, 252, 0.55)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><circle cx="5" cy="6" r="2.5" fill="#e9d5ff"/><circle cx="11" cy="10" r="2.5" fill="#c084fc"/><path d="M3 12 L13 4" stroke="#fde047" stroke-width="1.4"/></svg>`,
         desc: (lvl, isMax) => {
-          if (isMax) {
-            return `Può scatenare una scarica da <span class="text-[#38bdf8] font-bold">+400 Punti</span> e <span class="text-[#f87171] font-bold">+1x Molt</span> con cooldown ridotto.`;
-          }
-          return lvl === 0
-            ? `Sblocca una scarica elettrica da <span class="text-[#38bdf8] font-bold">+400 Punti</span> e <span class="text-[#f87171] font-bold">+1x Moltiplicatore</span> sui rimbalzi.`
-            : `Aumenta la frequenza della scarica da <span class="text-[#38bdf8] font-bold">+400 Punti</span> e <span class="text-[#f87171] font-bold">+1x Moltiplicatore</span> (probabilità <b>65% → 90%</b>).`;
+          const lv = isMax ? lvl : lvl + 1;
+          const chance = lv >= 2 ? 90 : 65;
+          return `Sui rimbalzi scatta una scarica di <span class="text-[#38bdf8] font-bold">+400 Punti</span> e <span class="text-[#f87171] font-bold">+1x Molt</span> con il <b>${chance}%</b> di probabilità.`;
         }
       },
       giantGreenBall: {
@@ -1930,11 +1864,9 @@
         glow: 'rgba(74, 222, 128, 0.65)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><circle cx="8" cy="8" r="6.4" fill="#16a34a" stroke="#bbf7d0" stroke-width="1.4"/><circle cx="5.8" cy="5.8" r="1.6" fill="#ffffff"/></svg>`,
         desc: (lvl, isMax) => {
-          const currPct = lvl === 0 ? 0 : (lvl === 1 ? 50 : 75);
-          const nextPct = lvl === 0 ? 50 : 75;
-          return isMax
-            ? `Una sfera verde ha il <b>${currPct}%</b> di probabilità di trasformare la pallina in Palla Gigante.`
-            : `La probabilità di trasformarsi in Palla Gigante passa dal <b>${currPct}%</b> al <b>${nextPct}%</b>.`;
+          const lv = isMax ? lvl : lvl + 1;
+          const pct = [0, 50, 75][Math.min(lv, 2)] || 0;
+          return `Le sfere verdi trasformano la pallina in Palla Gigante con il <b>${pct}%</b> di probabilità.`;
         }
       },
       cosmicOrbit: {
@@ -1947,11 +1879,8 @@
         glow: 'rgba(167, 139, 250, 0.6)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><circle cx="8" cy="8" r="2.8" fill="#c4b5fd"/><ellipse cx="8" cy="8" rx="6.5" ry="2.8" transform="rotate(-25 8 8)" stroke="#a78bfa" stroke-width="1.3"/></svg>`,
         desc: (lvl, isMax) => {
-          const currPts = lvl * 180;
-          const nextPts = (lvl + 1) * 180;
-          return isMax
-            ? `Le palline extra ottengono <span class="text-[#38bdf8] font-bold">+${currPts} Punti</span> bonus sui funghi.`
-            : `Il bonus punti delle palline extra passa da <span class="text-[#38bdf8] font-bold">+${currPts}</span> a <span class="text-[#38bdf8] font-bold">+${nextPts} Punti</span> (+<span class="text-[#38bdf8] font-bold">180</span>).`;
+          const lv = isMax ? lvl : lvl + 1;
+          return `Le palline extra ottengono <span class="text-[#38bdf8] font-bold">+${lv * 180} Punti</span> bonus sui funghi.`;
         }
       },
       dragonBreath: {
@@ -1964,11 +1893,8 @@
         glow: 'rgba(251, 113, 133, 0.65)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><path d="M3 10 C5 5, 9 4, 14 3 C12 7, 11 11, 7 13 C5 13.5, 3.5 12, 3 10 Z" fill="#e11d48" stroke="#fde047" stroke-width="1.1"/></svg>`,
         desc: (lvl, isMax) => {
-          const currPts = lvl * 350;
-          const nextPts = (lvl + 1) * 350;
-          return isMax
-            ? `L'onda dei funghi raccoglie le sfere vicine per <span class="text-[#38bdf8] font-bold">+${currPts} Punti</span>.`
-            : `L'onda del drago passa da <span class="text-[#38bdf8] font-bold">+${currPts}</span> a <span class="text-[#38bdf8] font-bold">+${nextPts} Punti</span> (+<span class="text-[#38bdf8] font-bold">350</span>).`;
+          const lv = isMax ? lvl : lvl + 1;
+          return `L'onda dei funghi raccoglie le sfere vicine per <span class="text-[#38bdf8] font-bold">+${lv * 350} Punti</span>.`;
         }
       },
       phoenixRebirth: {
@@ -1981,12 +1907,9 @@
         glow: 'rgba(249, 115, 22, 0.65)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><path d="M8 2 L11 6 L14.5 5 L12 10 L8 14 L4 10 L1.5 5 L5 6 Z" fill="#ea580c" stroke="#fef08a" stroke-width="1.2"/></svg>`,
         desc: (lvl, isMax) => {
-          if (isMax) {
-            return `Se perdi l'ultima pallina al <b>45%</b> dell'obiettivo, rinasci con <b>+1 pallina</b> e <span class="text-[#f87171] font-bold">+3x Molt</span>.`;
-          }
-          return lvl === 0
-            ? `Attiva la rinascita al <b>65%</b> dell'obiettivo Boss: ottieni <b>+1 pallina</b> e <span class="text-[#f87171] font-bold">+3x Moltiplicatore</span>.`
-            : `Abbassa la soglia di attivazione dal <b>65%</b> al <b>45%</b> dell'obiettivo mantenendo <b>+1 pallina</b> e <span class="text-[#f87171] font-bold">+3x Molt</span>.`;
+          const lv = isMax ? lvl : lvl + 1;
+          const thr = lv >= 2 ? 45 : 65;
+          return `Se perdi l'ultima pallina oltre il <b>${thr}%</b> dell'obiettivo rinasci con <b>+1 pallina</b> e <span class="text-[#f87171] font-bold">+3x Molt</span>.`;
         }
       },
       spinnerGears: {
@@ -1998,9 +1921,7 @@
         accent: '#c2a878',
         glow: 'rgba(194, 168, 120, 0.5)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><circle cx="8" cy="8" r="4.2" fill="#3a2f22" stroke="#c2a878" stroke-width="1.4"/><circle cx="8" cy="8" r="1.4" fill="#e6d7b6"/><path d="M8 1.2 V3.2 M8 12.8 V14.8 M1.2 8 H3.2 M12.8 8 H14.8" stroke="#c2a878" stroke-width="1.6"/></svg>`,
-        desc: (lvl, isMax) => isMax
-          ? `Due ingranaggi girano nei buchi laterali vicino al drain: ogni passaggio dà <span class="text-[#38bdf8] font-bold">100 Punti</span>.`
-          : `Installa due <b>ingranaggi</b> nei buchi laterali del drain per <span class="text-[#59b38c] font-bold">$20</span>: ogni passaggio dà 100 Punti.`
+        desc: () => `Due ingranaggi nei buchi laterali vicino al drain: ogni passaggio dà <span class="text-[#38bdf8] font-bold">100 Punti</span>.`
       },
       spinnerTuning: {
         id: 'spinnerTuning',
@@ -2012,11 +1933,8 @@
         glow: 'rgba(216, 192, 138, 0.5)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><circle cx="8" cy="8" r="4.2" fill="#3a2f22" stroke="#d8c08a" stroke-width="1.4"/><circle cx="8" cy="8" r="1.3" fill="#f2e6c6"/><text x="8" y="14.8" text-anchor="middle" fill="#f3d98a" font-size="5" font-family="monospace" font-weight="bold">$</text></svg>`,
         desc: (lvl, isMax) => {
-          const currPts = 100 * (lvl + 1);
-          const nextPts = 100 * (lvl + 2);
-          return isMax
-            ? `Ogni passaggio negli ingranaggi dà <span class="text-[#38bdf8] font-bold">+${currPts} Punti</span> e <span class="text-[#59b38c] font-bold">+$${lvl}</span>.`
-            : `Il passaggio negli ingranaggi passa da <span class="text-[#38bdf8] font-bold">+${currPts} Punti</span> / <span class="text-[#59b38c] font-bold">+$${lvl}</span> a <span class="text-[#38bdf8] font-bold">+${nextPts} Punti</span> / <span class="text-[#59b38c] font-bold">+$${lvl + 1}</span>.`;
+          const lv = isMax ? lvl : lvl + 1;
+          return `Ogni passaggio negli ingranaggi dà <span class="text-[#38bdf8] font-bold">+${100 * (lv + 1)} Punti</span> e <span class="text-[#59b38c] font-bold">+$${lv}</span>.`;
         }
       },
       ironBall: {
@@ -2028,9 +1946,7 @@
         accent: '#8b8f96',
         glow: 'rgba(139, 143, 150, 0.5)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><circle cx="8" cy="8" r="5.5" fill="#3a3d42" stroke="#a9aeb6" stroke-width="1.4"/><path d="M4.5 10.5 L11.5 5.5" stroke="#d7dbe0" stroke-width="1.2"/><circle cx="6" cy="6.5" r="0.9" fill="#e7eaee"/></svg>`,
-        desc: (lvl, isMax) => isMax
-          ? `La pallina <b>distrugge i laser</b> che tocca invece di essere eliminata.`
-          : `Rendi la pallina d'acciaio: <b>distrugge i laser</b> al contatto per <span class="text-[#59b38c] font-bold">$25</span>.`
+        desc: () => `La pallina distrugge i laser che tocca invece di essere eliminata.`
       },
       slingshotUnlock: {
         id: 'slingshotUnlock',
@@ -2041,9 +1957,7 @@
         accent: '#fb923c',
         glow: 'rgba(251, 146, 60, 0.55)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><path d="M3 13 L7 7 L12 13" stroke="#fb923c" stroke-width="2"/><path d="M7 7 L9 3 M9 3 L12 5" stroke="#fed7aa" stroke-width="1.6"/></svg>`,
-        desc: (lvl, isMax) => isMax
-          ? `Le <b>due fionde laterali</b> sono montate sul tavolo e potenziabili con i Punti Vittoria.`
-          : `Installa entrambe le <b>fionde laterali</b> sul tavolo per <span class="text-[#59b38c] font-bold">$15</span>.`
+        desc: () => `Monta le due fionde laterali sul tavolo.`
       },
       rampUnlock: {
         id: 'rampUnlock',
@@ -2054,11 +1968,12 @@
         accent: '#f59e0b',
         glow: 'rgba(245, 158, 11, 0.55)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><path d="M3 13 C4 7,8 5,13 3" stroke="#f59e0b" stroke-width="2.2"/><path d="M10 3 L13 3 L12 6" stroke="#fde68a" stroke-width="1.5"/></svg>`,
-        desc: (lvl, isMax) => lvl === 0
-          ? `Aggiungi la <b>rampa grande a sinistra</b> per <span class="text-[#59b38c] font-bold">$15</span>.`
-          : lvl === 1
-            ? `Aggiungi una <b>rampa più corta a destra</b> per altri <span class="text-[#59b38c] font-bold">$15</span>.`
-            : `Entrambe le rampe sono attive: grande a sinistra, corta a destra.`
+        desc: (lvl, isMax) => {
+          if (isMax) return `Hai entrambe le rampe: grande a sinistra, corta a destra.`;
+          return lvl === 0
+            ? `Monta la rampa grande a sinistra.`
+            : `Monta anche la rampa corta a destra.`;
+        }
       },
       extraBumpers: {
         id: 'extraBumpers',
@@ -2069,9 +1984,13 @@
         accent: '#34d399',
         glow: 'rgba(52, 211, 153, 0.55)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><circle cx="5.5" cy="8.5" r="3.6" fill="#065f46" stroke="#34d399" stroke-width="1.3"/><circle cx="10.8" cy="7.5" r="3.6" fill="#065f46" stroke="#fde047" stroke-width="1.3"/><text x="8" y="14.5" text-anchor="middle" fill="#6ee7b7" font-size="6" font-family="monospace" font-weight="bold">+2</text></svg>`,
-        desc: (lvl, isMax) => isMax
-          ? `Aggiunge <b>2</b> funghi extra permanenti da <span class="text-[#38bdf8] font-bold">180 Punti</span> sul campo.`
-          : `Aumenta i funghi extra sul campo da <b>${lvl}</b> a <b>${lvl + 1}</b> (valore <span class="text-[#38bdf8] font-bold">180 Punti</span> ciascuno).`
+        desc: (lvl, isMax) => {
+          const lv = isMax ? lvl : lvl + 1;
+          if (lv === 1) {
+            return `Aggiunge <b>1</b> fungo extra permanente da <span class="text-[#38bdf8] font-bold">180 Punti</span>.`;
+          }
+          return `Aggiunge <b>${lv}</b> funghi extra permanenti da <span class="text-[#38bdf8] font-bold">180 Punti</span> ciascuno.`;
+        }
       },
       undeadResurrection: {
         id: 'undeadResurrection',
@@ -2083,12 +2002,9 @@
         glow: 'rgba(168, 85, 247, 0.6)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><path d="M4 13 V7 C4 4.2 12 4.2 12 7 V13 L10 11.5 L8 13 L6 11.5 Z" fill="#3b0764" stroke="#c084fc" stroke-width="1.3"/><circle cx="6.5" cy="7.2" r="1" fill="#fde047"/><circle cx="9.5" cy="7.2" r="1" fill="#fde047"/></svg>`,
         desc: (lvl, isMax) => {
-          const table = [0, 15, 35, 60];
-          const currPct = table[lvl] || 0;
-          const nextPct = table[lvl + 1] || 60;
-          return isMax
-            ? `<b>${currPct}%</b> di probabilità che una pallina persa risorga dall'alto con <span class="text-[#f87171] font-bold">+2x Molt</span>.`
-            : `La probabilità di resurrezione con <span class="text-[#f87171] font-bold">+2x Molt</span> passa dal <b>${currPct}%</b> al <b>${nextPct}%</b>.`;
+          const lv = isMax ? lvl : lvl + 1;
+          const pct = [0, 15, 35, 60][Math.min(lv, 3)] || 0;
+          return `<b>${pct}%</b> di probabilità che una pallina persa risorga dall'alto con <span class="text-[#f87171] font-bold">+2x Molt</span>.`;
         }
       },
       heavyCaliber: {
@@ -2101,12 +2017,9 @@
         glow: 'rgba(16, 185, 129, 0.5)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><circle cx="8" cy="8" r="5.5" fill="#1f2937" stroke="#34d399" stroke-width="1.5"/><path d="M5 8 H11 M8 5 V11" stroke="#a7f3d0" stroke-width="1.6"/></svg>`,
         desc: (lvl, isMax) => {
-          const table = [0, 80, 170, 280];
-          const currPts = table[lvl] || 0;
-          const nextPts = table[lvl + 1] || 280;
-          return isMax
-            ? `Potenzia i rimbalzi e aggiunge <span class="text-[#38bdf8] font-bold">+${currPts} Punti</span> su funghi e fionde.`
-            : `Il bonus su funghi e fionde passa da <span class="text-[#38bdf8] font-bold">+${currPts}</span> a <span class="text-[#38bdf8] font-bold">+${nextPts} Punti</span>.`;
+          const lv = isMax ? lvl : lvl + 1;
+          const pts = [0, 80, 170, 280][Math.min(lv, 3)] || 0;
+          return `Aggiunge <span class="text-[#38bdf8] font-bold">+${pts} Punti</span> a ogni colpo su funghi e fionde.`;
         }
       },
       goldenBailout: {
@@ -2118,9 +2031,10 @@
         accent: '#fbbf24',
         glow: 'rgba(251, 191, 36, 0.55)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><rect x="2.5" y="4" width="11" height="8" rx="1.5" fill="#422006" stroke="#fbbf24" stroke-width="1.4"/><text x="8" y="10" text-anchor="middle" fill="#fde047" font-size="7" font-family="monospace" font-weight="bold">$$$</text></svg>`,
-        desc: (lvl, isMax) => isMax
-          ? `Ottieni <span class="text-[#f87171] font-bold">+${lvl}x Molt</span> base all'inizio di ogni tiro per ogni <span class="text-[#59b38c] font-bold">$15</span> posseduti.`
-          : `Il bonus per ogni <span class="text-[#59b38c] font-bold">$15</span> posseduti passa da <span class="text-[#f87171] font-bold">+${lvl}x</span> a <span class="text-[#f87171] font-bold">+${lvl + 1}x Moltiplicatore</span>.`
+        desc: (lvl, isMax) => {
+          const lv = isMax ? lvl : lvl + 1;
+          return `All'inizio di ogni tiro ottieni <span class="text-[#f87171] font-bold">+${lv}x Molt</span> per ogni <span class="text-[#59b38c] font-bold">$15</span> che possiedi.`;
+        }
       },
       laserDisabler: {
         id: 'laserDisabler',
@@ -2131,9 +2045,10 @@
         accent: '#ef4444',
         glow: 'rgba(239, 68, 68, 0.55)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><line x1="2" y1="8" x2="14" y2="8" stroke="#ef4444" stroke-width="2" stroke-dasharray="2 2"/><path d="M5 4 L11 12 M11 4 L5 12" stroke="#fde047" stroke-width="1.8" stroke-linecap="round"/></svg>`,
-        desc: (lvl, isMax) => isMax
-          ? `Disattiva permanentemente <b>${lvl}</b> barriere laser sulla mappa.`
-          : `Rimuove <b>1</b> barriera laser attiva dal tavolo (attuale: <b>-${lvl}</b> laser).`
+        desc: (lvl, isMax) => {
+          const lv = isMax ? lvl : lvl + 1;
+          return `Rimuove <b>${lv}</b> ${lv === 1 ? 'barriera laser' : 'barriere laser'} dal tavolo.`;
+        }
       }
     };
 
