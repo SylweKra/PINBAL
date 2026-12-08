@@ -7531,6 +7531,33 @@
       audio.playMechanicalClick(0.8);
     });
 
+    // Azzera solo i record personali (highscore, sfere, soldi, sigilli, storico)
+    document.getElementById('btn-admin-reset-highscores')?.addEventListener('click', () => {
+      try {
+        localStorage.removeItem(PB_STORAGE_KEY);
+      } catch (e) {}
+      renderPersonalBestUI();
+      document.getElementById('new-record-badge').classList.add('hidden');
+      showBanner('HIGHSCORE AZZERATI');
+      audio.playMechanicalClick(0.8);
+    });
+
+    // Reset completo: record + progressi difficoltà + run salvata
+    document.getElementById('btn-admin-reset-all-progress')?.addEventListener('click', () => {
+      try {
+        localStorage.removeItem(PB_STORAGE_KEY);
+        localStorage.removeItem(DIFF_STORAGE_KEY);
+        localStorage.removeItem(SAVE_RUN_STORAGE_KEY);
+      } catch (e) {}
+      difficultyProgress = loadDifficultyProgress();
+      renderPersonalBestUI();
+      renderDifficultySelectorUI();
+      updateContinueRunButtonUI();
+      document.getElementById('new-record-badge').classList.add('hidden');
+      showBanner('RESET TOTALE COMPLETATO');
+      audio.playMechanicalClick(0.8);
+    });
+
     /* =====================================================================
        API DI TEST (verifiche automatiche del timing perfetto)
        ===================================================================== */
