@@ -614,6 +614,58 @@
           });
         } catch (e) {}
       }
+
+      /**
+       * Urlo/ringhio del Boss Finale quando incassa un buon tiro.
+       */
+      playBossScream() {
+        if (this.muted || this.pausedMute || !this.ctx) return;
+        const finalVol = 0.2 * this.masterVolume * this.sfxVolume;
+        if (finalVol <= 0.0001) return;
+
+        try {
+          const now = this.ctx.currentTime;
+          const master = this.ctx.createGain();
+          master.gain.setValueAtTime(0.0001, now);
+          master.gain.exponentialRampToValueAtTime(finalVol, now + 0.02);
+          master.gain.exponentialRampToValueAtTime(0.0001, now + 0.62);
+          master.connect(this.ctx.destination);
+
+          // Ringhio grave con vibrato
+          const growl = this.ctx.createOscillator();
+          growl.type = 'sawtooth';
+          growl.frequency.setValueAtTime(190, now);
+          growl.frequency.exponentialRampToValueAtTime(72, now + 0.56);
+
+          const vibrato = this.ctx.createOscillator();
+          vibrato.type = 'square';
+          vibrato.frequency.setValueAtTime(27, now);
+          const vibratoGain = this.ctx.createGain();
+          vibratoGain.gain.setValueAtTime(42, now);
+          vibrato.connect(vibratoGain);
+          vibratoGain.connect(growl.frequency);
+
+          // Strillo acuto sovrapposto
+          const shriek = this.ctx.createOscillator();
+          shriek.type = 'square';
+          shriek.frequency.setValueAtTime(720, now + 0.02);
+          shriek.frequency.exponentialRampToValueAtTime(215, now + 0.42);
+          const shriekGain = this.ctx.createGain();
+          shriekGain.gain.setValueAtTime(0.34, now);
+          shriekGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.48);
+
+          growl.connect(master);
+          shriek.connect(shriekGain);
+          shriekGain.connect(master);
+
+          growl.start(now);
+          growl.stop(now + 0.64);
+          vibrato.start(now);
+          vibrato.stop(now + 0.64);
+          shriek.start(now + 0.02);
+          shriek.stop(now + 0.52);
+        } catch (e) {}
+      }
     }
 
     const audio = new RetroAudio();
@@ -738,10 +790,10 @@
 
         b.el.disabled = !isUnlocked;
         if (!isUnlocked) {
-          b.el.textContent = `🔒 ${b.label}`;
+          b.el.textContent = b.label;
           b.el.className = 'btn-grit py-2 px-1 font-pixel font-bold text-xs tracking-wider opacity-40 cursor-not-allowed';
         } else if (isSelected) {
-          b.el.textContent = `★ ${b.label}`;
+          b.el.textContent = b.label;
           b.el.className = 'btn-blood py-2 px-1 font-pixel font-bold text-xs tracking-wider border-[#fde047] text-[#fde047]';
         } else {
           b.el.textContent = b.label;
@@ -868,7 +920,7 @@
       if (saved) {
         const diffCfg = DIFFICULTY_CONFIG[saved.difficulty] || DIFFICULTY_CONFIG.easy;
         btn.classList.remove('hidden');
-        btn.textContent = `⏯ CONTINUA (${diffCfg.label} · ANTE ${toRoman(saved.ante)} · BOSS ${toRoman(saved.manche)})`;
+        btn.textContent = `CONTINUA (${diffCfg.label} · ANTE ${toRoman(saved.ante)} · BOSS ${toRoman(saved.manche)})`;
       } else {
         btn.classList.add('hidden');
       }
@@ -2133,7 +2185,8 @@
       },
       {
         id: 'GLUTTON',
-        name: 'IL CICCIONE',
+        name: 'OBIETTIVO +35%',
+        bossName: 'IL CICCIONE',
         desc: 'Boss ciccione: l\'obiettivo richiede il 35% di Punti in più!',
         targetMult: 1.35
       },
@@ -2151,7 +2204,8 @@
       },
       {
         id: 'ET_INVERTED',
-        name: 'E.T. // GRAVITÀ ROVESCIATA',
+        name: 'GRAVITÀ ROVESCIATA',
+        bossName: 'E.T.',
         desc: 'Il tavolo si capovolge: la pallina cade verso l\'alto e si gioca a testa in giù per tutto lo scontro!'
       },
       {
@@ -2272,12 +2326,355 @@
       return null;
     }
 
+    /**
+     * =========================================================================
+     * SPRITE PIXEL ART DEL BOSS FINALE (BIANCO E NERO, CATTIVO E VIVO)
+     * Al livello III il numero romano lascia il posto al volto del boss: ogni
+     * boss ha il suo, urla e si agita quando incassa un buon tiro.
+     * =========================================================================
+     */
+    const BOSS_SPRITE_CELLS = 16;
+    const BOSS_SPRITE_SIZE = 16; // 1 pixel di canvas = 1 cella: in CSS viene ingrandito 3x/4x senza sfuocare
+    const BOSS_SPRITE_INK = '#070707';
+    const BOSS_SPRITE_BONE = '#f4f0e6';
+    const BOSS_SPRITE_GRAY = '#9a968c';
+    const BOSS_SPRITE_DARK = '#3a3a3a';
+
+    const BOSS_SPRITE_HEAD_ROWS = {
+      skull: [[6, 2, 4], [5, 3, 6], [4, 4, 8], [3, 5, 10], [3, 6, 10], [4, 7, 8], [4, 8, 8], [5, 9, 6], [5, 10, 6], [6, 11, 4]],
+      alien: [[6, 1, 4], [4, 2, 8], [3, 3, 10], [2, 4, 12], [2, 5, 12], [3, 6, 10], [4, 7, 8], [6, 8, 4], [5, 9, 6], [4, 10, 8], [3, 11, 10]],
+      cat: [[5, 3, 6], [3, 4, 10], [3, 5, 10], [4, 6, 8], [4, 7, 8], [5, 8, 6], [5, 9, 6], [6, 10, 4]],
+      cyclops: [[6, 2, 4], [4, 3, 8], [3, 4, 10], [2, 5, 12], [2, 6, 12], [2, 7, 12], [3, 8, 10], [4, 9, 8], [5, 10, 6]],
+      beast: [[4, 2, 8], [2, 3, 12], [2, 4, 12], [2, 5, 12], [2, 6, 12], [2, 7, 12], [2, 8, 12], [3, 9, 10], [4, 10, 8]],
+      glutton: [[6, 1, 4], [4, 2, 8], [2, 3, 12], [2, 4, 12], [2, 5, 12], [2, 6, 12], [2, 7, 12], [3, 8, 10], [3, 9, 10], [4, 10, 8]]
+    };
+
+    // Un volto diverso per ciascuno dei 12 boss: [pool dell'Ante][livello I-II-III]
+    const BOSS_SPRITE_TABLE = [
+      ['alien', 'hornedCage', 'executioner'],
+      ['accountant', 'furnace', 'chainMaster'],
+      ['boneCollector', 'pendulum', 'croupier'],
+      ['brassBeast', 'silencer', 'basementKing']
+    ];
+
+    const BOSS_SPRITE_LOOKS = {
+      alien: { shape: 'alien', browY: 2, mouth: 'small' },
+      glutton: { shape: 'glutton', browY: 2, mouth: 'burger' },
+      hornedCage: { shape: 'skull', browY: 4, mouth: 'fangs', horns: true },
+      executioner: { shape: 'skull', browY: 4, mouth: 'teeth', hood: true },
+      accountant: { shape: 'cyclops', browY: 4, mouth: 'small', monoBrow: true },
+      furnace: { shape: 'beast', browY: 3, mouth: 'teeth', horns: true },
+      chainMaster: { shape: 'cat', browY: 3, mouth: 'fangs', chain: true },
+      boneCollector: { shape: 'skull', browY: 4, mouth: 'teeth', patch: true },
+      pendulum: { shape: 'cat', browY: 3, mouth: 'fangs', spikes: true },
+      croupier: { shape: 'skull', browY: 4, mouth: 'teeth', hat: true },
+      brassBeast: { shape: 'beast', browY: 3, mouth: 'teeth', horns: true, rivets: true },
+      silencer: { shape: 'cyclops', browY: 4, mouth: 'mask', monoBrow: true },
+      basementKing: { shape: 'skull', browY: 4, mouth: 'fangs', horns: true, crown: true }
+    };
+
+    const bossSpriteState = {
+      time: 0,
+      angerTimer: 0,
+      lastAngerAt: 0
+    };
+
+    function getBossSpriteLook(enc) {
+      // Certe gimmick trasformano il boss: E.T. e il Ciccione hanno il loro volto
+      const gimmickId = enc.gimmick ? enc.gimmick.id : null;
+      if (gimmickId === 'ET_INVERTED') return BOSS_SPRITE_LOOKS.alien;
+      if (gimmickId === 'GLUTTON') return BOSS_SPRITE_LOOKS.glutton;
+
+      const t = BOSS_SPRITE_TABLE.length;
+      const poolIdx = ((Math.max(1, enc.ante) - 1) % t + t) % t;
+      const row = BOSS_SPRITE_TABLE[poolIdx];
+      const lvl = Math.min(3, Math.max(1, enc.manche || 1)) - 1;
+      return BOSS_SPRITE_LOOKS[row[lvl]] || BOSS_SPRITE_LOOKS.alien;
+    }
+
+    /**
+     * Disegna un volto pixel art 16x16 in bianco e nero.
+     * angry = true apre la bocca, abbassa le sopracciglia e fa tremare il volto.
+     */
+    function renderBossSprite(c, look, angry, t) {
+      const S = BOSS_SPRITE_SIZE / BOSS_SPRITE_CELLS;
+      const G = BOSS_SPRITE_CELLS;
+      const ink = BOSS_SPRITE_INK;
+      const bone = BOSS_SPRITE_BONE;
+      const gray = BOSS_SPRITE_GRAY;
+      const dark = BOSS_SPRITE_DARK;
+
+      c.setTransform(1, 0, 0, 1, 0, 0);
+      c.fillStyle = '#161616';
+      c.fillRect(0, 0, BOSS_SPRITE_SIZE, BOSS_SPRITE_SIZE);
+
+      const blinkCycle = (Math.sin(t * 1.7) + 1) / 2;
+      const blinking = !angry && blinkCycle > 0.965;
+      const bob = angry ? 0 : (Math.sin(t * 2.3) > 0.8 ? 1 : 0);
+      const jx = angry ? Math.round(Math.sin(t * 46)) : 0;
+      const jy = angry ? Math.round(Math.cos(t * 39)) : 0;
+      c.translate(jx * S, jy * S + bob * S);
+
+      const R = (x, y, w, h, color) => {
+        c.fillStyle = color;
+        c.fillRect(x * S, y * S, w * S, h * S);
+      };
+      const Rm = (x, y, w, h, color) => {
+        R(x, y, w, h, color);
+        R(G - x - w, y, w, h, color);
+      };
+
+      // ---- Livelli dietro alla testa ----
+      if (look.hood) {
+        R(2, 2, 12, 1, dark);
+        R(2, 3, 1, 9, dark);
+        R(13, 3, 1, 9, dark);
+        R(2, 12, 12, 1, dark);
+      }
+      if (look.horns) {
+        Rm(3, 2, 1, 1, bone);
+        Rm(2, 1, 1, 2, bone);
+        Rm(1, 0, 1, 2, bone);
+      }
+      if (look.crown) {
+        R(4, 0, 1, 2, bone);
+        R(7, 0, 1, 2, bone);
+        R(10, 0, 1, 2, bone);
+        R(4, 1, 7, 1, bone);
+      }
+      if (look.hat) {
+        R(5, 0, 6, 1, ink);
+        R(3, 1, 10, 1, ink);
+        R(6, 1, 1, 1, bone);
+      }
+
+      // ---- Testa ----
+      const rows = BOSS_SPRITE_HEAD_ROWS[look.shape] || BOSS_SPRITE_HEAD_ROWS.skull;
+      rows.forEach(([x, y, w]) => R(x, y, w, 1, bone));
+
+      // ---- Occhi e bocca per tipo di volto ----
+      if (look.shape === 'skull') {
+        R(4, 5, 3, 3, ink);
+        R(9, 5, 3, 3, ink);
+        if (!blinking) {
+          R(5, 6, 1, 1, bone);
+          R(10, 6, 1, 1, bone);
+        }
+        R(7, 8, 2, 1, ink);
+        // bocca con denti
+        R(5, 10, 6, 1, ink);
+        R(6, 10, 1, 1, bone);
+        R(8, 10, 1, 1, bone);
+        R(10, 10, 1, 1, bone);
+        if (angry) {
+          R(6, 11, 4, 1, ink);
+          R(7, 11, 1, 1, bone);
+          R(9, 11, 1, 1, bone);
+        }
+      } else if (look.shape === 'alien') {
+        // E.T.: occhioni enormi, testa allungata e ditino luminoso
+        R(3, 3, 3, 3, ink);
+        R(10, 3, 3, 3, ink);
+        if (!blinking) {
+          R(4, 4, 1, 2, bone);
+          R(11, 4, 1, 2, bone);
+        }
+        R(7, 6, 2, 1, ink);
+        R(7, 7, 2, 1, ink);
+        if (angry) {
+          R(6, 7, 4, 2, ink);
+          R(6, 7, 1, 1, bone);
+          R(9, 7, 1, 1, bone);
+        }
+        if (!angry) {
+          R(14, 9, 1, 1, bone);
+          R(15, 10, 1, 1, bone);
+          R(13, 10, 1, 1, gray);
+        }
+      } else if (look.shape === 'glutton') {
+        // Il Ciccione: mangia un hamburger mentre ti guarda giocare
+        const gaze = Math.sin(t * 0.9) > 0 ? 1 : 0;
+        R(4, 4, 2, 2, ink);
+        R(10, 4, 2, 2, ink);
+        if (!blinking) {
+          R(4 + gaze, 4, 1, 1, bone);
+          R(10 + gaze, 4, 1, 1, bone);
+        }
+        R(7, 6, 2, 1, ink);
+        R(5, 8, 6, 1, ink);
+        R(3, 9, 1, 1, gray);
+        R(12, 9, 1, 1, gray);
+        if (angry) {
+          // bocca spalancata con i denti
+          R(5, 8, 6, 3, ink);
+          R(6, 8, 1, 1, bone);
+          R(8, 8, 1, 1, bone);
+          R(10, 8, 1, 1, bone);
+          R(6, 10, 1, 1, bone);
+          R(8, 10, 1, 1, bone);
+        }
+
+        // Hamburger con contorno grigio: si alza verso la bocca mentre mastica
+        const chomp = Math.sin(t * 3.2);
+        const by = angry ? 13 : 12 + Math.round(chomp);
+        R(4, by - 2, 8, 1, dark);
+        R(3, by - 1, 1, 3, dark);
+        R(12, by - 1, 1, 3, dark);
+        R(4, by + 2, 8, 1, dark);
+        R(4, by - 1, 8, 1, bone);
+        R(4, by, 8, 1, ink);
+        R(4, by + 1, 8, 1, bone);
+        if (!angry) {
+          R(6, by - 1, 1, 1, ink);
+          R(9, by - 1, 1, 1, ink);
+          R(5, by, 1, 1, gray);
+          R(10, by, 1, 1, gray);
+        } else {
+          // morso sul lato destro
+          R(11, by - 1, 2, 3, '#161616');
+        }
+      } else if (look.shape === 'cat') {
+        Rm(3, 1, 2, 1, bone);
+        Rm(4, 2, 2, 1, bone);
+        R(4, 4, 3, 2, ink);
+        R(9, 4, 3, 2, ink);
+        if (!blinking) {
+          R(5, 4, 1, 2, bone);
+          R(10, 4, 1, 2, bone);
+        }
+        R(7, 6, 2, 1, ink);
+        R(6, 7, 4, 1, ink);
+        R(6, 7, 1, 1, bone);
+        R(9, 7, 1, 1, bone);
+        if (angry) {
+          R(6, 7, 4, 2, ink);
+          R(6, 8, 1, 1, bone);
+          R(9, 8, 1, 1, bone);
+        }
+        R(1, 6, 2, 1, gray);
+        R(13, 6, 2, 1, gray);
+      } else if (look.shape === 'cyclops') {
+        R(5, 5, 6, 4, ink);
+        R(6, 6, 4, 2, bone);
+        if (!blinking) {
+          R(7, 6, 2, 2, ink);
+        }
+        if (look.mouth === 'mask') {
+          R(4, 9, 8, 2, ink);
+          R(5, 10, 1, 1, bone);
+          R(7, 10, 1, 1, bone);
+          R(9, 10, 1, 1, bone);
+        } else {
+          R(6, 10, 4, 1, ink);
+        }
+        if (angry && look.mouth !== 'mask') {
+          R(6, 10, 4, 2, ink);
+          R(6, 10, 1, 1, bone);
+          R(9, 10, 1, 1, bone);
+        }
+      } else if (look.shape === 'beast') {
+        R(4, 4, 2, 2, ink);
+        R(10, 4, 2, 2, ink);
+        if (!blinking) {
+          R(4, 4, 1, 1, bone);
+          R(10, 4, 1, 1, bone);
+        }
+        const mouthH = angry ? 5 : 4;
+        R(3, 6, 10, mouthH, ink);
+        R(4, 6, 1, 1, bone);
+        R(6, 6, 1, 1, bone);
+        R(8, 6, 1, 1, bone);
+        R(10, 6, 1, 1, bone);
+        R(5, 6 + mouthH - 1, 1, 1, bone);
+        R(7, 6 + mouthH - 1, 1, 1, bone);
+        R(9, 6 + mouthH - 1, 1, 1, bone);
+        if (look.rivets) {
+          R(3, 9, 1, 1, gray);
+          R(12, 9, 1, 1, gray);
+        }
+      }
+
+      // ---- Dettagli extra del boss ----
+      if (look.patch) {
+        R(9, 4, 3, 4, ink);
+        R(4, 5, 5, 1, ink);
+      }
+      if (look.spikes) {
+        R(1, 5, 1, 1, ink);
+        R(14, 5, 1, 1, ink);
+        R(2, 3, 1, 1, ink);
+        R(13, 3, 1, 1, ink);
+      }
+      if (look.chain) {
+        R(4, 12, 2, 1, gray);
+        R(7, 12, 2, 1, gray);
+        R(10, 12, 2, 1, gray);
+        R(5, 13, 2, 1, gray);
+        R(9, 13, 2, 1, gray);
+      }
+
+      // ---- Sopracciglia cattive ----
+      if (angry) {
+        Rm(4, look.browY, 3, 1, ink);
+        Rm(5, look.browY + 1, 2, 1, ink);
+      } else if (look.monoBrow) {
+        Rm(4, look.browY, 3, 1, ink);
+      }
+
+      // ---- Segni dell'urlo ----
+      if (angry) {
+        R(1, 6, 1, 1, bone);
+        R(14, 6, 1, 1, bone);
+        R(0, 8, 1, 1, bone);
+        R(15, 8, 1, 1, bone);
+        R(2, 4, 1, 1, bone);
+        R(13, 4, 1, 1, bone);
+      }
+    }
+
+    /**
+     * Il boss si arrabbia: urla, apre la bocca e il quadrato vibra.
+     */
+    function triggerBossAnger(isRage = false) {
+      const enc = getCurrentEncounter();
+      if (!enc || !enc.isFinalBoss) return;
+      const now = performance.now();
+      if (!isRage && now - bossSpriteState.lastAngerAt < 650) return;
+      bossSpriteState.lastAngerAt = now;
+      bossSpriteState.angerTimer = isRage ? 1.6 : 0.9;
+      audio.playBossScream();
+
+      const badge = document.getElementById('boss-badge');
+      if (badge) {
+        badge.classList.remove('boss-badge-quake');
+        void badge.offsetWidth;
+        badge.classList.add('boss-badge-quake');
+      }
+    }
+
+    function drawBossSprite(dt) {
+      const el = document.getElementById('boss-sprite-canvas');
+      if (!el || el.classList.contains('hidden')) return;
+      const enc = getCurrentEncounter();
+      if (!enc.isFinalBoss) return;
+
+      if (!drawBossSprite._ctx) drawBossSprite._ctx = el.getContext('2d');
+      const c = drawBossSprite._ctx;
+      if (!c) return;
+
+      bossSpriteState.time += dt;
+      if (bossSpriteState.angerTimer > 0) {
+        bossSpriteState.angerTimer = Math.max(0, bossSpriteState.angerTimer - dt);
+      }
+      renderBossSprite(c, getBossSpriteLook(enc), bossSpriteState.angerTimer > 0, bossSpriteState.time);
+    }
+
     function getCurrentEncounter(anteOverride = gameState.ante, mancheOverride = gameState.manche) {
       const diffCfg = getActiveDifficultyConfig();
       const a = anteOverride;
       const m = diffCfg.onlyFinalBosses ? 3 : mancheOverride;
       const pool = ENCOUNTER_NAMES[((a - 1) % 4) + 1];
-      const name = pool[m - 1] || `GUARDIANO ${a}-${m}`;
+      let name = pool[m - 1] || `GUARDIANO ${a}-${m}`;
 
       let rawTarget;
       if (diffCfg.onlyFinalBosses) {
@@ -2328,6 +2725,12 @@
       const gimmick = getEncounterGimmick(a, m);
       if (gimmick && gimmick.targetMult) {
         rawTarget *= gimmick.targetMult;
+      }
+
+      // Se il malus è un personaggio (E.T., Il Ciccione) il boss ne prende il nome,
+      // così nome e malus mostrati nella scheda coincidono sempre.
+      if (gimmick && gimmick.bossName) {
+        name = gimmick.bossName;
       }
 
       const roundStep = rawTarget >= 20000 ? 1000 : 100;
@@ -2887,7 +3290,7 @@
         spawnFloatingText(ball.x - 10, ball.y - 34, 'SLANCIO PERFETTO!', '#fde047');
         flashSkillProc('#f3d98a', 0.5);
         audio.playPerfectTiming();
-        showBanner('⚡ SLANCIO PERFETTO! ⚡');
+        showBanner('SLANCIO PERFETTO!');
       } else {
         showBanner('PALLINA LANCIATA!');
       }
@@ -3020,7 +3423,7 @@
       setTimeout(() => {
         if (gameState.phase !== 'PLAYING') return;
         ball.overheatBursting = false;
-        handleBallDrain('🔥 PALLA SCOPPIATA PER INCANDESCENZA!');
+        handleBallDrain('PALLA SCOPPIATA PER INCANDESCENZA!');
       }, 280);
     }
 
@@ -3036,7 +3439,7 @@
       if (gameState.mult >= OVERHEAT_MULT_THRESHOLD - 15 && !ball.heatWarned) {
         ball.heatWarned = true;
         audio.playMechanicalClick(0.9);
-        showBanner('🔥 SURRISCALDAMENTO: a 50x Molt la pallina si fonde!');
+        showBanner('SURRISCALDAMENTO: a 50x Molt la pallina si fonde!');
       }
     }
 
@@ -3051,6 +3454,11 @@
       updateMultiplierVisuals(true);
       triggerTotalScoreEffect('surge');
       updateHUD();
+
+      // Il Boss Finale si arrabbia anche quando il moltiplicatore fa un balzo
+      if (finalMult >= 2) {
+        triggerBossAnger();
+      }
 
       if (finalMult > 0) {
         const hitCulmination =
@@ -3184,19 +3592,12 @@
 
     function triggerTotalScoreEffect(mode = 'surge', label = '') {
       const box = document.getElementById('total-score-box');
-      const diamond = document.getElementById('total-score-diamond');
       const badge = document.getElementById('total-score-bank-badge');
 
       if (box) {
         box.classList.remove('total-score-surge', 'total-score-bank');
         void box.offsetWidth;
         box.classList.add(mode === 'bank' ? 'total-score-bank' : 'total-score-surge');
-      }
-      if (diamond) {
-        diamond.style.transform = mode === 'bank' ? 'rotate(225deg) scale(1.25)' : 'rotate(135deg) scale(1.15)';
-        setTimeout(() => {
-          diamond.style.transform = 'rotate(45deg) scale(1)';
-        }, 320);
       }
       if (badge && label) {
         badge.textContent = label;
@@ -3269,6 +3670,10 @@
       if (Math.abs(finalAmt) >= 250) {
         triggerTotalScoreEffect('surge');
       }
+      // Buon tiro: il Boss Finale si arrabbia e urla
+      if (finalAmt >= 250) {
+        triggerBossAnger();
+      }
       updateHUD();
     }
 
@@ -3304,6 +3709,17 @@
       return `${Math.round(n / 1e3)}K`;
     }
 
+    /**
+     * Adatta il numero del punteggio totale al riquadro senza farlo "ballare":
+     * nessun pop, solo una scala basata sul numero di caratteri.
+     */
+    function fitTotalScoreNumber(el, text) {
+      if (!el) return;
+      const len = String(text || '').length;
+      const scale = len <= 4 ? 1 : Math.max(0.6, 1 - (len - 4) * 0.08);
+      el.style.transform = `translateZ(0) scale(${scale.toFixed(2)})`;
+    }
+
     function updateAnimatedScoreDisplay(dt) {
       const realTotal = getLiveRoundTotal();
       if (gameState.displayedTotalScore !== realTotal) {
@@ -3314,7 +3730,7 @@
         const totalEl = document.getElementById('hud-total-score');
         if (totalEl) {
           totalEl.textContent = formatted;
-          applyDynamicNumberScale(totalEl, gameState.displayedTotalScore, 'score', 0.08);
+          fitTotalScoreNumber(totalEl, formatted);
         }
         const mobCardTotalEl = document.getElementById('mobile-card-total-score');
         if (mobCardTotalEl) {
@@ -3358,6 +3774,7 @@
 
       // Attiva la sequenza slow-motion + zoom + esplosione appena si raggiunge l'obiettivo
       if (gameState.phase === 'PLAYING' && !gameState.roundFinishing && totalScore >= enc.target) {
+        triggerBossAnger(true);
         triggerRoundVictorySlowMo(enc);
       }
 
@@ -3443,7 +3860,7 @@
         if (gameState.skipBossUnlocked && !gameState.skipBossUsedThisRun) {
           skipBtn.classList.remove('hidden');
           skipBtn.disabled = gameState.money < 20 || gameState.phase !== 'PLAYING';
-          skipBtn.textContent = gameState.money >= 20 ? '⏭ SALTA BOSS ($20)' : `⏭ SALTA BOSS ($20 - HAI $${gameState.money})`;
+          skipBtn.textContent = gameState.money >= 20 ? 'SALTA BOSS ($20)' : `SALTA BOSS ($20 - HAI $${gameState.money})`;
         } else {
           skipBtn.classList.add('hidden');
         }
@@ -3453,6 +3870,7 @@
       const romanNumEl = document.getElementById('boss-roman-numeral');
       const badgeSub = document.getElementById('boss-badge-sub');
       const bossCard = document.getElementById('boss-card');
+      const spriteCanvasEl = document.getElementById('boss-sprite-canvas');
 
       romanNumEl.textContent = enc.roman;
       romanNumEl.classList.remove('boss-roman-glow');
@@ -3472,60 +3890,54 @@
         badgeSub.className = 'font-yellow-legible text-[10px] sm:text-xs text-[#facc15] leading-tight mt-1';
       } else {
         bossCard.className = 'grit-box crt-bezel p-2.5 sm:p-3.5 border-[#8f2424] bg-[#170b0b]';
-        badge.className = 'w-12 h-12 sm:w-[72px] sm:h-[72px] bg-[#2e0d0d] border-2 border-[#dc2626] boss-roman-glow flex flex-col items-center justify-center shrink-0 text-center';
+        badge.className = 'w-12 h-12 sm:w-20 sm:h-20 bg-[#2e0d0d] border-2 border-[#dc2626] boss-roman-glow flex flex-col items-center justify-center shrink-0 text-center';
         romanNumEl.className = 'font-pixel font-bold text-xl sm:text-3xl text-[#ff4747] boss-roman-glow leading-none border-0 shadow-none';
         badgeSub.textContent = 'FINALE';
         badgeSub.className = 'font-pixel text-[9px] sm:text-[11px] text-[#fca5a5] leading-tight mt-1';
         canvas.classList.add('boss-table-glow');
       }
 
+      // Livello III: al posto del numero romano compare il volto pixel art del boss
+      const showBossSprite = enc.isFinalBoss;
+      romanNumEl.classList.toggle('hidden', showBossSprite);
+      badgeSub.classList.toggle('hidden', showBossSprite);
+      if (spriteCanvasEl) spriteCanvasEl.classList.toggle('hidden', !showBossSprite);
+
+      // La vibrazione del quadrato sopravvive ai refresh dell'HUD
+      if (bossSpriteState.angerTimer > 0) badge.classList.add('boss-badge-quake');
+
       const steps = [
-        { el: document.getElementById('step-m1'), roman: 'I', num: 1 },
-        { el: document.getElementById('step-m2'), roman: 'II', num: 2 },
-        { el: document.getElementById('step-m3'), roman: 'III', num: 3 }
+        { el: document.getElementById('step-m1'), roman: 'I', num: 1, tone: 'step-blue' },
+        { el: document.getElementById('step-m2'), roman: 'II', num: 2, tone: 'step-orange' },
+        { el: document.getElementById('step-m3'), roman: 'III', num: 3, tone: 'step-red' }
       ];
       steps.forEach((s) => {
         if (!s.el) return;
-        s.el.classList.remove('boss-roman-glow');
+        s.el.classList.remove('is-off', 'is-future', 'is-done', 'is-current');
+        s.el.classList.add('boss-step', s.tone);
+
         if (enc.onlyFinalBosses) {
           if (s.num < 3) {
             s.el.textContent = '—';
-            s.el.className = 'py-1 text-center bg-[#0b0a09] border border-[#1c1915] text-[#454038] font-bold';
+            s.el.classList.add('is-off');
           } else {
             s.el.textContent = 'III';
-            s.el.className = 'py-1 text-center bg-[#330d0d] border border-[#dc2626] text-[#ff4747] font-bold boss-roman-glow';
+            s.el.classList.add('is-current');
           }
           return;
         }
+
         if (s.num < gameState.manche) {
-          s.el.textContent = `✓ ${s.roman}`;
-          s.el.className = 'py-1 text-center bg-[#121f17] border border-[#2a7a58] text-[#59b38c] font-bold';
+          s.el.textContent = s.roman;
+          s.el.classList.add('is-done');
         } else if (s.num === gameState.manche) {
           s.el.textContent = s.roman;
-          if (s.num === 3) {
-            s.el.className = 'py-1 text-center bg-[#330d0d] border border-[#dc2626] text-[#ff4747] font-bold boss-roman-glow';
-          } else {
-            s.el.className = 'py-1 text-center bg-[#261414] border border-[#8c2b2b] font-yellow-legible text-[#fde047] font-bold';
-          }
+          s.el.classList.add('is-current');
         } else {
           s.el.textContent = s.roman;
-          s.el.className = s.num === 3
-            ? 'py-1 text-center bg-[#170b0b] border border-[#4d1a1a] text-[#9e3333] font-bold'
-            : 'py-1 text-center bg-[#0f0e0d] border border-[#24211c] text-[#665f55] font-bold';
+          s.el.classList.add('is-future');
         }
       });
-
-      const nextAnte = (enc.onlyFinalBosses || gameState.manche >= 3) ? gameState.ante + 1 : gameState.ante;
-      const nextManche = enc.onlyFinalBosses ? 3 : (gameState.manche < 3 ? gameState.manche + 1 : 1);
-      const nextEnc = getCurrentEncounter(nextAnte, nextManche);
-      const nextPreviewEl = document.getElementById('next-boss-preview');
-      if (nextPreviewEl) {
-        if (!gameState.endlessMode && enc.isFinalBoss && gameState.ante >= enc.maxAnte) {
-          nextPreviewEl.textContent = '★ VITTORIA FINALE DELLE ANTE ★';
-        } else {
-          nextPreviewEl.textContent = `[${nextEnc.roman}] ${nextEnc.name} (${nextEnc.target.toLocaleString('it-IT')})`;
-        }
-      }
 
       const cursePillBtn = document.getElementById('btn-boss-curse-pill');
       if (cursePillBtn) {
@@ -3568,15 +3980,9 @@
         const gp = gameState.activeGreenPower;
         const maxDur = Math.max(1, gp.maxDuration || gp.duration || 10);
         const ratio = Math.max(0, Math.min(1, gp.timer / maxDur));
-        const iconMap = {
-          SPEED_BOOST: '⚡',
-          LUCKY_BALL: '★',
-          MAGNET_CORE: '🧲',
-          MULT_SURGE: '🔥'
-        };
         activePerks.push({
           key: gp.id,
-          icon: iconMap[gp.id] || '✦',
+          icon: '',
           color: gp.ballTint || '#34d399',
           ratio,
           secs: Math.ceil(gp.timer)
@@ -3587,7 +3993,7 @@
         const ratio = Math.max(0, Math.min(1, ball.giantSafetyTimer / 24.0));
         activePerks.push({
           key: 'GIANT_BALL',
-          icon: '🟢',
+          icon: '',
           color: '#4ade80',
           ratio,
           secs: Math.ceil(ball.giantSafetyTimer)
@@ -3654,7 +4060,7 @@
         const spareOrb = document.createElement('div');
         spareOrb.className = 'victory-orb-pop w-11 h-11 rounded-full bg-gradient-to-br from-[#e0f2fe] via-[#38bdf8] to-[#1e3a8a] border-2 border-[#fde047] shadow-[0_0_14px_rgba(56,189,248,0.75),2px_2px_0_#000] flex items-center justify-center font-yellow-legible text-base text-[#ffffff]';
         spareOrb.style.animationDelay = `${(enc.rewardPts + i) * 0.14}s`;
-        spareOrb.textContent = '⚪+1';
+        spareOrb.textContent = '+1';
         container.appendChild(spareOrb);
       }
 
@@ -4147,7 +4553,7 @@
 
       clearPendingSkillSelections();
       audio.playUpgrade();
-      showBanner(`✓ ${totals.totalSelectedCount} ABILITÀ CONFERMATE!`);
+      showBanner(`${totals.totalSelectedCount} ABILITÀ CONFERMATE!`);
       updateHUD();
       renderSkillTree();
       saveRunToStorage();
@@ -4531,10 +4937,10 @@
           const spentSummary = spentParts.join(' · ');
 
           if (noMoreAffordable) {
-            confirmBtn.textContent = `✓ CONFERMA TUTTI GLI ACQUISTI (${spentSummary})`;
+            confirmBtn.textContent = `CONFERMA TUTTI GLI ACQUISTI (${spentSummary})`;
             confirmBtn.className = 'btn-blood px-4 py-2.5 font-yellow-legible text-xs sm:text-sm tracking-wider text-[#fde047] border-[#fde047] animate-pulse';
           } else {
-            confirmBtn.textContent = `✓ CONFERMA SELEZIONE (${totals.totalSelectedCount} · ${spentSummary})`;
+            confirmBtn.textContent = `CONFERMA SELEZIONE (${totals.totalSelectedCount} · ${spentSummary})`;
             confirmBtn.className = 'btn-grit px-4 py-2.5 font-yellow-legible text-xs sm:text-sm tracking-wider text-[#59b38c] border-[#2a7a58] bg-[#0f1f18]';
           }
         } else {
@@ -4742,7 +5148,10 @@
 
       const formattedStart = formatCompactNum(gameState.displayedTotalScore);
       const totalEl = document.getElementById('hud-total-score');
-      if (totalEl) totalEl.textContent = formattedStart;
+      if (totalEl) {
+        totalEl.textContent = formattedStart;
+        fitTotalScoreNumber(totalEl, formattedStart);
+      }
       const mobCardTotalEl = document.getElementById('mobile-card-total-score');
       if (mobCardTotalEl) mobCardTotalEl.textContent = formattedStart;
 
@@ -4759,6 +5168,8 @@
       gameState.activeGreenPower = null;
       gameState.skillCooldowns = {};
       extraBalls = [];
+      bossSpriteState.angerTimer = 0;
+      bossSpriteState.time = 0;
 
       const enc = getCurrentEncounter();
 
@@ -5100,7 +5511,7 @@
           spawnShockwave(212, 620, '#fef08a', 68);
           spawnParticles(212, 620, '#fef08a', 20);
           spawnParticles(212, 620, '#93c5fd', 16);
-          showBanner('😇 SALVA PALLINA ATTIVATO!');
+          showBanner('SALVA PALLINA ATTIVATO!');
           setTimeout(() => {
             if (gameState.phase !== 'PLAYING') return;
             gameState.ballDraining = false;
@@ -5116,7 +5527,7 @@
       const undeadChance = [0, 0.15, 0.35, 0.60][undeadLvl] || 0;
       if (undeadLvl >= 1 && Math.random() < undeadChance) {
         audio.playHalloweenResurrection();
-        showBanner('💀 RISORTA DAI MORTI! 💀');
+        showBanner('RISORTA DAI MORTI!');
         setTimeout(() => {
           if (gameState.phase !== 'PLAYING') return;
           gameState.ballDraining = false;
@@ -5846,7 +6257,7 @@
               spawnShockwave(ball.x, ball.y, '#ef4444', 52);
               spawnParticles(ball.x, ball.y, '#ef4444', 24);
               spawnParticles(ball.x, ball.y, '#fde047', 12);
-              handleBallDrain('⚡ DISTRUTTA DAL LASER!');
+              handleBallDrain('DISTRUTTA DAL LASER!');
               return;
             }
           }
@@ -7211,6 +7622,7 @@
 
       updateAnimatedScoreDisplay(dt);
       drawTable();
+      drawBossSprite(dt);
       drawMenuAtomicLogo(dt);
 
       requestAnimationFrame(gameLoop);
@@ -7413,7 +7825,7 @@
         const modalLabel = document.getElementById('curse-modal-label');
         if (modalLabel) {
           const enc = getCurrentEncounter();
-          modalLabel.textContent = enc.isFinalBoss ? '☠ MALUS BOSS FINALE III' : '☠ MODIFICATORE DEL BOSS';
+          modalLabel.textContent = enc.isFinalBoss ? 'MALUS BOSS FINALE III' : 'MODIFICATORE DEL BOSS';
         }
         document.getElementById('modal-curse-detail').classList.remove('hidden');
       });

@@ -23,9 +23,10 @@
     <div class="flex flex-col gap-1.5 sm:gap-2.5">
       <div id="boss-card" class="grit-box crt-bezel p-2.5 sm:p-3.5 border-[#3b2c1d] bg-[#0e0d0c]">
         <div class="flex items-center gap-2.5 sm:gap-3.5">
-          <div id="boss-badge" class="w-12 h-12 sm:w-[72px] sm:h-[72px] bg-[#12191f] border-2 border-[#3b5363] shadow-[2px_2px_0_#000] flex flex-col items-center justify-center shrink-0 text-center">
+          <div id="boss-badge" class="w-12 h-12 sm:w-[72px] sm:h-[72px] bg-[#12191f] border-2 border-[#3b5363] shadow-[2px_2px_0_#000] flex flex-col items-center justify-center shrink-0 text-center overflow-hidden">
             <span id="boss-roman-numeral" class="font-pixel font-bold text-xl sm:text-3xl text-[#8ab4d0] leading-none">I</span>
             <span id="boss-badge-sub" class="font-pixel text-[9px] sm:text-[11px] text-[#7a9bb0] leading-tight mt-1">BOSS</span>
+            <canvas id="boss-sprite-canvas" width="16" height="16" class="hidden w-12 h-12 sm:w-20 sm:h-20 shrink-0" aria-label="Volto pixel art del boss finale"></canvas>
           </div>
 
           <div class="min-w-0 flex-1">
@@ -64,7 +65,6 @@
                 PREMIO: +2 PT VITTORIA
               </div>
               <button id="btn-boss-curse-pill" type="button" class="hidden inline-flex items-center gap-1 font-pixel text-[10px] sm:text-xs text-[#ffb3b3] hover:text-[#ffffff] bg-[#290c0c] hover:bg-[#3d1111] border border-[#b06a6a] px-2 py-0.5 shadow-[1px_1px_0_#000] transition-colors">
-                <span>☠</span>
                 <span id="curse-title" class="underline decoration-dotted">TUNNEL MALEDETTO</span>
                 <span class="text-[#fca5a5]">[?]</span>
               </button>
@@ -75,13 +75,9 @@
         <!-- Barra Progressione Tappe Boss con Numeri Romani I -> II -> III -->
         <div class="hidden sm:block mt-2.5 pt-2.5 border-t border-[#211e1a]">
           <div class="grid grid-cols-3 gap-1.5 font-pixel text-xs">
-            <div id="step-m1" class="py-1 text-center bg-[#261414] border border-[#8c2b2b] text-[#e0b865]">I</div>
-            <div id="step-m2" class="py-1 text-center bg-[#0f0e0d] border border-[#24211c] text-[#665f55]">II</div>
-            <div id="step-m3" class="py-1 text-center bg-[#0f0e0d] border border-[#24211c] text-[#665f55]">III</div>
-          </div>
-          <div class="flex items-center justify-between text-sm text-[#7a7267] mt-1.5">
-            <span>Prossimo:</span>
-            <span id="next-boss-preview" class="text-[#b8b0a2] font-semibold truncate max-w-[215px]">LA GABBIA DI FERRO (1,800)</span>
+            <div id="step-m1" class="boss-step step-blue is-current">I</div>
+            <div id="step-m2" class="boss-step step-orange is-future">II</div>
+            <div id="step-m3" class="boss-step step-red is-future">III</div>
           </div>
         </div>
       </div>
@@ -95,14 +91,11 @@
       </div>
 
       <!-- Punteggio Totale Manche (Desktop) -->
-      <div id="total-score-box" class="hidden md:flex relative overflow-hidden grit-box px-3.5 py-3 items-center justify-between bg-[#0e0d0c]">
+      <div id="total-score-box" class="hidden md:flex relative overflow-hidden grit-box px-3 py-2 items-center justify-center bg-[#0e0d0c]">
         <span id="total-score-bank-badge" class="pointer-events-none absolute -top-3 right-3 z-20 px-1.5 py-0.5 bg-[#1a150b] border border-[#8c6223] font-pixel text-[10px] text-[#e0b865] opacity-0"></span>
-        <div class="relative z-10 flex flex-col">
-          <span class="text-base sm:text-lg font-bold text-[#8a8275] uppercase tracking-wider leading-none drop-shadow-[1px_1px_0_#000]">Punteggio</span>
-        </div>
-        <div class="relative z-10 flex items-center gap-2 min-w-0">
-          <span id="total-score-diamond" class="inline-block w-3.5 h-3.5 rotate-45 bg-[#b38b46] border border-[#d6cec2] transition-transform duration-300 shrink-0"></span>
-          <span id="hud-total-score" class="score-num-dynamic font-pixel font-bold text-lg sm:text-xl text-[#e0d8cc] truncate min-w-0">0</span>
+        <div class="relative z-10 flex flex-col items-center justify-center w-full min-w-0">
+          <span class="text-[10px] sm:text-[11px] font-bold text-[#8a8275] uppercase tracking-[0.24em] leading-none drop-shadow-[1px_1px_0_#000]">Punteggio</span>
+          <span id="hud-total-score" class="score-num-dynamic font-pixel font-bold text-xl sm:text-2xl text-[#e0d8cc] leading-none mt-1.5 w-full text-center whitespace-nowrap">0</span>
         </div>
       </div>
 
@@ -174,7 +167,7 @@
 
       <!-- Pulsante Salta Boss ($20) visibile quando l'abilità è sbloccata -->
       <button id="btn-skip-boss" type="button" class="hidden btn-grit py-2 px-2 font-yellow-legible text-xs sm:text-sm text-[#fde047] border-[#9e712b]">
-        ⏭ SALTA BOSS ($20)
+        SALTA BOSS ($20)
       </button>
 
       <!-- Pulsanti Mobile (Abilità + Volumi/Audio uniti in un unico riquadro) -->
@@ -314,7 +307,7 @@
           ⌖ CENTRA (<span id="tree-zoom-label">100%</span>)
         </button>
         <div class="hidden sm:flex pointer-events-none bg-[#0b0a09]/90 border border-[#36312b] px-2.5 py-1.5 font-pixel text-[10px] text-[#9e9587] items-center gap-2 shadow-[2px_2px_0_#000]">
-          <span>🖱️ ROTELLA: ZOOM</span>
+          <span>ROTELLA: ZOOM</span>
           <span>•</span>
           <span>TRASCINA: MUOVI</span>
         </div>
@@ -348,7 +341,7 @@
           ↺ ANNULLA SELEZIONE
         </button>
         <button id="btn-confirm-skills" type="button" class="hidden btn-grit px-4 py-2.5 font-yellow-legible text-xs sm:text-sm tracking-wider text-[#59b38c] border-[#2a7a58] bg-[#0f1f18]">
-          ✓ CONFERMA ACQUISTI (0)
+          CONFERMA ACQUISTI (0)
         </button>
         <button id="btn-next-round" type="button" data-mode="advance" class="btn-blood px-6 py-3 font-pixel font-bold text-xs sm:text-sm tracking-wider">
           PROSSIMO BOSS ▶
@@ -379,7 +372,7 @@
           ▶ NUOVA PARTITA
         </button>
         <button id="btn-continue-run" type="button" class="hidden btn-grit w-full py-2.5 px-3 font-arcade font-bold text-xs sm:text-sm tracking-wider border-[#2a7a58] text-[#59b38c] bg-[#0e1c16]">
-          ⏯ CONTINUA PARTITA SALVATA
+          CONTINUA PARTITA SALVATA
         </button>
         <!-- Selettore Difficoltà sbloccabile progressivamente -->
         <div class="grit-box p-2.5 bg-[#0e0d0c] border-[#3b2c1d] flex flex-col gap-1.5">
@@ -392,10 +385,10 @@
               FACILE
             </button>
             <button id="btn-diff-medium" type="button" data-diff="medium" disabled class="btn-grit py-2 px-1 font-pixel font-bold text-xs tracking-wider opacity-40 cursor-not-allowed">
-              🔒 MEDIA
+              MEDIA
             </button>
             <button id="btn-diff-hard" type="button" data-diff="hard" disabled class="btn-grit py-2 px-1 font-pixel font-bold text-xs tracking-wider opacity-40 cursor-not-allowed">
-              🔒 DIFFICILE
+              DIFFICILE
             </button>
           </div>
           <div id="difficulty-desc-text" class="text-xs text-[#a69d90] text-center leading-tight pt-0.5">
@@ -404,10 +397,10 @@
         </div>
         <div class="grid grid-cols-2 gap-3">
           <button id="btn-menu-settings" type="button" class="btn-grit py-2.5 font-arcade font-bold text-sm sm:text-base tracking-wider">
-            ⚙ VOLUMI
+            VOLUMI
           </button>
           <button id="btn-exit-game" type="button" class="btn-grit py-2.5 font-arcade font-bold text-sm sm:text-base tracking-wider">
-            ✕ ESCI
+            ESCI
           </button>
         </div>
       </div>
@@ -415,7 +408,7 @@
       <!-- Pannello Personal Best & Storico Run -->
       <div class="grit-box crt-bezel w-full p-3.5 text-left border-[#4a3920] bg-[#0b0a09]">
         <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#24201b]">
-          <span class="font-yellow-legible text-sm sm:text-base text-[#fde047]">★ PERSONAL BEST // MIGLIOR RUN</span>
+          <span class="font-yellow-legible text-sm sm:text-base text-[#fde047]">PERSONAL BEST // MIGLIOR RUN</span>
           <span id="pb-killer-label" class="font-pixel text-[11px] text-[#c96969]">NESSUNA RUN</span>
         </div>
 
@@ -459,7 +452,7 @@
         GAME OVER
       </h2>
       <div id="new-record-badge" class="hidden font-yellow-legible text-xs text-[#fde047] bg-[#261e0c] border border-[#b89228] px-2.5 py-1 inline-block mb-3">
-        ★ NUOVO RECORD PERSONALE!
+        NUOVO RECORD PERSONALE!
       </div>
 
       <div id="gameover-stats" class="grid grid-cols-2 gap-2.5 mb-5 text-left bg-[#0b0a09] p-4 border-2 border-[#2e1c1c]">
@@ -505,7 +498,7 @@
           ↺ RIPRISTINA ULTIMO TIRO
         </button>
         <button id="btn-pause-settings" type="button" class="btn-grit w-full py-3 font-arcade font-bold text-sm tracking-wider">
-          ⚙ IMPOSTAZIONI AUDIO
+          IMPOSTAZIONI AUDIO
         </button>
         <button id="btn-pause-to-menu" type="button" class="btn-grit w-full py-3 font-arcade font-bold text-sm tracking-wider">
           SALVA ED ESCI AL MENU
@@ -520,7 +513,7 @@
   <div id="modal-ante-victory" class="hidden fixed inset-0 z-50 bg-black/92 flex items-center justify-center p-4">
     <div class="grit-box crt-bezel w-full max-w-lg p-6 text-center border-2 border-[#fde047] bg-[#110e09] shadow-[0_0_45px_rgba(253,224,71,0.35),6px_6px_0_#000]">
       <div class="font-pixel text-xs text-[#59b38c] tracking-widest mb-1">
-        ★ CAMPAGNA COMPLETATA // TRIONFO ★
+        CAMPAGNA COMPLETATA // TRIONFO
       </div>
       <h2 id="ante-victory-title" class="font-arcade font-bold text-2xl sm:text-3xl text-[#fde047] mb-2">
         CONGRATULAZIONI!
@@ -530,7 +523,7 @@
       </p>
 
       <div id="ante-victory-unlock-box" class="hidden bg-[#16120a] border-2 border-[#eab308] p-3 mb-4">
-        <div class="font-pixel text-xs text-[#fde047]">🔓 NUOVA DIFFICOLTÀ SBLOCCATA!</div>
+        <div class="font-pixel text-xs text-[#fde047]">NUOVA DIFFICOLTÀ SBLOCCATA!</div>
         <div id="ante-victory-unlock-name" class="font-yellow-legible text-base sm:text-lg text-[#ffffff] mt-0.5">
           DIFFICOLTÀ MEDIA DISPONIBILE NEL MENU
         </div>
@@ -556,7 +549,7 @@
           ∞ CONTINUA ALL'INFINITO
         </button>
         <button id="btn-finish-run-victory" type="button" class="btn-grit w-full py-3 font-arcade font-bold text-xs sm:text-sm tracking-wider border-[#2a7a58] text-[#59b38c]">
-          ✓ CONCLUDI PARTITA E TORNA AL MENU
+          CONCLUDI PARTITA E TORNA AL MENU
         </button>
       </div>
     </div>
@@ -622,7 +615,7 @@
   <div id="modal-curse-detail" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
     <div class="grit-box crt-bezel w-full max-w-sm p-5 text-center border-2 border-[#dc2626] bg-[#160808] shadow-[0_0_30px_rgba(220,38,38,0.45),6px_6px_0_#000]">
       <div id="curse-modal-label" class="font-pixel text-[11px] text-[#fca5a5] tracking-widest mb-1">
-        ☠ MALUS BOSS FINALE III
+        MALUS BOSS FINALE III
       </div>
       <h3 id="curse-modal-title" class="font-pixel font-bold text-lg sm:text-xl text-[#ff5252] mb-2.5">
         TUNNEL MALEDETTO
@@ -642,7 +635,7 @@
   <div id="modal-admin" class="hidden fixed inset-0 z-[80] bg-black/93 flex items-start sm:items-center justify-center p-3 overflow-y-auto">
     <div class="grit-box w-full max-w-2xl p-4 border-2 border-[#3b5a4a] bg-[#0a0e0c] my-4">
       <div class="flex items-center justify-between border-b border-[#233029] pb-2 mb-3">
-        <h2 class="font-pixel text-sm sm:text-base text-[#8fb3a3] tracking-widest">🛠 MODALITÀ ADMIN</h2>
+        <h2 class="font-pixel text-sm sm:text-base text-[#8fb3a3] tracking-widest">MODALITÀ ADMIN</h2>
         <button id="btn-close-admin" type="button" class="btn-grit px-3 py-1 font-pixel text-xs">CHIUDI</button>
       </div>
 
@@ -662,7 +655,7 @@
           </div>
           <div class="grid grid-cols-2 gap-1.5 mt-2">
             <button id="btn-admin-next" type="button" class="btn-grit px-2 py-1.5 font-pixel text-[10px]">PROSSIMO BOSS ▶</button>
-            <button id="btn-admin-final" type="button" class="btn-grit px-2 py-1.5 font-pixel text-[10px]">SALTA AL FINALE ★</button>
+            <button id="btn-admin-final" type="button" class="btn-grit px-2 py-1.5 font-pixel text-[10px]">SALTA AL FINALE</button>
           </div>
         </div>
 
@@ -746,7 +739,7 @@
 
     <div id="final-boss-intro-card" class="boss-slam-card relative z-10 w-full max-w-lg bg-[#120707] border-4 border-[#ef4444] shadow-[0_0_55px_rgba(220,38,38,0.75),8px_8px_0_#000] p-6 text-center">
       <div id="fbi-sticker-ante" class="boss-sticker-slam boss-sticker-delay-1 inline-block px-3 py-1 bg-[#2b0909] border-2 border-[#f87171] shadow-[3px_3px_0_#000] font-pixel text-xs sm:text-sm text-[#fca5a5] tracking-widest mb-2">
-        ⚡ <span id="fbi-ante-label">ANTE I</span> · BOSS FINALE III ⚡
+        <span id="fbi-ante-label">ANTE I</span> · BOSS FINALE III
       </div>
 
       <div id="fbi-sticker-riff" class="boss-sticker-slam boss-sticker-delay-1 font-arcade font-bold text-2xl sm:text-3xl text-[#fde047] tracking-[0.18em] drop-shadow-[3px_3px_0_#000] mb-1">
@@ -768,7 +761,7 @@
 
       <div id="fbi-curse-box" class="boss-sticker-slam boss-sticker-delay-4 bg-[#1d0909] border-2 border-[#dc2626] shadow-[4px_4px_0_#000] p-3.5 mb-5 text-left">
         <div class="font-pixel text-xs text-[#fde047] tracking-wider mb-1">
-          ☠ MALUS ATTIVO: <span id="fbi-curse-name" class="text-[#ff6b6b]">TUNNEL MALEDETTO</span>
+          MALUS ATTIVO: <span id="fbi-curse-name" class="text-[#ff6b6b]">TUNNEL MALEDETTO</span>
         </div>
         <div id="fbi-curse-desc" class="text-sm sm:text-base text-[#f3d5d5] leading-snug">
           Entrare nel tunnel sotterraneo dimezza i Punti attuali!
@@ -776,7 +769,7 @@
       </div>
 
       <button id="btn-start-final-boss" type="button" class="boss-sticker-slam boss-sticker-delay-4 btn-blood w-full py-3.5 font-arcade font-bold text-sm sm:text-base tracking-widest text-[#fde047] border-[#ef4444]">
-        ⚔ AFFRONTA IL BOSS FINALE ▶
+        AFFRONTA IL BOSS FINALE
       </button>
     </div>
   </div>
