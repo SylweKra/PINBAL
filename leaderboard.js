@@ -19,7 +19,7 @@
   /* =====================================================================
      CONFIGURAZIONE — MODIFICA SOLO QUESTE DUE RIGHE
      ===================================================================== */
-  const SUPABASE_URL = 'https://sariwrbtyuwespohtimj.supabase.co/rest/v1/leaderboard';
+  const SUPABASE_URL = 'https://sariwrbtyuwespohtimj.supabase.co/rest/v1/';
   const SUPABASE_ANON_KEY = 'sb_publishable_BtY3mz8zRl0ObZ9xsGnnqw_CKRamtvZ';
 
   const TABLE = 'leaderboard';
@@ -44,7 +44,12 @@
   }
 
   function baseUrl() {
-    return SUPABASE_URL.replace(/\/+$/, '');
+    // Accetta sia "https://xxx.supabase.co" sia ".../rest/v1/" senza rompere l'URL.
+    return SUPABASE_URL
+      .trim()
+      .replace(/\/+$/, '')
+      .replace(/\/rest\/v1$/i, '')
+      .replace(/\/+$/, '');
   }
 
   // Rimuove caratteri pericolosi/HTML e limita la lunghezza del nome.
@@ -92,10 +97,16 @@
       '&order=score.desc&limit=' + (limit || TOP_LIMIT);
     try {
       const res = await fetch(url, { headers: apiHeaders() });
-      if (!res.ok) return { ok: false, error: 'http-' + res.status, rows: [] };
+      if (!res.ok) {
+        let detail = '';
+        try { detail = await res.text(); } catch (e) {}
+        console.error('[leaderboard] GET', res.status, detail);
+        return { ok: false, error: 'http-' + res.status, rows: [] };
+      }
       const rows = await res.json();
       return { ok: true, rows: Array.isArray(rows) ? rows : [] };
     } catch (e) {
+      console.error('[leaderboard] GET network', e);
       return { ok: false, error: 'network', rows: [] };
     }
   }
@@ -124,10 +135,16 @@
         headers: apiHeaders({ Prefer: 'return=minimal' }),
         body: JSON.stringify(body)
       });
-      if (!res.ok) return { ok: false, error: 'http-' + res.status };
+      if (!res.ok) {
+        let detail = '';
+        try { detail = await res.text(); } catch (e) {}
+        console.error('[leaderboard] POST', res.status, detail);
+        return { ok: false, error: 'http-' + res.status };
+      }
       saveName(name);
       return { ok: true };
     } catch (e) {
+      console.error('[leaderboard] POST network', e);
       return { ok: false, error: 'network' };
     }
   }
@@ -135,10 +152,13 @@
   /* --------------------------- UI (montaggio) ---------------------------- */
 
   // Monta il pannello "CLASSIFICA GLOBALE" dentro `container`.
-  // ctx = { score, ante, difficulty, spheres, money, crowns }
-  function mount(container, ctx) {
+  // ctx     = { score, ante, difficulty, spheres, money, crowns }
+  // options = { readOnly: true }  -> nasconde il form, mostra solo la lista + AGGIORNA
+  function mount(container, ctx, options) {
     if (!container) return;
     ctx = ctx || {};
+    options = options || {};
+    const readOnly = !!options.readOnly;
     const score = Math.max(0, Math.floor(Number(ctx.score) || 0));
 
     container.classList.remove('hidden');
@@ -149,33 +169,61 @@
 
     const head = document.createElement('div');
     head.className = 'flex items-center justify-between gap-2 pb-2 border-b border-[#24201b]';
-    head.innerHTML =
-      '<span class="font-yellow-legible text-sm sm:text-base text-[#fde047]">' + esc(tr('CLASSIFICA GLOBALE')) + '</span>' +
-      '<span class="font-pixel text-[11px] text-[#8ab8de]" data-lb-count></span>';
 
-    const myScore = document.createElement('div');
-    myScore.className = 'mt-2 font-pixel text-xs sm:text-sm text-[#968e82]';
-    myScore.textContent = tr('IL TUO RECORD: {0} PT', score.toLocaleString('it-IT'));
+    const title = document.createElement('span');
+    title.className = 'font-yellow-legible text-sm sm:text-base text-[#fde047]';
+    title.textContent = tr('CLASSIFICA GLOBALE');
+    head.appendChild(title);
 
-    const form = document.createElement('div');
-    form.className = 'mt-2 flex gap-2';
+    const headRight = document.createElement('span');
+    headRight.className = 'flex items-center gap-2';
 
-    const input = document.createElement('input');
-    input.type = 'text';
-    input.maxLength = MAX_NAME;
-    input.value = getSavedName();
-    input.placeholder = tr('IL TUO NOME');
-    input.autocomplete = 'off';
-    input.spellcheck = false;
-    input.className = 'flex-1 min-w-0 bg-[#0b0a09] border border-[#2e2a24] px-2.5 py-2 font-pixel text-xs sm:text-sm text-[#e0d8cc] placeholder-[#5d5750] focus:outline-none focus:border-[#fde047]';
+    let refreshBtn = null;
+    if (readOnly) {
+      refreshBtn = document.createElement('button');
+      refreshBtn.type = 'button';
+      refreshBtn.className = 'btn-grit px-2 py-1 font-arcade font-bold text-[10px] tracking-wider whitespace-nowrap';
+      refreshBtn.textContent = tr('AGGIORNA');
+      headRight.appendChild(refreshBtn);
+    }
 
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'btn-grit px-3 py-2 font-arcade font-bold text-xs tracking-wider whitespace-nowrap';
-    btn.textContent = tr('PUBBLICA');
+    const countEl = document.createElement('span');
+    countEl.className = 'font-pixel text-[11px] text-[#8ab8de]';
+    countEl.setAttribute('data-lb-count', '');
+    headRight.appendChild(countEl);
 
-    form.appendChild(input);
-    form.appendChild(btn);
+    head.appendChild(headRight);
+    wrap.appendChild(head);
+
+    let input = null;
+    let btn = null;
+    if (!readOnly) {
+      const myScore = document.createElement('div');
+      myScore.className = 'mt-2 font-pixel text-xs sm:text-sm text-[#968e82]';
+      myScore.textContent = tr('IL TUO RECORD: {0} PT', score.toLocaleString('it-IT'));
+      wrap.appendChild(myScore);
+
+      const form = document.createElement('div');
+      form.className = 'mt-2 flex gap-2';
+
+      input = document.createElement('input');
+      input.type = 'text';
+      input.maxLength = MAX_NAME;
+      input.value = getSavedName();
+      input.placeholder = tr('IL TUO NOME');
+      input.autocomplete = 'off';
+      input.spellcheck = false;
+      input.className = 'flex-1 min-w-0 bg-[#0b0a09] border border-[#2e2a24] px-2.5 py-2 font-pixel text-xs sm:text-sm text-[#e0d8cc] placeholder-[#5d5750] focus:outline-none focus:border-[#fde047]';
+
+      btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn-grit px-3 py-2 font-arcade font-bold text-xs tracking-wider whitespace-nowrap';
+      btn.textContent = tr('PUBBLICA');
+
+      form.appendChild(input);
+      form.appendChild(btn);
+      wrap.appendChild(form);
+    }
 
     const status = document.createElement('div');
     status.className = 'mt-1.5 font-pixel text-[11px] text-[#968e82] min-h-[1em]';
@@ -183,9 +231,6 @@
     const list = document.createElement('div');
     list.className = 'mt-2 flex flex-col gap-1 max-h-56 overflow-y-auto pr-1';
 
-    wrap.appendChild(head);
-    wrap.appendChild(myScore);
-    wrap.appendChild(form);
     wrap.appendChild(status);
     wrap.appendChild(list);
     container.appendChild(wrap);
@@ -193,7 +238,7 @@
     async function loadList() {
       if (!isConfigured()) {
         status.textContent = tr('Classifica non ancora configurata.');
-        btn.disabled = true;
+        if (btn) btn.disabled = true;
         list.innerHTML = '';
         return;
       }
@@ -204,13 +249,15 @@
         list.innerHTML = '';
         const d = document.createElement('div');
         d.className = 'font-pixel text-[11px] text-[#c96969] py-1';
-        d.textContent = tr('Errore di connessione.');
+        d.textContent = res.error && res.error.indexOf('http-') === 0
+          ? tr('Errore del server ({0}).', res.error.replace('http-', 'HTTP '))
+          : tr('Errore di connessione.');
         list.appendChild(d);
         return;
       }
 
-      const countEl = head.querySelector('[data-lb-count]');
-      if (countEl) countEl.textContent = 'TOP ' + res.rows.length;
+      status.textContent = '';
+      countEl.textContent = 'TOP ' + res.rows.length;
 
       if (!res.rows.length) {
         list.innerHTML = '';
@@ -259,17 +306,22 @@
         btn.disabled = false;
         if (r.error === 'not-configured') status.textContent = tr('Classifica non ancora configurata.');
         else if (r.error === 'name') status.textContent = tr('Inserisci un nome (2-16 caratteri).');
+        else if (r.error === 'score') status.textContent = tr('Punteggio non valido.');
+        else if (r.error && r.error.indexOf('http-') === 0) status.textContent = tr('Errore del server ({0}).', r.error.replace('http-', 'HTTP '));
         else status.textContent = tr('Errore di connessione. Riprova.');
       }
     }
 
-    btn.addEventListener('click', doSubmit);
-    input.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        doSubmit();
-      }
-    });
+    if (refreshBtn) refreshBtn.addEventListener('click', loadList);
+    if (!readOnly && btn && input) {
+      btn.addEventListener('click', doSubmit);
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          doSubmit();
+        }
+      });
+    }
 
     loadList();
   }

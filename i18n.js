@@ -187,7 +187,19 @@
     'Inserisci un nome (2-16 caratteri).': 'Enter a name (2-16 characters).',
     'Errore di connessione. Riprova.': 'Connection error. Try again.',
     'Errore di connessione.': 'Connection error.',
-    'Nessun record ancora. Sii il primo!': 'No scores yet. Be the first!'
+    'Errore del server ({0}).': 'Server error ({0}).',
+    'Punteggio non valido.': 'Invalid score.',
+    'Nessun record ancora. Sii il primo!': 'No scores yet. Be the first!',
+    'AGGIORNA': 'REFRESH',
+
+    // === Collezione / Statistiche da nerd ===
+    'COLLEZIONE': 'COLLECTION', 'COLLEZIONE // ARCHIVIO': 'COLLECTION // ARCHIVE',
+    'STATISTICHE DA NERD': 'NERD STATS', 'BOSS SCONFITTI': 'BOSSES DEFEATED',
+    'BOSS SCOPERTI': 'BOSSES FOUND', 'RUN GIOCATE': 'RUNS PLAYED',
+    'ANTE PIÙ AVANZATA': 'FURTHEST ANTE', 'SFERE TOTALI': 'TOTAL SPHERES',
+    'SIGILLI TOTALI': 'TOTAL SEALS', 'MIGLIOR PUNTEGGIO': 'BEST SCORE',
+    'MIGLIOR FACILE': 'BEST EASY', 'MIGLIOR MEDIA': 'BEST MEDIUM', 'MIGLIOR DIFFICILE': 'BEST HARD',
+    'ANTE {0} · BOSS {1}': 'ANTE {0} · BOSS {1}', 'Nessun boss sconfitto ancora.': 'No bosses defeated yet.'
   };
 
   const DICTS = { it: null, en: EN };

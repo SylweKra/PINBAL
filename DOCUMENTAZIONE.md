@@ -13,7 +13,7 @@ Guida completa al codice: cosa fa ogni file, dove stanno le cose importanti, e *
 | `index.html` | Tutto l'HTML statico: canvas del tavolo, HUD, e **tutte le modali** (riepilogo, albero abilità, menu, pausa, game over, impostazioni, admin, intro boss finale, tutorial). |
 | `styles.css` | Stili custom oltre a Tailwind (animazioni, palette industriale dei gradini boss, batteria obiettivo, sprite, ecc.). |
 | `i18n.js` | Sistema di traduzione IT/EN. Dizionario + funzioni `tr()`, `tp()`, `i18n.apply()`. Caricato **prima** di `script.js`. |
-| `leaderboard.js` | Classifica globale condivisa (client Supabase REST). Espone `window.PinballLeaderboard` (`mount`, `submit`, `fetchTop`). Setup in `LEADERBOARD-SETUP.md`. |
+| `leaderboard.js` | Classifica globale condivisa (client Supabase REST). Espone `window.PinballLeaderboard` (`mount(container, ctx, {readOnly})`, `submit`, `fetchTop`). Nel menu principale è montata in **sola lettura** in `#pb-global-leaderboard`; a fine run (Game Over / Vittoria) in modalità con form in `#lb-panel-gameover` / `#lb-panel-victory`. Setup in `LEADERBOARD-SETUP.md`. |
 | `script.js` | Tutta la logica di gioco (~8500 righe): fisica, punteggio, abilità, boss, audio, HUD, modali, input, i18n runtime. |
 
 **Ordine di caricamento in `index.html`:**
@@ -338,7 +338,7 @@ mySkillId: {
 
 | Chiave | Contenuto |
 |---|---|
-| `pinball_roguelike_pb_v1` | Personal Best + storico run (`PB_STORAGE_KEY`). |
+| `pinball_roguelike_pb_v1` | Personal Best + storico run + statistiche **Collezione** (`PB_STORAGE_KEY`): `collection.runsPlayed`, `totalSpheres`, `totalMoney`, `totalCrowns`, `furthestAnte/Manche`, `bossesDefeated` (nome→volte), `bestScoreByDiff`. |
 | `pinball_roguelike_diff_v1` | Difficoltà selezionata + sblocchi (`DIFF_STORAGE_KEY`). |
 | `pinball_roguelike_active_run_v1` | Run in corso salvata (`SAVE_RUN_STORAGE_KEY`) → pulsante "CONTINUA PARTITA". |
 | `pinball_roguelike_autofullscreen_v1` | Preferenza fullscreen automatico. |

@@ -1267,19 +1267,25 @@
         bestMoney: 0,
         bestCrowns: 0,
         killerLabel: 'NESSUNA RUN',
-        history: []
+        history: [],
+        collection: defaultCollection()
       };
       try {
         const raw = localStorage.getItem(PB_STORAGE_KEY);
         if (!raw) return fallback;
         const parsed = JSON.parse(raw);
+        const history = Array.isArray(parsed.history) ? parsed.history.slice(0, 4) : [];
+        const collection = parsed.collection
+          ? normalizeCollection(parsed.collection)
+          : seedCollectionFromHistory(history);
         return {
           bestScore: Number(parsed.bestScore) || 0,
           bestSpheres: Number(parsed.bestSpheres) || 0,
           bestMoney: Number(parsed.bestMoney) || 0,
           bestCrowns: Number(parsed.bestCrowns) || 0,
           killerLabel: parsed.killerLabel || 'NESSUNA RUN',
-          history: Array.isArray(parsed.history) ? parsed.history.slice(0, 4) : []
+          history,
+          collection
         };
       } catch (e) {
         return fallback;
@@ -1321,6 +1327,169 @@
           ).join('');
         }
       }
+
+      // Classifica globale (solo lettura) mostrata nel menu principale
+      if (window.PinballLeaderboard) {
+        window.PinballLeaderboard.mount(document.getElementById('pb-global-leaderboard'), {}, { readOnly: true });
+      }
+    }
+
+    /* =====================================================================
+       COLLEZIONE & STATISTICHE DA NERD
+       ===================================================================== */
+    let collectionOpen = false;
+
+    function defaultCollection() {
+      return {
+        runsPlayed: 0,
+        totalSpheres: 0,
+        totalMoney: 0,
+        totalCrowns: 0,
+        furthestAnte: 0,
+        furthestManche: 0,
+        bossesDefeated: {},
+        bestScoreByDiff: { easy: 0, medium: 0, hard: 0 }
+      };
+    }
+
+    // Ricostruisce una collezione iniziale dallo storico esistente (migrazione
+    // per chi aveva già giocato prima dell'introduzione della Collezione).
+    function seedCollectionFromHistory(history) {
+      const c = defaultCollection();
+      if (!Array.isArray(history)) return c;
+      c.runsPlayed = history.length;
+      history.forEach((h) => {
+        c.totalSpheres += Math.max(0, Number(h.spheres) || 0);
+        c.totalMoney += Math.max(0, Number(h.money) || 0);
+        c.totalCrowns += Math.max(0, Number(h.crowns) || 0);
+      });
+      return c;
+    }
+
+    function normalizeCollection(raw) {
+      const d = defaultCollection();
+      if (!raw || typeof raw !== 'object') return d;
+      d.runsPlayed = Math.max(0, Math.floor(Number(raw.runsPlayed) || 0));
+      d.totalSpheres = Math.max(0, Math.floor(Number(raw.totalSpheres) || 0));
+      d.totalMoney = Math.max(0, Math.floor(Number(raw.totalMoney) || 0));
+      d.totalCrowns = Math.max(0, Math.floor(Number(raw.totalCrowns) || 0));
+      d.furthestAnte = Math.max(0, Math.floor(Number(raw.furthestAnte) || 0));
+      d.furthestManche = Math.max(0, Math.floor(Number(raw.furthestManche) || 0));
+      if (raw.bossesDefeated && typeof raw.bossesDefeated === 'object') {
+        Object.keys(raw.bossesDefeated).forEach((k) => {
+          const n = Math.max(0, Math.floor(Number(raw.bossesDefeated[k]) || 0));
+          if (n > 0) d.bossesDefeated[k] = n;
+        });
+      }
+      if (raw.bestScoreByDiff && typeof raw.bestScoreByDiff === 'object') {
+        ['easy', 'medium', 'hard'].forEach((k) => {
+          d.bestScoreByDiff[k] = Math.max(0, Number(raw.bestScoreByDiff[k]) || 0);
+        });
+      }
+      return d;
+    }
+
+    function updateFurthestReached(col, ante, manche) {
+      const a = Math.max(0, Math.floor(Number(ante) || 0));
+      const m = Math.max(0, Math.floor(Number(manche) || 0));
+      if (a > col.furthestAnte || (a === col.furthestAnte && m > col.furthestManche)) {
+        col.furthestAnte = a;
+        col.furthestManche = m;
+      }
+    }
+
+    function getAllBossNames() {
+      const list = [];
+      [1, 2, 3, 4].forEach((a) => {
+        (ENCOUNTER_NAMES[a] || []).forEach((n) => list.push(n));
+      });
+      // Boss speciali introdotti dalle gimmick
+      list.push('E.T.', 'IL CICCIONE');
+      return list;
+    }
+
+    function escapeHtmlC(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    // Registra la sconfitta di un boss (chiamato a ogni round vinto).
+    function recordBossVictory(enc) {
+      try {
+        const pb = loadPersonalBestData();
+        const col = normalizeCollection(pb.collection);
+        const key = enc.name;
+        col.bossesDefeated[key] = (Number(col.bossesDefeated[key]) || 0) + 1;
+        updateFurthestReached(col, enc.ante, enc.manche);
+        pb.collection = col;
+        savePersonalBestData(pb);
+        if (collectionOpen) renderCollectionUI();
+      } catch (e) {}
+    }
+
+    function renderCollectionUI() {
+      const statsEl = document.getElementById('collection-stats');
+      const bossesEl = document.getElementById('collection-bosses');
+      if (!statsEl || !bossesEl) return;
+
+      const pb = loadPersonalBestData();
+      const col = normalizeCollection(pb.collection);
+      const allNames = getAllBossNames();
+
+      let totalBosses = 0;
+      Object.keys(col.bossesDefeated).forEach((n) => { totalBosses += Number(col.bossesDefeated[n]) || 0; });
+      const found = allNames.filter((n) => (Number(col.bossesDefeated[n]) || 0) > 0).length;
+
+      const furthest = col.furthestAnte > 0
+        ? tr('ANTE {0} · BOSS {1}', col.furthestAnte, toRoman(col.furthestManche))
+        : '—';
+
+      const cards = [
+        { label: tr('RUN GIOCATE'), value: col.runsPlayed.toLocaleString('it-IT'), color: '#e0d8cc' },
+        { label: tr('MIGLIOR PUNTEGGIO'), value: pb.bestScore.toLocaleString('it-IT'), color: '#fde047' },
+        { label: tr('ANTE PIÙ AVANZATA'), value: furthest, color: '#c96969' },
+        { label: tr('BOSS SCONFITTI'), value: totalBosses.toLocaleString('it-IT'), color: '#e06c6c' },
+        { label: tr('BOSS SCOPERTI'), value: found + ' / ' + allNames.length, color: '#8ab8de' },
+        { label: tr('SFERE TOTALI'), value: col.totalSpheres.toLocaleString('it-IT'), color: '#8ab8de' },
+        { label: tr('SOLDI TOTALI'), value: '$' + col.totalMoney.toLocaleString('it-IT'), color: '#59b38c' },
+        { label: tr('SIGILLI TOTALI'), value: col.totalCrowns.toLocaleString('it-IT'), color: '#facc15' },
+        { label: tr('MIGLIOR FACILE'), value: col.bestScoreByDiff.easy.toLocaleString('it-IT'), color: '#59b38c' },
+        { label: tr('MIGLIOR MEDIA'), value: col.bestScoreByDiff.medium.toLocaleString('it-IT'), color: '#fde047' },
+        { label: tr('MIGLIOR DIFFICILE'), value: col.bestScoreByDiff.hard.toLocaleString('it-IT'), color: '#e06c6c' }
+      ];
+
+      statsEl.innerHTML = cards.map((c) =>
+        '<div class="bg-[#11100e] border border-[#292520] p-2">' +
+          '<div class="font-pixel text-[10px] text-[#857d70] leading-tight">' + escapeHtmlC(c.label) + '</div>' +
+          '<div class="font-pixel font-bold text-sm mt-0.5" style="color:' + c.color + '">' + escapeHtmlC(c.value) + '</div>' +
+        '</div>'
+      ).join('');
+
+      bossesEl.innerHTML = allNames.map((name) => {
+        const count = Number(col.bossesDefeated[name]) || 0;
+        const unlocked = count > 0;
+        const display = unlocked ? tr(name) : '???';
+        return '<div class="flex items-center gap-2 bg-[#100f0d] px-2 py-1 border ' + (unlocked ? 'border-[#2a7a58]' : 'border-[#221f1a]') + '">' +
+          '<span class="text-sm ' + (unlocked ? 'text-[#59b38c]' : 'text-[#4a4640]') + '">' + (unlocked ? '◆' : '◇') + '</span>' +
+          '<span class="font-pixel text-xs ' + (unlocked ? 'text-[#e0d8cc]' : 'text-[#5d5750]') + ' flex-1 truncate">' + escapeHtmlC(display) + '</span>' +
+          (unlocked
+            ? '<span class="font-pixel text-[10px] text-[#fde047]">×' + count + '</span>'
+            : '<span class="font-pixel text-[10px] text-[#5d5750]">LOCKED</span>') +
+          '</div>';
+      }).join('');
+    }
+
+    function openCollection() {
+      collectionOpen = true;
+      renderCollectionUI();
+      document.getElementById('modal-collection').classList.remove('hidden');
+      refreshI18n(true);
+    }
+
+    function closeCollection() {
+      collectionOpen = false;
+      document.getElementById('modal-collection').classList.add('hidden');
     }
 
     function recordRunEnd(finalScore, enc) {
@@ -1350,6 +1519,19 @@
         crowns: gameState.crowns
       });
       pb.history = pb.history.slice(0, 4);
+
+      // Aggiorna le statistiche cumulative della Collezione
+      const col = normalizeCollection(pb.collection);
+      col.runsPlayed += 1;
+      col.totalSpheres += Math.max(0, Number(gameState.spheresCollectedRun) || 0);
+      col.totalMoney += Math.max(0, Number(gameState.money) || 0);
+      col.totalCrowns += Math.max(0, Number(gameState.crowns) || 0);
+      const diffId = gameState.difficulty || 'easy';
+      if (col.bestScoreByDiff[diffId] !== undefined) {
+        col.bestScoreByDiff[diffId] = Math.max(col.bestScoreByDiff[diffId], Number(finalScore) || 0);
+      }
+      updateFurthestReached(col, enc.ante, enc.manche);
+      pb.collection = col;
 
       savePersonalBestData(pb);
       renderPersonalBestUI();
@@ -4009,6 +4191,7 @@
       gameState.phase = 'ROUND_SUMMARY';
       audio.playBossWin();
       audio.setBossMusicMode(false);
+      recordBossVictory(enc);
 
       const spareBallsCount = (!wasSkipped && gameState.skills.spareBallsToPoints > 0)
         ? Math.max(0, gameState.ballsRemaining)
@@ -8360,6 +8543,15 @@
       document.getElementById('modal-pause').classList.add('hidden');
       document.getElementById('main-menu-view').classList.remove('hidden');
       document.getElementById('modal-overlay').classList.remove('hidden');
+    });
+
+    document.getElementById('btn-open-collection').addEventListener('click', () => {
+      audio.playMechanicalClick(1.05);
+      openCollection();
+    });
+    document.getElementById('btn-close-collection').addEventListener('click', () => {
+      audio.playMechanicalClick(0.9);
+      closeCollection();
     });
 
     document.getElementById('btn-resume-game').addEventListener('click', () => {
