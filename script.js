@@ -672,6 +672,45 @@
 
     /**
      * =========================================================================
+     * INTERNAZIONALIZZAZIONE (IT / EN)
+     * =========================================================================
+     * Tutte le traduzioni vivono in i18n.js (dizionario italiano -> inglese).
+     *
+     *  - `tr('...')`          traduce una singola stringa (usare per i testi
+     *                         dinamici composti, es. con numeri dentro).
+     *  - `refreshI18n()`      ri-traduce il DOM dopo un aggiornamento dell'HUD
+     *                         o l'apertura di una modale (debounce 80 ms).
+     *  - La lingua è scelta dalle impostazioni e salvata in localStorage.
+     */
+    let i18nTimer = 0;
+
+    function refreshI18n(immediate = false) {
+      if (!window.i18n) return;
+      if (immediate) {
+        window.i18n.apply();
+        return;
+      }
+      if (i18nTimer) return; // aggiornamento già in coda
+      i18nTimer = setTimeout(() => {
+        i18nTimer = 0;
+        window.i18n.apply();
+      }, 80);
+    }
+
+    /** Aggiorna lo stato visivo dei pulsanti IT / EN nelle impostazioni. */
+    function updateLanguageButtonsUI() {
+      const current = window.i18n ? window.i18n.lang() : 'it';
+      document.querySelectorAll('[data-lang]').forEach((btn) => {
+        const isActive = btn.dataset.lang === current;
+        btn.className = isActive
+          ? 'btn-blood px-3.5 py-2 font-pixel text-xs text-[#fde047] border-[#fde047]'
+          : 'btn-grit px-3.5 py-2 font-pixel text-xs text-[#e0d8cc]';
+      });
+    }
+
+
+    /**
+     * =========================================================================
      * GESTIONE FULLSCREEN AUTOMATICO & IMPOSTAZIONI
      * =========================================================================
      */
@@ -810,13 +849,13 @@
       const hintEl = document.getElementById('difficulty-unlock-hint');
       if (hintEl) {
         if (difficultyProgress.unlocked.hard) {
-          hintEl.textContent = 'TUTTE SBLOCCATE';
+          hintEl.textContent = tr('TUTTE SBLOCCATE');
           hintEl.style.color = '#59b38c';
         } else if (difficultyProgress.unlocked.medium) {
-          hintEl.textContent = 'FINISCI MEDIA PER DIFFICILE';
+          hintEl.textContent = tr('FINISCI MEDIA PER DIFFICILE');
           hintEl.style.color = '#fde047';
         } else {
-          hintEl.textContent = 'FINISCI FACILE PER MEDIA';
+          hintEl.textContent = tr('FINISCI FACILE PER MEDIA');
           hintEl.style.color = '#fde047';
         }
       }
@@ -920,7 +959,7 @@
       if (saved) {
         const diffCfg = DIFFICULTY_CONFIG[saved.difficulty] || DIFFICULTY_CONFIG.easy;
         btn.classList.remove('hidden');
-        btn.textContent = `CONTINUA (${diffCfg.label} · ANTE ${toRoman(saved.ante)} · BOSS ${toRoman(saved.manche)})`;
+        btn.textContent = tr('CONTINUA ({0} · ANTE {1} · BOSS {2})', tr(diffCfg.label), toRoman(saved.ante), toRoman(saved.manche));
       } else {
         btn.classList.add('hidden');
       }
@@ -1286,7 +1325,7 @@
 
     function recordRunEnd(finalScore, enc) {
       const pb = loadPersonalBestData();
-      const killerText = `ANTE ${enc.anteRoman} · BOSS ${enc.roman} (${enc.name})`;
+      const killerText = tr('ANTE {0} · BOSS {1} ({2})', enc.anteRoman, enc.roman, tr(enc.name));
       const isNewRecord = finalScore > pb.bestScore;
 
       if (isNewRecord) {
@@ -1404,7 +1443,7 @@
         desc: (lvl, isMax) => {
           const lv = isMax ? lvl : lvl + 1;
           const pts = 45 + lv * 35;
-          return `Ogni sfera bianca vale <span class="text-[#38bdf8] font-bold">${pts} Punti</span> e riappare più in fretta.`;
+          return tp(`Ogni sfera bianca vale <span class="text-[#38bdf8] font-bold">${pts} Punti</span> e riappare più in fretta.`, `Each white sphere is worth <span class="text-[#38bdf8] font-bold">${pts} Points</span> and respawns faster.`);
         }
       },
       rustedMint: {
@@ -1420,7 +1459,7 @@
           const lv = isMax ? lvl : lvl + 1;
           const cash = 2 + lv;
           const pts = lv * 60;
-          return `Ogni sfera dorata dà <span class="text-[#59b38c] font-bold">$${cash}</span> e <span class="text-[#38bdf8] font-bold">+${pts} Punti</span>.`;
+          return tp(`Ogni sfera dorata dà <span class="text-[#59b38c] font-bold">$${cash}</span> e <span class="text-[#38bdf8] font-bold">+${pts} Punti</span>.`, `Each golden sphere gives <span class="text-[#59b38c] font-bold">$${cash}</span> and <span class="text-[#38bdf8] font-bold">+${pts} Points</span>.`);
         }
       },
       pelletOverflow: {
@@ -1434,7 +1473,7 @@
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><circle cx="4" cy="4" r="1.6" fill="#dfe7ee"/><circle cx="8" cy="6" r="1.6" fill="#c3d2df"/><circle cx="12" cy="4" r="1.6" fill="#dfe7ee"/><circle cx="6" cy="10" r="1.6" fill="#c3d2df"/><circle cx="10" cy="10" r="1.6" fill="#dfe7ee"/><circle cx="8" cy="13.5" r="1.4" fill="#a9bac9"/></svg>`,
         desc: (lvl, isMax) => {
           const lv = isMax ? lvl : lvl + 1;
-          return `Aggiunge <b>${lv * 4}</b> sfere bianche extra sul tavolo.`;
+          return tp(`Aggiunge <b>${lv * 4}</b> sfere bianche extra sul tavolo.`, `Adds <b>${lv * 4}</b> extra white spheres on the table.`);
         }
       },
       goldRush: {
@@ -1448,7 +1487,7 @@
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><circle cx="5" cy="6" r="2.6" fill="#6b5626" stroke="#c9b184" stroke-width="1.2"/><circle cx="11" cy="9.5" r="2.6" fill="#6b5626" stroke="#c9b184" stroke-width="1.2"/><text x="11" y="12" text-anchor="middle" fill="#e3d6b6" font-size="5" font-family="monospace" font-weight="bold">$</text></svg>`,
         desc: (lvl, isMax) => {
           const lv = isMax ? lvl : lvl + 1;
-          return `Aggiunge <b>${lv * 2}</b> monete d'oro extra sul tavolo.`;
+          return tp(`Aggiunge <b>${lv * 2}</b> monete d'oro extra sul tavolo.`, `Adds <b>${lv * 2}</b> extra gold coins on the table.`);
         }
       },
       bumperMult: {
@@ -1463,7 +1502,7 @@
         desc: (lvl, isMax) => {
           const lv = isMax ? lvl : lvl + 1;
           const mult = (0.25 * (lv + 1)).toFixed(2).replace('.', ',');
-          return `Ogni colpo ai funghi aggiunge <span class="text-[#f87171] font-bold">+${mult}x Molt</span>.`;
+          return tp(`Ogni colpo ai funghi aggiunge <span class="text-[#f87171] font-bold">+${mult}x Molt</span>.`, `Each bumper hit adds <span class="text-[#f87171] font-bold">+${mult}x Mult</span>.`);
         }
       },
       overheatCore: {
@@ -1480,8 +1519,8 @@
           const radius = 120 + lv * 38;
           const pct = Math.round((radius / 158 - 1) * 100);
           const bonus = 2500 * lv;
-          const radiusTxt = pct > 0 ? `<b>raggio +${pct}%</b>` : '<b>raggio base</b>';
-          return `La pallina si fonde a <b>50x Molt</b>: la detonazione ha ${radiusTxt}, raccoglie le sfere vicine e converte il 50x in <span class="text-[#38bdf8] font-bold">≈+${bonus.toLocaleString('it-IT')} Punti</span>.`;
+          const radiusTxt = pct > 0 ? `<b>${tp('raggio +', 'radius +')}${pct}%</b>` : `<b>${tp('raggio base', 'base radius')}</b>`;
+          return tp(`La pallina si fonde a <b>50x Molt</b>: la detonazione ha ${radiusTxt}, raccoglie le sfere vicine e converte il 50x in <span class="text-[#38bdf8] font-bold">≈+${bonus.toLocaleString('it-IT')} Punti</span>.`, `The ball melts at <b>50x Mult</b>: the detonation has ${radiusTxt}, collects nearby spheres and converts the 50x into <span class="text-[#38bdf8] font-bold">≈+${bonus.toLocaleString('it-IT')} Points</span>.`);
         }
       },
       slingshotOverdrive: {
@@ -1498,9 +1537,9 @@
           const table = [0, 55, 115, 180];
           const pts = 80 + (table[lv] || 0);
           const multTxt = lv >= 2
-            ? ` e <span class="text-[#f87171] font-bold">+1x Molt</span>`
+            ? ` ${tp('e', 'and')} <span class="text-[#f87171] font-bold">+1x ${tp('Molt', 'Mult')}</span>`
             : '';
-          return `Le fionde spingono più forte: <span class="text-[#38bdf8] font-bold">${pts} Punti</span> a colpo${multTxt}.`;
+          return tp(`Le fionde spingono più forte: <span class="text-[#38bdf8] font-bold">${pts} Punti</span> a colpo${multTxt}.`, `Slingshots push harder: <span class="text-[#38bdf8] font-bold">${pts} Points</span> per hit${multTxt}.`);
         }
       },
       extraBalls: {
@@ -1514,7 +1553,7 @@
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><circle cx="8" cy="8" r="5.5" fill="#d6cfc2" stroke="#141311" stroke-width="1.5"/><rect x="5.5" y="5.5" width="2.5" height="2.5" fill="#ffffff"/></svg>`,
         desc: (lvl, isMax) => {
           const lv = isMax ? lvl : lvl + 1;
-          return `Affronti ogni Boss con <b>${lv + 1}</b> palline disponibili.`;
+          return tp(`Affronti ogni Boss con <b>${lv + 1}</b> palline disponibili.`, `Face each Boss with <b>${lv + 1}</b> balls available.`);
         }
       },
       pelletSynergy: {
@@ -1529,7 +1568,7 @@
         desc: (lvl, isMax) => {
           const lv = isMax ? lvl : lvl + 1;
           const req = lv === 1 ? 6 : 4;
-          return `Ogni <b>${req}</b> sfere bianche raccolte ottieni <span class="text-[#f87171] font-bold">+1x Moltiplicatore</span>.`;
+          return tp(`Ogni <b>${req}</b> sfere bianche raccolte ottieni <span class="text-[#f87171] font-bold">+1x Moltiplicatore</span>.`, `Every <b>${req}</b> white spheres collected you gain <span class="text-[#f87171] font-bold">+1x Multiplier</span>.`);
         }
       },
       goldMagnet: {
@@ -1545,8 +1584,8 @@
           const lv = isMax ? lvl : lvl + 1;
           const radius = lv === 1 ? 55 : 85;
           const pct = Math.round((radius / 55 - 1) * 100);
-          const radiusTxt = pct > 0 ? `<b>raggio +${pct}%</b>` : '<b>raggio base</b>';
-          return `Attira le sfere vicine entro un ${radiusTxt}.`;
+          const radiusTxt = pct > 0 ? `<b>${tp('raggio +', 'radius +')}${pct}%</b>` : `<b>${tp('raggio base', 'base radius')}</b>`;
+          return tp(`Attira le sfere vicine entro un ${radiusTxt}.`, `Attracts nearby spheres within a ${radiusTxt}.`);
         }
       },
       pocketInterest: {
@@ -1560,7 +1599,7 @@
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><rect x="3" y="4" width="10" height="8" rx="1.5" stroke="#34d399" stroke-width="1.6"/><circle cx="8" cy="8" r="2" fill="#6ee7b7"/></svg>`,
         desc: (lvl, isMax) => {
           const lv = isMax ? lvl : lvl + 1;
-          return `Inizi ogni Boss con <span class="text-[#38bdf8] font-bold">+${lv * 120} Punti</span> già caricati.`;
+          return tp(`Inizi ogni Boss con <span class="text-[#38bdf8] font-bold">+${lv * 120} Punti</span> già caricati.`, `Start each Boss with <span class="text-[#38bdf8] font-bold">+${lv * 120} Points</span> already banked.`);
         }
       },
       rampMastery: {
@@ -1575,7 +1614,7 @@
         desc: (lvl, isMax) => {
           const lv = isMax ? lvl : lvl + 1;
           const pts = 300 + lv * 180;
-          return `La rampa dà fino a <span class="text-[#38bdf8] font-bold">+${pts} Punti</span> e <span class="text-[#f87171] font-bold">+${1 + lv}x Molt</span>.`;
+          return tp(`La rampa dà fino a <span class="text-[#38bdf8] font-bold">+${pts} Punti</span> e <span class="text-[#f87171] font-bold">+${1 + lv}x Molt</span>.`, `The ramp gives up to <span class="text-[#38bdf8] font-bold">+${pts} Points</span> and <span class="text-[#f87171] font-bold">+${1 + lv}x Mult</span>.`);
         }
       },
       tunnelEcho: {
@@ -1590,7 +1629,7 @@
         desc: (lvl, isMax) => {
           const lv = isMax ? lvl : lvl + 1;
           const pts = 250 + lv * 160;
-          return `Uscire dal tunnel dà fino a <span class="text-[#38bdf8] font-bold">+${pts} Punti</span> e <span class="text-[#f87171] font-bold">+${lv}x Molt</span>.`;
+          return tp(`Uscire dal tunnel dà fino a <span class="text-[#38bdf8] font-bold">+${pts} Punti</span> e <span class="text-[#f87171] font-bold">+${lv}x Molt</span>.`, `Exiting the tunnel gives up to <span class="text-[#38bdf8] font-bold">+${pts} Points</span> and <span class="text-[#f87171] font-bold">+${lv}x Mult</span>.`);
         }
       },
       goldenMultiplier: {
@@ -1604,7 +1643,7 @@
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><circle cx="4.5" cy="8" r="2.3" fill="#facc15"/><path d="M7.2 8 H9.5" stroke="#eab308" stroke-width="1.8"/><path d="M11 5.5 L14 10.5 M14 5.5 L11 10.5" stroke="#f87171" stroke-width="1.8"/></svg>`,
         desc: (lvl, isMax) => {
           const lv = isMax ? lvl : lvl + 1;
-          return `Le sfere dorate aggiungono <span class="text-[#f87171] font-bold">+${lv}x Moltiplicatore</span>.`;
+          return tp(`Le sfere dorate aggiungono <span class="text-[#f87171] font-bold">+${lv}x Moltiplicatore</span>.`, `Golden spheres add <span class="text-[#f87171] font-bold">+${lv}x Multiplier</span>.`);
         }
       },
       bumperPower: {
@@ -1618,7 +1657,7 @@
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><circle cx="8" cy="8" r="6" fill="#7f1d1d" stroke="#ef4444" stroke-width="1.5"/><circle cx="8" cy="8" r="2.5" fill="#fbbf24"/></svg>`,
         desc: (lvl, isMax) => {
           const lv = isMax ? lvl : lvl + 1;
-          return `La scarica extra dei funghi vale <span class="text-[#38bdf8] font-bold">+${lv * 90} Punti</span>.`;
+          return tp(`La scarica extra dei funghi vale <span class="text-[#38bdf8] font-bold">+${lv * 90} Punti</span>.`, `The bumpers' extra discharge is worth <span class="text-[#38bdf8] font-bold">+${lv * 90} Points</span>.`);
         }
       },
       flipperFrenzy: {
@@ -1632,7 +1671,7 @@
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><path d="M2 11 L7 13.5 L8 12 L3.5 9 Z" fill="#f43f5e"/><path d="M14 11 L9 13.5 L8 12 L12.5 9 Z" fill="#f43f5e"/><path d="M8 3 L9.5 6.5 L6.5 6.5 Z" fill="#fecdd3"/></svg>`,
         desc: (lvl, isMax) => {
           const lv = isMax ? lvl : lvl + 1;
-          return `Colpire con le palette dà <span class="text-[#f87171] font-bold">+${lv}x Molt</span> e <span class="text-[#38bdf8] font-bold">+${lv * 40} Punti</span>.`;
+          return tp(`Colpire con le palette dà <span class="text-[#f87171] font-bold">+${lv}x Molt</span> e <span class="text-[#38bdf8] font-bold">+${lv * 40} Punti</span>.`, `Hitting with the flippers gives <span class="text-[#f87171] font-bold">+${lv}x Mult</span> and <span class="text-[#38bdf8] font-bold">+${lv * 40} Points</span>.`);
         }
       },
       comboGears: {
@@ -1646,7 +1685,7 @@
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><circle cx="8" cy="8" r="4.5" stroke="#f87171" stroke-width="2"/><path d="M8 1.5 V3.5 M8 12.5 V14.5 M1.5 8 H3.5 M12.5 8 H14.5" stroke="#fecaca" stroke-width="1.8"/></svg>`,
         desc: (lvl, isMax) => {
           const lv = isMax ? lvl : lvl + 1;
-          return `Rampa e tunnel aggiungono <span class="text-[#f87171] font-bold">+${lv}x Moltiplicatore</span> garantito.`;
+          return tp(`Rampa e tunnel aggiungono <span class="text-[#f87171] font-bold">+${lv}x Moltiplicatore</span> garantito.`, `Ramp and tunnel add a guaranteed <span class="text-[#f87171] font-bold">+${lv}x Multiplier</span>.`);
         }
       },
       chainSpark: {
@@ -1660,7 +1699,7 @@
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><path d="M9 1.5 L4 8.5 H8 L7 14.5 L12 7.5 H8 Z" fill="#60a5fa" stroke="#dbeafe" stroke-width="0.9"/></svg>`,
         desc: (lvl, isMax) => {
           const lv = isMax ? lvl : lvl + 1;
-          return `La scintilla dei funghi colpisce una sfera per <span class="text-[#38bdf8] font-bold">+${lv * 140} Punti</span>.`;
+          return tp(`La scintilla dei funghi colpisce una sfera per <span class="text-[#38bdf8] font-bold">+${lv * 140} Punti</span>.`, `The bumpers' spark hits a sphere for <span class="text-[#38bdf8] font-bold">+${lv * 140} Points</span>.`);
         }
       },
       ballSaver: {
@@ -1675,7 +1714,7 @@
         desc: (lvl, isMax) => {
           const lv = isMax ? lvl : lvl + 1;
           const pct = [0, 15, 60][Math.min(lv, 2)] || 0;
-          return `Salvi la pallina persa con il <b>${pct}%</b> di probabilità (un tentativo per Boss).`;
+          return tp(`Salvi la pallina persa con il <b>${pct}%</b> di probabilità (un tentativo per Boss).`, `Save the lost ball with a <b>${pct}%</b> chance (one attempt per Boss).`);
         }
       },
       spareBallsToPoints: {
@@ -1687,7 +1726,7 @@
         accent: '#fde047',
         glow: 'rgba(253, 224, 71, 0.55)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><circle cx="4.8" cy="8" r="2.7" fill="#d6cfc2" stroke="#141311" stroke-width="1.2"/><path d="M8.2 8 H10.6 M9.6 6.8 L10.8 8 L9.6 9.2" stroke="#fde047" stroke-width="1.4" stroke-linecap="round"/><polygon points="13.2,5.3 15.6,8 13.2,10.7 10.8,8" fill="#eab308" stroke="#fef08a" stroke-width="1"/></svg>`,
-        desc: () => `Ogni pallina non usata a fine round vale <span class="text-[#fde047] font-bold">+1 Punto Vittoria</span>.`
+        desc: () => tp(`Ogni pallina non usata a fine round vale <span class="text-[#fde047] font-bold">+1 Punto Vittoria</span>.`, `Each unused ball at round end is worth <span class="text-[#fde047] font-bold">+1 Victory Point</span>.`)
       },
       skipBoss: {
         id: 'skipBoss',
@@ -1698,7 +1737,7 @@
         accent: '#fde047',
         glow: 'rgba(253, 224, 71, 0.55)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><path d="M3 4 L8 8 L3 12 Z" fill="#fde047"/><path d="M8 4 L13 8 L8 12 Z" fill="#f59e0b"/><rect x="13" y="4" width="1.5" height="8" fill="#fef08a"/></svg>`,
-        desc: () => `Puoi saltare un Boss una volta pagando <span class="text-[#59b38c] font-bold">$20</span>.`
+        desc: () => tp(`Puoi saltare un Boss una volta pagando <span class="text-[#59b38c] font-bold">$20</span>.`, `You can skip a Boss once by paying <span class="text-[#59b38c] font-bold">$20</span>.`)
       },
       hotCore: {
         id: 'hotCore',
@@ -1711,7 +1750,7 @@
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><path d="M8 2 C10 5, 13 6.5, 12 10.5 C11.3 13, 9.5 14, 8 14 C6.5 14, 4.7 13, 4 10.5 C3 6.5, 6 5, 8 2 Z" fill="#e11d48" stroke="#fda4af" stroke-width="1.2"/></svg>`,
         desc: (lvl, isMax) => {
           const lv = isMax ? lvl : lvl + 1;
-          return `Ogni 10 rimbalzi consecutivi ottieni <span class="text-[#f87171] font-bold">+${lv}x Moltiplicatore</span>.`;
+          return tp(`Ogni 10 rimbalzi consecutivi ottieni <span class="text-[#f87171] font-bold">+${lv}x Moltiplicatore</span>.`, `Every 10 consecutive bounces you gain <span class="text-[#f87171] font-bold">+${lv}x Multiplier</span>.`);
         }
       },
       greenOrbsUnlock: {
@@ -1726,7 +1765,7 @@
         desc: (lvl, isMax) => {
           const lv = isMax ? lvl : lvl + 1;
           const orbs = [0, 3, 5][Math.min(lv, 2)] || 0;
-          return `Sul tavolo compaiono <b>${orbs}</b> Sfere Verdi che attivano poteri speciali.`;
+          return tp(`Sul tavolo compaiono <b>${orbs}</b> Sfere Verdi che attivano poteri speciali.`, `<b>${orbs}</b> Green Spheres appear on the table, activating special powers.`);
         }
       },
       perfectLaunch: {
@@ -1746,7 +1785,7 @@
             { windowPct: 0.28, chips: 1000 }
           ];
           const cfg = table[Math.min(Math.max(lv, 1), 3)];
-          return `Rilascia la molla nella zona dorata: finestra <b>${Math.round(cfg.windowPct * 100)}%</b> della barra e <span class="text-[#38bdf8] font-bold">+${cfg.chips} Punti</span>.`;
+          return tp(`Rilascia la molla nella zona dorata: finestra <b>${Math.round(cfg.windowPct * 100)}%</b> della barra e <span class="text-[#38bdf8] font-bold">+${cfg.chips} Punti</span>.`, `Release the plunger in the golden zone: a <b>${Math.round(cfg.windowPct * 100)}%</b> window of the bar and <span class="text-[#38bdf8] font-bold">+${cfg.chips} Points</span>.`);
         }
       },
       perfectMomentum: {
@@ -1760,7 +1799,7 @@
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><path d="M2 12 L8 5 L14 12" stroke="#f6c56b" stroke-width="2" fill="none"/><path d="M8 1.5 V7" stroke="#fff2c4" stroke-width="1.6"/><path d="M6.2 3 L8 1 L9.8 3" stroke="#fff2c4" stroke-width="1.6" fill="none"/></svg>`,
         desc: (lvl, isMax) => {
           const lv = isMax ? lvl : lvl + 1;
-          return `Ogni colpo perfetto sulle fionde dà <span class="text-[#f87171] font-bold">+${lv + 1}x Molt</span> extra (serve TEMPO PERFETTO).`;
+          return tp(`Ogni colpo perfetto sulle fionde dà <span class="text-[#f87171] font-bold">+${lv + 1}x Molt</span> extra (serve TEMPO PERFETTO).`, `Each perfect slingshot hit gives an extra <span class="text-[#f87171] font-bold">+${lv + 1}x Mult</span> (requires PERFECT TIMING).`);
         }
       },
       perfectTiming: {
@@ -1779,7 +1818,7 @@
             { window: 240, forceMult: 1.45, chips: 320, mult: 2 }
           ];
           const cfg = table[Math.min(Math.max(lv, 1), 2)];
-          return `Premi SPAZIO appena la pallina tocca la fionda: finestra <b>${cfg.window}ms</b>, spinta <b>×${cfg.forceMult}</b>, <span class="text-[#38bdf8] font-bold">+${cfg.chips} Punti</span> e <span class="text-[#f87171] font-bold">+${cfg.mult}x Molt</span>.`;
+          return tp(`Premi SPAZIO appena la pallina tocca la fionda: finestra <b>${cfg.window}ms</b>, spinta <b>×${cfg.forceMult}</b>, <span class="text-[#38bdf8] font-bold">+${cfg.chips} Punti</span> e <span class="text-[#f87171] font-bold">+${cfg.mult}x Molt</span>.`, `Press SPACE right as the ball touches the slingshot: a <b>${cfg.window}ms</b> window, <b>×${cfg.forceMult}</b> push, <span class="text-[#38bdf8] font-bold">+${cfg.chips} Points</span> and <span class="text-[#f87171] font-bold">+${cfg.mult}x Mult</span>.`);
         }
       },
       royalMultiplier: {
@@ -1793,7 +1832,7 @@
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><polygon points="8,1.5 14.5,8 8,14.5 1.5,8" fill="#92400e" stroke="#fde047" stroke-width="1.4"/><polygon points="8,4.5 11.5,8 8,11.5 4.5,8" fill="#fef08a"/></svg>`,
         desc: (lvl, isMax) => {
           const lv = isMax ? lvl : lvl + 1;
-          return `Inizi ogni Boss con <span class="text-[#f87171] font-bold">+${lv * 3}x Moltiplicatore</span>.`;
+          return tp(`Inizi ogni Boss con <span class="text-[#f87171] font-bold">+${lv * 3}x Moltiplicatore</span>.`, `Start each Boss with <span class="text-[#f87171] font-bold">+${lv * 3}x Multiplier</span>.`);
         }
       },
       greenPowerMastery: {
@@ -1807,7 +1846,7 @@
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><polygon points="8,1.5 14,5 14,11 8,14.5 2,11 2,5" fill="#047857" stroke="#6ee7b7" stroke-width="1.4"/><path d="M8 4.5 V11.5 M4.5 8 H11.5" stroke="#ecfdf5" stroke-width="1.6"/></svg>`,
         desc: (lvl, isMax) => {
           const lv = isMax ? lvl : lvl + 1;
-          return `Le Sfere Verdi durano <b>+${lv * 4}s</b> in più, danno <span class="text-[#38bdf8] font-bold">+${lv * 250} Punti</span> e <span class="text-[#f87171] font-bold">+${lv}x Molt</span>.`;
+          return tp(`Le Sfere Verdi durano <b>+${lv * 4}s</b> in più, danno <span class="text-[#38bdf8] font-bold">+${lv * 250} Punti</span> e <span class="text-[#f87171] font-bold">+${lv}x Molt</span>.`, `Green Spheres last <b>+${lv * 4}s</b> longer, give <span class="text-[#38bdf8] font-bold">+${lv * 250} Points</span> and <span class="text-[#f87171] font-bold">+${lv}x Mult</span>.`);
         }
       },
       greenMultiball: {
@@ -1822,7 +1861,7 @@
         desc: (lvl, isMax) => {
           const lv = isMax ? lvl : lvl + 1;
           const balls = [1, 2, 3][Math.min(lv, 2)] || 1;
-          return `Le sfere verdi mettono in campo fino a <b>${balls}</b> palline insieme.`;
+          return tp(`Le sfere verdi mettono in campo fino a <b>${balls}</b> palline insieme.`, `Green spheres put up to <b>${balls}</b> balls in play together.`);
         }
       },
       luckyBallCrown: {
@@ -1836,7 +1875,7 @@
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><path d="M8 2 L9.8 5.8 L14 6.4 L11 9.3 L11.7 13.5 L8 11.5 L4.3 13.5 L5 9.3 L2 6.4 L6.2 5.8 Z" fill="#eab308" stroke="#fef08a" stroke-width="1"/></svg>`,
         desc: (lvl, isMax) => {
           const lv = isMax ? lvl : lvl + 1;
-          return `Il <span class="text-[#38bdf8] font-bold">${lv * 20}%</span> delle volte raddoppi i Punti di un colpo.`;
+          return tp(`Il <span class="text-[#38bdf8] font-bold">${lv * 20}%</span> delle volte raddoppi i Punti di un colpo.`, `<span class="text-[#38bdf8] font-bold">${lv * 20}%</span> of the time you double a hit's Points.`);
         }
       },
       multiballEcho: {
@@ -1851,7 +1890,7 @@
         desc: (lvl, isMax) => {
           const lv = isMax ? lvl : lvl + 1;
           const chance = lv >= 2 ? 90 : 65;
-          return `Sui rimbalzi scatta una scarica di <span class="text-[#38bdf8] font-bold">+400 Punti</span> e <span class="text-[#f87171] font-bold">+1x Molt</span> con il <b>${chance}%</b> di probabilità.`;
+          return tp(`Sui rimbalzi scatta una scarica di <span class="text-[#38bdf8] font-bold">+400 Punti</span> e <span class="text-[#f87171] font-bold">+1x Molt</span> con il <b>${chance}%</b> di probabilità.`, `On bounces, a burst of <span class="text-[#38bdf8] font-bold">+400 Points</span> and <span class="text-[#38bdf8] font-bold">+1x Mult</span> triggers with a <b>${chance}%</b> chance.`);
         }
       },
       giantGreenBall: {
@@ -1866,7 +1905,7 @@
         desc: (lvl, isMax) => {
           const lv = isMax ? lvl : lvl + 1;
           const pct = [0, 50, 75][Math.min(lv, 2)] || 0;
-          return `Le sfere verdi trasformano la pallina in Palla Gigante con il <b>${pct}%</b> di probabilità.`;
+          return tp(`Le sfere verdi trasformano la pallina in Palla Gigante con il <b>${pct}%</b> di probabilità.`, `Green spheres turn the ball into a Giant Ball with a <b>${pct}%</b> chance.`);
         }
       },
       cosmicOrbit: {
@@ -1880,7 +1919,7 @@
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><circle cx="8" cy="8" r="2.8" fill="#c4b5fd"/><ellipse cx="8" cy="8" rx="6.5" ry="2.8" transform="rotate(-25 8 8)" stroke="#a78bfa" stroke-width="1.3"/></svg>`,
         desc: (lvl, isMax) => {
           const lv = isMax ? lvl : lvl + 1;
-          return `Le palline extra ottengono <span class="text-[#38bdf8] font-bold">+${lv * 180} Punti</span> bonus sui funghi.`;
+          return tp(`Le palline extra ottengono <span class="text-[#38bdf8] font-bold">+${lv * 180} Punti</span> bonus sui funghi.`, `Extra balls gain <span class="text-[#38bdf8] font-bold">+${lv * 180} Points</span> bonus on bumpers.`);
         }
       },
       dragonBreath: {
@@ -1894,7 +1933,7 @@
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><path d="M3 10 C5 5, 9 4, 14 3 C12 7, 11 11, 7 13 C5 13.5, 3.5 12, 3 10 Z" fill="#e11d48" stroke="#fde047" stroke-width="1.1"/></svg>`,
         desc: (lvl, isMax) => {
           const lv = isMax ? lvl : lvl + 1;
-          return `L'onda dei funghi raccoglie le sfere vicine per <span class="text-[#38bdf8] font-bold">+${lv * 350} Punti</span>.`;
+          return tp(`L'onda dei funghi raccoglie le sfere vicine per <span class="text-[#38bdf8] font-bold">+${lv * 350} Punti</span>.`, `The bumpers' wave collects nearby spheres for <span class="text-[#38bdf8] font-bold">+${lv * 350} Points</span>.`);
         }
       },
       phoenixRebirth: {
@@ -1909,7 +1948,7 @@
         desc: (lvl, isMax) => {
           const lv = isMax ? lvl : lvl + 1;
           const thr = lv >= 2 ? 45 : 65;
-          return `Se perdi l'ultima pallina oltre il <b>${thr}%</b> dell'obiettivo rinasci con <b>+1 pallina</b> e <span class="text-[#f87171] font-bold">+3x Molt</span>.`;
+          return tp(`Se perdi l'ultima pallina oltre il <b>${thr}%</b> dell'obiettivo rinasci con <b>+1 pallina</b> e <span class="text-[#f87171] font-bold">+3x Molt</span>.`, `If you lose the last ball past <b>${thr}%</b> of the target you revive with <b>+1 ball</b> and <span class="text-[#f87171] font-bold">+3x Mult</span>.`);
         }
       },
       spinnerGears: {
@@ -1921,7 +1960,7 @@
         accent: '#c2a878',
         glow: 'rgba(194, 168, 120, 0.5)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><circle cx="8" cy="8" r="4.2" fill="#3a2f22" stroke="#c2a878" stroke-width="1.4"/><circle cx="8" cy="8" r="1.4" fill="#e6d7b6"/><path d="M8 1.2 V3.2 M8 12.8 V14.8 M1.2 8 H3.2 M12.8 8 H14.8" stroke="#c2a878" stroke-width="1.6"/></svg>`,
-        desc: () => `Due ingranaggi nei buchi laterali vicino al drain: ogni passaggio dà <span class="text-[#38bdf8] font-bold">100 Punti</span>.`
+        desc: () => tp(`Due ingranaggi nei buchi laterali vicino al drain: ogni passaggio dà <span class="text-[#38bdf8] font-bold">100 Punti</span>.`, `Two gears in the side holes near the drain: each pass gives <span class="text-[#38bdf8] font-bold">100 Points</span>.`)
       },
       spinnerTuning: {
         id: 'spinnerTuning',
@@ -1934,7 +1973,7 @@
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><circle cx="8" cy="8" r="4.2" fill="#3a2f22" stroke="#d8c08a" stroke-width="1.4"/><circle cx="8" cy="8" r="1.3" fill="#f2e6c6"/><text x="8" y="14.8" text-anchor="middle" fill="#f3d98a" font-size="5" font-family="monospace" font-weight="bold">$</text></svg>`,
         desc: (lvl, isMax) => {
           const lv = isMax ? lvl : lvl + 1;
-          return `Ogni passaggio negli ingranaggi dà <span class="text-[#38bdf8] font-bold">+${100 * (lv + 1)} Punti</span> e <span class="text-[#59b38c] font-bold">+$${lv}</span>.`;
+          return tp(`Ogni passaggio negli ingranaggi dà <span class="text-[#38bdf8] font-bold">+${100 * (lv + 1)} Punti</span> e <span class="text-[#59b38c] font-bold">+$${lv}</span>.`, `Each pass through the gears gives <span class="text-[#38bdf8] font-bold">+${100 * (lv + 1)} Points</span> and <span class="text-[#59b38c] font-bold">+$${lv}</span>.`);
         }
       },
       ironBall: {
@@ -1946,7 +1985,7 @@
         accent: '#8b8f96',
         glow: 'rgba(139, 143, 150, 0.5)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><circle cx="8" cy="8" r="5.5" fill="#3a3d42" stroke="#a9aeb6" stroke-width="1.4"/><path d="M4.5 10.5 L11.5 5.5" stroke="#d7dbe0" stroke-width="1.2"/><circle cx="6" cy="6.5" r="0.9" fill="#e7eaee"/></svg>`,
-        desc: () => `La pallina distrugge i laser che tocca invece di essere eliminata.`
+        desc: () => tp(`La pallina distrugge i laser che tocca invece di essere eliminata.`, `The ball destroys the lasers it touches instead of being eliminated.`)
       },
       slingshotUnlock: {
         id: 'slingshotUnlock',
@@ -1957,7 +1996,7 @@
         accent: '#fb923c',
         glow: 'rgba(251, 146, 60, 0.55)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><path d="M3 13 L7 7 L12 13" stroke="#fb923c" stroke-width="2"/><path d="M7 7 L9 3 M9 3 L12 5" stroke="#fed7aa" stroke-width="1.6"/></svg>`,
-        desc: () => `Monta le due fionde laterali sul tavolo.`
+        desc: () => tp(`Monta le due fionde laterali sul tavolo.`, `Mount the two side slingshots on the table.`)
       },
       rampUnlock: {
         id: 'rampUnlock',
@@ -1969,10 +2008,10 @@
         glow: 'rgba(245, 158, 11, 0.55)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><path d="M3 13 C4 7,8 5,13 3" stroke="#f59e0b" stroke-width="2.2"/><path d="M10 3 L13 3 L12 6" stroke="#fde68a" stroke-width="1.5"/></svg>`,
         desc: (lvl, isMax) => {
-          if (isMax) return `Hai entrambe le rampe: grande a sinistra, corta a destra.`;
+          if (isMax) return tp(`Hai entrambe le rampe: grande a sinistra, corta a destra.`, `You have both ramps: the big one on the left, the short one on the right.`);
           return lvl === 0
-            ? `Monta la rampa grande a sinistra.`
-            : `Monta anche la rampa corta a destra.`;
+            ? tp(`Monta la rampa grande a sinistra.`, `Mount the big ramp on the left.`)
+            : tp(`Monta anche la rampa corta a destra.`, `Also mount the short ramp on the right.`);
         }
       },
       extraBumpers: {
@@ -1987,9 +2026,9 @@
         desc: (lvl, isMax) => {
           const lv = isMax ? lvl : lvl + 1;
           if (lv === 1) {
-            return `Aggiunge <b>1</b> fungo extra permanente da <span class="text-[#38bdf8] font-bold">180 Punti</span>.`;
+            return tp(`Aggiunge <b>1</b> fungo extra permanente da <span class="text-[#38bdf8] font-bold">180 Punti</span>.`, `Adds <b>1</b> permanent extra bumper worth <span class="text-[#38bdf8] font-bold">180 Points</span>.`);
           }
-          return `Aggiunge <b>${lv}</b> funghi extra permanenti da <span class="text-[#38bdf8] font-bold">180 Punti</span> ciascuno.`;
+          return tp(`Aggiunge <b>${lv}</b> funghi extra permanenti da <span class="text-[#38bdf8] font-bold">180 Punti</span> ciascuno.`, `Adds <b>${lv}</b> permanent extra bumpers worth <span class="text-[#38bdf8] font-bold">180 Points</span> each.`);
         }
       },
       undeadResurrection: {
@@ -2004,7 +2043,7 @@
         desc: (lvl, isMax) => {
           const lv = isMax ? lvl : lvl + 1;
           const pct = [0, 15, 35, 60][Math.min(lv, 3)] || 0;
-          return `<b>${pct}%</b> di probabilità che una pallina persa risorga dall'alto con <span class="text-[#f87171] font-bold">+2x Molt</span>.`;
+          return tp(`<b>${pct}%</b> di probabilità che una pallina persa risorga dall'alto con <span class="text-[#f87171] font-bold">+2x Molt</span>.`, `<b>${pct}%</b> chance a lost ball resurrects from above with <span class="text-[#f87171] font-bold">+2x Mult</span>.`);
         }
       },
       heavyCaliber: {
@@ -2019,7 +2058,7 @@
         desc: (lvl, isMax) => {
           const lv = isMax ? lvl : lvl + 1;
           const pts = [0, 80, 170, 280][Math.min(lv, 3)] || 0;
-          return `Aggiunge <span class="text-[#38bdf8] font-bold">+${pts} Punti</span> a ogni colpo su funghi e fionde.`;
+          return tp(`Aggiunge <span class="text-[#38bdf8] font-bold">+${pts} Punti</span> a ogni colpo su funghi e fionde.`, `Adds <span class="text-[#38bdf8] font-bold">+${pts} Points</span> to every hit on bumpers and slingshots.`);
         }
       },
       goldenBailout: {
@@ -2033,7 +2072,7 @@
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><rect x="2.5" y="4" width="11" height="8" rx="1.5" fill="#422006" stroke="#fbbf24" stroke-width="1.4"/><text x="8" y="10" text-anchor="middle" fill="#fde047" font-size="7" font-family="monospace" font-weight="bold">$$$</text></svg>`,
         desc: (lvl, isMax) => {
           const lv = isMax ? lvl : lvl + 1;
-          return `All'inizio di ogni tiro ottieni <span class="text-[#f87171] font-bold">+${lv}x Molt</span> per ogni <span class="text-[#59b38c] font-bold">$15</span> che possiedi.`;
+          return tp(`All'inizio di ogni tiro ottieni <span class="text-[#f87171] font-bold">+${lv}x Molt</span> per ogni <span class="text-[#59b38c] font-bold">$15</span> che possiedi.`, `At the start of each shot you gain <span class="text-[#f87171] font-bold">+${lv}x Mult</span> for every <span class="text-[#59b38c] font-bold">$15</span> you own.`);
         }
       },
       laserDisabler: {
@@ -2047,7 +2086,7 @@
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><line x1="2" y1="8" x2="14" y2="8" stroke="#ef4444" stroke-width="2" stroke-dasharray="2 2"/><path d="M5 4 L11 12 M11 4 L5 12" stroke="#fde047" stroke-width="1.8" stroke-linecap="round"/></svg>`,
         desc: (lvl, isMax) => {
           const lv = isMax ? lvl : lvl + 1;
-          return `Rimuove <b>${lv}</b> ${lv === 1 ? 'barriera laser' : 'barriere laser'} dal tavolo.`;
+          return tp(`Rimuove <b>${lv}</b> ${lv === 1 ? 'barriera laser' : 'barriere laser'} dal tavolo.`, `Removes <b>${lv}</b> ${lv === 1 ? 'laser barrier' : 'laser barriers'} from the table.`);
         }
       }
     };
@@ -2148,10 +2187,35 @@
       ['ramp', 'tunnel']
     ];
 
+    // Oggetti realmente rubabili in questo scontro: solo ciò che è PRESENTE sul
+    // tavolo. Le palette (flipper) e la molla (plunger) non sono MAI nella lista.
+    function getExistingGamblerKinds() {
+      const kinds = ['bumper', 'tunnel']; // sempre presenti sul tavolo
+      if ((gameState.skills.rampUnlock || 0) >= 1) kinds.push('ramp');
+      if ((gameState.skills.slingshotUnlock || 0) > 0) kinds.push('slingshot');
+      return kinds;
+    }
+
+    // Sceglie fino a 2 oggetti da rubare, ma SOLO tra quelli che esistono davvero
+    // sul tavolo (es. niente rampe se il giocatore non le ha sbloccate).
     function pickGamblerRemovals(ante, offset = 0) {
       const a = Math.max(1, ante | 0);
+      const existing = getExistingGamblerKinds();
+
+      // 1) coppia "canonica" per questo scontro, tenendo solo gli elementi presenti
       const idx = ((a - 1 + (offset | 0)) % GAMBLER_PAIRS.length + GAMBLER_PAIRS.length) % GAMBLER_PAIRS.length;
-      return GAMBLER_PAIRS[idx].slice();
+      const picked = GAMBLER_PAIRS[idx].filter((k) => existing.includes(k));
+
+      // 2) se non arriviamo a 2 elementi, completiamo con altri oggetti presenti
+      if (picked.length < 2) {
+        const pool = existing.filter((k) => !picked.includes(k));
+        while (picked.length < 2 && pool.length) {
+          const j = Math.floor(Math.random() * pool.length);
+          picked.push(pool.splice(j, 1)[0]);
+        }
+      }
+
+      return Array.from(new Set(picked)).slice(0, 2);
     }
 
     // Override obiettivo impostato dalla modalità admin (solo runtime)
@@ -2213,30 +2277,30 @@
       if (!g) return '';
       if (g.id === 'BALL_THIEF') {
         return gameState.gimmickBallStolen
-          ? g.desc
-          : 'Non hai palline da rubare: nessun effetto.';
+          ? tr(g.desc)
+          : tr('Non hai palline da rubare: nessun effetto.');
       }
       if (g.id === 'GAMBLER') {
         const removed = gameState.gamblerRemoved || [];
-        const list = removed.map((k) => GAMBLER_LABELS[k] || k).join(' e ');
-        return list ? `Ha rubato dal tavolo: ${list}.` : g.desc;
+        const list = removed.map((k) => tr(GAMBLER_LABELS[k] || k)).join(tr(' e '));
+        return list ? tr('Ha rubato dal tavolo: {0}.', list) : tr(g.desc);
       }
       if (g.id === 'TALENT_THIEF') {
         const def = gameState.disabledSkillId ? SKILL_DEFINITIONS[gameState.disabledSkillId] : null;
         return def
-          ? `Abilità disattivata per questo scontro: ${def.title}.`
-          : `Non hai abilità attive da rubare: il boss non riesce a indebolirti.`;
+          ? tr('Abilità disattivata per questo scontro: {0}.', tr(def.title))
+          : tr('Non hai abilità attive da rubare: il boss non riesce a indebolirti.');
       }
-      return g.desc;
+      return tr(g.desc);
     }
 
     function getActiveBossModifier() {
       const enc = getCurrentEncounter();
       if (enc.gimmick) {
-        return { name: enc.gimmick.name, desc: describeGimmick(enc.gimmick) };
+        return { name: tr(enc.gimmick.name), desc: describeGimmick(enc.gimmick) };
       }
       if (enc.isFinalBoss && gameState.activeCurse) {
-        return { name: gameState.activeCurse.name, desc: gameState.activeCurse.desc };
+        return { name: tr(gameState.activeCurse.name), desc: tr(gameState.activeCurse.desc) };
       }
       return null;
     }
@@ -3761,13 +3825,13 @@
       applyDynamicNumberScale(mobCardChips, gameState.chips, 'score', 0);
       updateMultiplierVisuals(false);
 
-      document.getElementById('boss-tier-label').textContent = enc.tierName;
+      document.getElementById('boss-tier-label').textContent = tr(enc.tierName);
       document.getElementById('boss-ante-roman').textContent = `ANTE ${enc.anteRoman}`;
-      document.getElementById('boss-name').textContent = enc.name;
+      document.getElementById('boss-name').textContent = tr(enc.name);
       document.getElementById('boss-target').textContent = formatCompactNum(enc.target);
       document.getElementById('boss-reward-badge').textContent = enc.isFinalBoss
-        ? `PREMIO: +${enc.rewardPts} PT & 1 SIGILLO ◆`
-        : `PREMIO: +${enc.rewardPts} PT VITTORIA`;
+        ? tr('PREMIO: +{0} PT & 1 SIGILLO ◆', enc.rewardPts)
+        : tr('PREMIO: +{0} PT VITTORIA', enc.rewardPts);
 
       // Pulsante Salta Boss ($20)
       const skipBtn = document.getElementById('btn-skip-boss');
@@ -3775,7 +3839,9 @@
         if (gameState.skipBossUnlocked && !gameState.skipBossUsedThisRun) {
           skipBtn.classList.remove('hidden');
           skipBtn.disabled = gameState.money < 20 || gameState.phase !== 'PLAYING';
-          skipBtn.textContent = gameState.money >= 20 ? 'SALTA BOSS ($20)' : `SALTA BOSS ($20 - HAI $${gameState.money})`;
+          skipBtn.textContent = gameState.money >= 20
+            ? tr('SALTA BOSS ($20)')
+            : tr('SALTA BOSS ($20 - HAI ${0})', gameState.money);
         } else {
           skipBtn.classList.add('hidden');
         }
@@ -3795,19 +3861,19 @@
         bossCard.className = 'grit-box crt-bezel p-2.5 sm:p-3.5 border-[#3b2c1d] bg-[#0e0d0c]';
         badge.className = 'w-12 h-12 sm:w-[72px] sm:h-[72px] bg-[#142029] border-2 border-[#476478] shadow-[2px_2px_0_#000] flex flex-col items-center justify-center shrink-0 text-center';
         romanNumEl.className = 'font-pixel font-bold text-xl sm:text-3xl text-[#8ab4d0] leading-none';
-        badgeSub.textContent = 'BOSS';
+        badgeSub.textContent = tr('BOSS');
         badgeSub.className = 'font-pixel text-[9px] sm:text-[11px] text-[#7a9bb0] leading-tight mt-1';
       } else if (enc.manche === 2) {
         bossCard.className = 'grit-box crt-bezel p-2.5 sm:p-3.5 border-[#5c4321] bg-[#120f0c]';
         badge.className = 'w-12 h-12 sm:w-[72px] sm:h-[72px] bg-[#261e13] border-2 border-[#8c6223] shadow-[2px_2px_0_#000] flex flex-col items-center justify-center shrink-0 text-center';
         romanNumEl.className = 'font-yellow-legible text-2xl sm:text-4xl text-[#fde047] leading-none';
-        badgeSub.textContent = 'BOSS';
+        badgeSub.textContent = tr('BOSS');
         badgeSub.className = 'font-yellow-legible text-[10px] sm:text-xs text-[#facc15] leading-tight mt-1';
       } else {
         bossCard.className = 'grit-box crt-bezel p-2.5 sm:p-3.5 border-[#8f2424] bg-[#170b0b]';
         badge.className = 'w-12 h-12 sm:w-20 sm:h-20 bg-[#2e0d0d] border-2 border-[#dc2626] boss-roman-glow flex flex-col items-center justify-center shrink-0 text-center';
         romanNumEl.className = 'font-pixel font-bold text-xl sm:text-3xl text-[#ff4747] boss-roman-glow leading-none border-0 shadow-none';
-        badgeSub.textContent = 'FINALE';
+        badgeSub.textContent = tr('FINALE');
         badgeSub.className = 'font-pixel text-[9px] sm:text-[11px] text-[#fca5a5] leading-tight mt-1';
         canvas.classList.add('boss-table-glow');
       }
@@ -3859,11 +3925,11 @@
         const modifier = getActiveBossModifier();
         if (modifier) {
           cursePillBtn.classList.remove('hidden');
-          document.getElementById('curse-title').textContent = modifier.name;
+          document.getElementById('curse-title').textContent = tr(modifier.name);
           const modalCurseTitle = document.getElementById('curse-modal-title');
           const modalCurseDesc = document.getElementById('curse-modal-desc');
-          if (modalCurseTitle) modalCurseTitle.textContent = modifier.name;
-          if (modalCurseDesc) modalCurseDesc.textContent = modifier.desc;
+          if (modalCurseTitle) modalCurseTitle.textContent = tr(modifier.name);
+          if (modalCurseDesc) modalCurseDesc.textContent = tr(modifier.desc);
         } else {
           cursePillBtn.classList.add('hidden');
         }
@@ -3883,6 +3949,10 @@
       }
 
       renderMobilePerkHourglasses();
+
+      // I testi appena scritti nell'HUD potrebbero essere in italiano:
+      // ri-applica le traduzioni (debounce) se la lingua non è l'italiano.
+      refreshI18n();
     }
 
     function renderMobilePerkHourglasses() {
@@ -3952,13 +4022,13 @@
       updateHUD();
 
       document.getElementById('summary-boss-title').textContent = wasSkipped
-        ? `BOSS ${enc.roman}: ${enc.name} (SALTATO)`
-        : `BOSS ${enc.roman}: ${enc.name}`;
+        ? tr('BOSS {0}: {1} (SALTATO)', enc.roman, tr(enc.name))
+        : tr('BOSS {0}: {1}', enc.roman, tr(enc.name));
       document.getElementById('summary-target').textContent = enc.target.toLocaleString('it-IT');
-      document.getElementById('summary-score').textContent = wasSkipped ? 'SALTATO (-$20)' : totalScore.toLocaleString('it-IT');
+      document.getElementById('summary-score').textContent = wasSkipped ? tr('SALTATO (-$20)') : totalScore.toLocaleString('it-IT');
       document.getElementById('summary-formula').textContent = wasSkipped
-        ? 'CORRUZIONE PAGATA: BOSS SUPERATO CON $20'
-        : `ULTIMO COLPO INCASSATO: +${lastShotGain.toLocaleString('it-IT')} · TOTALE: ${totalScore.toLocaleString('it-IT')}`;
+        ? tr('CORRUZIONE PAGATA: BOSS SUPERATO CON $20')
+        : tr('ULTIMO COLPO INCASSATO: +{0} · TOTALE: {1}', lastShotGain.toLocaleString('it-IT'), totalScore.toLocaleString('it-IT'));
 
       const container = document.getElementById('summary-balls-container');
       container.innerHTML = '';
@@ -3988,14 +4058,15 @@
       }
 
       const spareNote = spareBallsCount > 0
-        ? ` (+${spareBallsCount} DA PALLINE RIMASTE)`
+        ? tr(' (+{0} DA PALLINE RIMASTE)', spareBallsCount)
         : '';
       document.getElementById('summary-reward-text').textContent = enc.isFinalBoss
-        ? `+${totalVictoryGain} PT VITTORIA${spareNote} & +1 SIGILLO ◆!`
-        : `+${totalVictoryGain} PUNTI VITTORIA OTTENUTI${spareNote}`;
+        ? tr('+{0} PT VITTORIA{1} & +1 SIGILLO ◆!', totalVictoryGain, spareNote)
+        : tr('+{0} PT VITTORIA{1}', totalVictoryGain, spareNote);
 
       saveRunToStorage();
       document.getElementById('modal-round-summary').classList.remove('hidden');
+      refreshI18n(true);
     }
 
     function openAnteVictoryModal(enc, finalScore) {
@@ -4015,10 +4086,10 @@
         newlyUnlockedLabel = 'DIFFICOLTÀ DIFFICILE SBLOCCATA!';
       }
 
-      document.getElementById('ante-victory-title').textContent = 'CONGRATULAZIONI!';
+      document.getElementById('ante-victory-title').textContent = tr('CONGRATULAZIONI!');
       document.getElementById('ante-victory-subtitle').textContent =
-        `Hai completato tutte le ${diffCfg.maxAnte} Ante in difficoltà ${diffCfg.label}!`;
-      document.getElementById('ante-victory-diff').textContent = diffCfg.label;
+        tr('Hai completato tutte le {0} Ante in difficoltà {1}!', diffCfg.maxAnte, tr(diffCfg.label));
+      document.getElementById('ante-victory-diff').textContent = tr(diffCfg.label);
       document.getElementById('ante-victory-score').textContent = finalScore.toLocaleString('it-IT');
       document.getElementById('ante-victory-resources').textContent =
         `$${gameState.money} · ${gameState.crowns} ◆ · ${gameState.upgradePoints} PT`;
@@ -4036,6 +4107,7 @@
       clearSavedRun();
       audio.playBossWin();
       document.getElementById('modal-ante-victory').classList.remove('hidden');
+      refreshI18n(true);
     }
 
     function triggerRoundVictorySlowMo(enc) {
@@ -4354,12 +4426,12 @@
       const effLvl = confirmedLvl + pendingLvl;
       const isMax = effLvl >= def.maxLevel;
       const cost = isMax ? 0 : def.costs[effLvl];
-      const currLabel = def.currency === 'crown' ? 'SIGILLO ◆' : (def.currency === 'money' ? '$' : 'PT VITTORIA');
+      const currLabel = def.currency === 'crown' ? tr('SIGILLO ◆') : (def.currency === 'money' ? '$' : tr('PT VITTORIA'));
 
       const titleEl = document.getElementById('tooltip-title');
       if (titleEl) {
-        const pendingTag = pendingLvl > 0 ? ` [+${pendingLvl} IN CODA]` : '';
-        titleEl.textContent = `${def.title} (${effLvl}/${def.maxLevel})${pendingTag}`;
+        const pendingTag = pendingLvl > 0 ? tr(' [+{0} IN CODA]', pendingLvl) : '';
+        titleEl.textContent = `${tr(def.title)} (${effLvl}/${def.maxLevel})${pendingTag}`;
         titleEl.className = 'font-yellow-legible text-base sm:text-xl';
         titleEl.style.color = def.accent || '#fde047';
       }
@@ -4367,12 +4439,12 @@
       const badge = document.getElementById('tooltip-cost-badge');
       if (badge) {
         if (isMax) {
-          badge.textContent = 'POTENZIAMENTO MAX';
+          badge.textContent = tr('POTENZIAMENTO MAX');
           badge.className = 'font-yellow-legible text-xs sm:text-sm px-3 py-1 bg-[#12261c] border border-[#2a7a58] text-[#59b38c]';
           badge.style.border = '';
           badge.style.color = '';
         } else {
-          badge.textContent = def.currency === 'money' ? `COSTO: $${cost}` : `COSTO: ${cost} ${currLabel}`;
+          badge.textContent = def.currency === 'money' ? tr('COSTO: ${0}', cost) : tr('COSTO: {0} {1}', cost, currLabel);
           badge.className = 'font-yellow-legible text-xs sm:text-sm px-3 py-1 bg-[#14120f]';
           badge.style.border = `1px solid ${def.accent || '#8c6223'}`;
           badge.style.color = def.accent || '#fde047';
@@ -5024,13 +5096,13 @@
         const nextAnte = (diffCfg.onlyFinalBosses || gameState.manche >= 3) ? gameState.ante + 1 : gameState.ante;
         const nextManche = diffCfg.onlyFinalBosses ? 3 : (gameState.manche < 3 ? gameState.manche + 1 : 1);
         const nextEnc = getCurrentEncounter(nextAnte, nextManche);
-        document.getElementById('next-boss-name').textContent = `BOSS ${nextEnc.roman}: ${nextEnc.name}`;
+        document.getElementById('next-boss-name').textContent = tr('BOSS {0}: {1}', nextEnc.roman, tr(nextEnc.name));
         document.getElementById('next-boss-target').textContent = nextEnc.target.toLocaleString('it-IT');
       } else {
         nextBtn.dataset.mode = 'resume';
         nextBtn.textContent = 'TORNA AL TAVOLO ▶';
         const currEnc = getCurrentEncounter();
-        document.getElementById('next-boss-name').textContent = `BOSS ${currEnc.roman}: ${currEnc.name}`;
+        document.getElementById('next-boss-name').textContent = tr('BOSS {0}: {1}', currEnc.roman, tr(currEnc.name));
         document.getElementById('next-boss-target').textContent = currEnc.target.toLocaleString('it-IT');
       }
 
@@ -5038,6 +5110,7 @@
       const firstVisible = Object.keys(SKILL_DEFINITIONS).find((id) => isSkillVisible(id)) || 'extraBalls';
       updateTreeTooltip(firstVisible);
       document.getElementById('modal-skill-tree').classList.remove('hidden');
+      refreshI18n(true);
       requestAnimationFrame(() => {
         resetTreeViewport();
         drawTreeConnections();
@@ -5111,7 +5184,7 @@
           gameState.gimmickBallStolen = gameState.ballsRemaining < ballsBefore;
         }
         const gimmickText = describeGimmick(enc.gimmick);
-        setTimeout(() => showBanner(`${enc.gimmick.name}: ${gimmickText}`), 650);
+        setTimeout(() => showBanner(`${tr(enc.gimmick.name)}: ${gimmickText}`), 650);
       }
 
       if (enc.isFinalBoss) {
@@ -5128,7 +5201,7 @@
       } else {
         gameState.activeCurse = null;
         audio.setBossMusicMode(false);
-        showBanner(`BOSS ${enc.roman}: ${enc.name}`);
+        showBanner(tr('BOSS {0}: {1}', enc.roman, tr(enc.name)));
       }
 
       buildBumpers();
@@ -5151,10 +5224,10 @@
       }
 
       document.getElementById('fbi-ante-label').textContent = `ANTE ${enc.anteRoman}`;
-      document.getElementById('fbi-boss-name').textContent = enc.name;
+      document.getElementById('fbi-boss-name').textContent = tr(enc.name);
       document.getElementById('fbi-target-score').textContent = enc.target.toLocaleString('it-IT');
-      document.getElementById('fbi-curse-name').textContent = gameState.activeCurse ? gameState.activeCurse.name : 'MALEDIZIONE OSCURA';
-      document.getElementById('fbi-curse-desc').textContent = gameState.activeCurse ? gameState.activeCurse.desc : 'Il Boss Finale scatena tutta la sua furia!';
+      document.getElementById('fbi-curse-name').textContent = tr(gameState.activeCurse ? gameState.activeCurse.name : 'MALEDIZIONE OSCURA');
+      document.getElementById('fbi-curse-desc').textContent = tr(gameState.activeCurse ? gameState.activeCurse.desc : 'Il Boss Finale scatena tutta la sua furia!');
 
       // Riavvia animazione di schianto sul tavolo e crepa sullo sfondo
       card.classList.remove('boss-slam-card');
@@ -5175,6 +5248,7 @@
       }
 
       modal.classList.remove('hidden');
+      refreshI18n(true);
       audio.playFinalBossGuitarRiff();
       spawnShockwave(212, 240, '#ef4444', 120);
       spawnParticles(212, 240, '#fde047', 28);
@@ -5205,7 +5279,7 @@
       if (gameState.phase === 'BOSS_INTRO') {
         gameState.phase = 'PLAYING';
         const enc = getCurrentEncounter();
-        showBanner(`BOSS FINALE ${enc.roman}: ${enc.name}!`);
+        showBanner(tr('BOSS FINALE {0}: {1}!', enc.roman, tr(enc.name)));
         updateHUD();
       }
     }
@@ -5318,11 +5392,12 @@
         return;
       }
 
-      document.getElementById('tutorial-step-badge').textContent = `GUIDA ${tutorialState.stepIndex + 1} / ${tutorialState.steps.length}`;
-      document.getElementById('tutorial-title').textContent = step.title;
-      document.getElementById('tutorial-body').textContent = step.body;
-      document.getElementById('btn-tutorial-next').textContent = step.isLast ? 'INIZIA PARTITA ▶' : 'AVANTI ▶';
+      document.getElementById('tutorial-step-badge').textContent = tr('GUIDA {0} / {1}', tutorialState.stepIndex + 1, tutorialState.steps.length);
+      document.getElementById('tutorial-title').textContent = tr(step.title);
+      document.getElementById('tutorial-body').textContent = tr(step.body);
+      document.getElementById('btn-tutorial-next').textContent = step.isLast ? tr('INIZIA PARTITA') : tr('AVANTI');
 
+      refreshI18n(true);
       requestAnimationFrame(positionTutorialOverlay);
     }
 
@@ -5523,6 +5598,7 @@
       document.getElementById('main-menu-view').classList.add('hidden');
       document.getElementById('gameover-view').classList.remove('hidden');
       document.getElementById('modal-overlay').classList.remove('hidden');
+      refreshI18n(true);
     }
 
     /**
@@ -5535,7 +5611,8 @@
       const banner = document.getElementById('table-banner');
       const bannerText = document.getElementById('banner-text');
       if (!banner || !bannerText) return;
-      bannerText.textContent = text;
+      // Il testo del banner è sempre una frase fissa: la traduzione avviene qui.
+      bannerText.textContent = window.i18n ? window.tr(text) : text;
       banner.classList.remove('hidden');
       clearTimeout(bannerTimeout);
       bannerTimeout = setTimeout(() => {
@@ -7483,6 +7560,7 @@
         flippers.forEach((f) => { f.pressed = false; });
         plunger.charging = false;
         pauseModal.classList.remove('hidden');
+        refreshI18n(true);
       } else if (gameState.phase === 'PAUSED') {
         if (settingsModal) settingsModal.classList.add('hidden');
         pauseModal.classList.add('hidden');
@@ -7547,7 +7625,9 @@
       audio.init();
       audio.playMechanicalClick(1.05);
       updateFullscreenButtonUI();
+      updateLanguageButtonsUI();
       document.getElementById('modal-audio-settings').classList.remove('hidden');
+      refreshI18n(true);
     }
 
     function setFlipperState(side, isDown) {
@@ -7740,7 +7820,7 @@
         const modalLabel = document.getElementById('curse-modal-label');
         if (modalLabel) {
           const enc = getCurrentEncounter();
-          modalLabel.textContent = enc.isFinalBoss ? 'MALUS BOSS FINALE III' : 'MODIFICATORE DEL BOSS';
+          modalLabel.textContent = tr(enc.isFinalBoss ? 'MALUS BOSS FINALE III' : 'MODIFICATORE DEL BOSS');
         }
         document.getElementById('modal-curse-detail').classList.remove('hidden');
       });
@@ -7894,6 +7974,7 @@
       document.getElementById('admin-target').value = String(enc.target);
       refreshAdminSkillList();
       document.getElementById('modal-admin').classList.remove('hidden');
+      refreshI18n(true);
       audio.playUpgrade();
     }
 
@@ -8300,6 +8381,20 @@
         }
       }
     });
+
+    /* ---------------------- Selettore lingua IT / EN ---------------------- */
+    document.querySelectorAll('[data-lang]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!window.i18n) return;
+        audio.playMechanicalClick(1.05);
+        window.i18n.setLang(btn.dataset.lang);
+        updateLanguageButtonsUI();
+        // I testi dinamici (HUD, banner, tooltip) vanno rigenerati subito.
+        updateHUD();
+        refreshI18n(true);
+      });
+    });
+    updateLanguageButtonsUI();
 
     const masterSlider = document.getElementById('slider-master-vol');
     const musicSlider = document.getElementById('slider-music-vol');

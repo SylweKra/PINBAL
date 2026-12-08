@@ -304,7 +304,7 @@
       <!-- Pulsante rapido + legenda comandi zoom/spostamento in basso a destra -->
       <div class="absolute bottom-2.5 right-3 z-20 flex items-center gap-2">
         <button id="btn-reset-tree-view" type="button" class="btn-grit px-2.5 py-1.5 font-pixel text-[10px] text-[#fde047] border-[#8c6223]">
-          ⌖ CENTRA (<span id="tree-zoom-label">100%</span>)
+          ⌖ <span data-i18n>CENTRA</span> (<span id="tree-zoom-label">100%</span>)
         </button>
         <div class="hidden sm:flex pointer-events-none bg-[#0b0a09]/90 border border-[#36312b] px-2.5 py-1.5 font-pixel text-[10px] text-[#9e9587] items-center gap-2 shadow-[2px_2px_0_#000]">
           <span>ROTELLA: ZOOM</span>
@@ -601,6 +601,17 @@
             AUTO: ON
           </button>
         </div>
+
+        <div class="pt-2 border-t border-[#26231e] flex items-center justify-between">
+          <div>
+            <div class="font-pixel text-xs text-[#d6cec2]">LINGUA</div>
+            <div class="text-xs text-[#8a8275]">Italiano / English</div>
+          </div>
+          <div class="flex gap-1.5" data-i18n-skip>
+            <button id="btn-lang-it" type="button" class="btn-grit px-3.5 py-2 font-pixel text-xs text-[#e0d8cc]" data-lang="it">IT</button>
+            <button id="btn-lang-en" type="button" class="btn-grit px-3.5 py-2 font-pixel text-xs text-[#e0d8cc]" data-lang="en">EN</button>
+          </div>
+        </div>
       </div>
 
       <button id="btn-close-settings" type="button" class="btn-blood w-full py-3 mt-6 font-arcade font-bold text-sm tracking-wider">
@@ -808,6 +819,7 @@
     </div>
   </div>
 
+  <script src="i18n.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
