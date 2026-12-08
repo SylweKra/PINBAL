@@ -832,6 +832,9 @@
           skipBossUsedThisRun: gameState.skipBossUsedThisRun,
           phoenixUsedThisRun: gameState.phoenixUsedThisRun,
           activeCurse: gameState.activeCurse,
+          gamblerRemoved: (gameState.gamblerRemoved || []).slice(),
+          disabledSkillId: gameState.disabledSkillId || null,
+          gimmickPicks: Array.from(gimmickPickCache.entries()),
           skills: { ...gameState.skills },
           runVictoryTree: runVictoryTree
         };
@@ -906,6 +909,18 @@
       gameState.activeCurse = saved.activeCurse || null;
       gameState.activeGreenPower = null;
       gameState.skillCooldowns = {};
+
+      // Ripristina le gimmick già estratte per questa run (E.T., Ludopatico, ecc.)
+      if (Array.isArray(saved.gimmickPicks)) {
+        gimmickPickCache.clear();
+        saved.gimmickPicks.forEach((entry) => {
+          if (Array.isArray(entry) && typeof entry[0] === 'string') {
+            gimmickPickCache.set(entry[0], entry[1]);
+          }
+        });
+      }
+      gameState.gamblerRemoved = Array.isArray(saved.gamblerRemoved) ? saved.gamblerRemoved.slice() : [];
+      gameState.disabledSkillId = saved.disabledSkillId || null;
 
       Object.keys(gameState.skills).forEach((k) => {
         gameState.skills[k] = Number(saved.skills[k]) || 0;
@@ -2176,11 +2191,53 @@
     // Unione di maledizioni e gimmick: pool dei modificatori del Boss III
     const BOSS_SPECIAL_POOL = [...BOSS_CURSES, ...BOSS_GIMMICKS];
 
+    // E.T. e Ludopatico sono i modificatori più caratteristici: hanno più probabilità
+    // di uscire rispetto agli altri e non possono restare assenti per troppi boss.
+    const GIMMICK_WEIGHT_BONUS = {
+      ET_INVERTED: 1.8,
+      GAMBLER: 1.8
+    };
+    const GIMMICK_RARE_IDS = ['ET_INVERTED', 'GAMBLER'];
+
+    // Scelte già effettuate per ogni scontro (chiave "ante:3"): rende stabile la gimmick
+    // tra HUD, disegno del tavolo e logica di gioco per tutto lo scontro.
+    const gimmickPickCache = new Map();
+
+    function pickGimmickId(ante) {
+      const a = Math.max(1, ante | 0);
+      const prevA = gimmickPickCache.get(`${a - 1}:3`);
+      const prevB = gimmickPickCache.get(`${a - 2}:3`);
+      const prevC = gimmickPickCache.get(`${a - 3}:3`);
+      const seenRare = [prevA, prevB, prevC].some((id) => GIMMICK_RARE_IDS.includes(id));
+
+      // "Pity": se negli ultimi tre boss speciali non sono usciti né E.T. né il Ludopatico,
+      // il quarto viene forzato (alternandoli) così non restano invisibili per run intere.
+      if (a >= 4 && !seenRare) {
+        return a % 2 === 0 ? 'GAMBLER' : 'ET_INVERTED';
+      }
+
+      // Estrazione pesata, evitando di ripetere lo stesso modificatore del boss precedente
+      const last = prevA;
+      const pool = BOSS_SPECIAL_POOL.filter((g) => g.id !== last);
+      const weights = pool.map((g) => GIMMICK_WEIGHT_BONUS[g.id] || 1);
+      let total = weights.reduce((sum, w) => sum + w, 0);
+      let roll = Math.random() * total;
+      for (let i = 0; i < pool.length; i++) {
+        roll -= weights[i];
+        if (roll <= 0) return pool[i].id;
+      }
+      return pool[pool.length - 1].id;
+    }
+
     function getEncounterGimmick(a, m) {
       // Solo il Boss III (il più importante) è "speciale" e applica malus
       if (m < 3) return null;
-      const idx = (a + 2) % BOSS_SPECIAL_POOL.length;
-      return BOSS_SPECIAL_POOL[idx];
+      const key = `${a}:3`;
+      if (!gimmickPickCache.has(key)) {
+        gimmickPickCache.set(key, pickGimmickId(a));
+      }
+      const pickedId = gimmickPickCache.get(key);
+      return BOSS_SPECIAL_POOL.find((g) => g.id === pickedId) || null;
     }
 
     function describeGimmick(g) {
@@ -2391,6 +2448,7 @@
         restAngle: 0.40,
         activeAngle: -0.48,
         angle: 0.40,
+        prevAngle: 0.40,
         angularVel: 0,
         pressed: false,
         frenzyFlashTimer: 0
@@ -2403,6 +2461,7 @@
         restAngle: Math.PI - 0.40,
         activeAngle: Math.PI + 0.48,
         angle: Math.PI - 0.40,
+        prevAngle: Math.PI - 0.40,
         angularVel: 0,
         pressed: false,
         frenzyFlashTimer: 0
@@ -2633,13 +2692,14 @@
       { x1: 26, y1: 96, x2: 72, y2: 46 },
       { x1: 374, y1: 44, x2: 432, y2: 96 },
       { x1: 398, y1: 664, x2: 398, y2: 112 },
-      // Imbuto continuo verso il drain, senza canali stretti dove la pallina si incastra
-      { x1: 26, y1: 560, x2: 60, y2: 596 },
-      { x1: 60, y1: 596, x2: 96, y2: 636 },
-      { x1: 96, y1: 636, x2: 120, y2: 664 },
-      { x1: 398, y1: 560, x2: 364, y2: 596 },
-      { x1: 364, y1: 596, x2: 328, y2: 636 },
-      { x1: 328, y1: 636, x2: 304, y2: 664 },
+      // Imbuto continuo verso il drain: corridoi laterali allungati e a basso rimbalzo,
+      // così la pallina scende nel drain invece di rimbalzare fuori verso il tavolo
+      { x1: 26, y1: 552, x2: 56, y2: 592, restitution: 0.26 },
+      { x1: 56, y1: 592, x2: 88, y2: 632, restitution: 0.2 },
+      { x1: 88, y1: 632, x2: 114, y2: 661, restitution: 0.16 },
+      { x1: 398, y1: 552, x2: 368, y2: 592, restitution: 0.26 },
+      { x1: 368, y1: 592, x2: 336, y2: 632, restitution: 0.2 },
+      { x1: 336, y1: 632, x2: 310, y2: 661, restitution: 0.16 },
       // Barriere inferiori che sorreggono le fionde (canale largo: la pallina passa)
       { x1: 64, y1: 512, x2: 64, y2: 552 },
       { x1: 64, y1: 552, x2: 88, y2: 584 },
@@ -4977,6 +5037,8 @@
       gameState.phoenixUsedThisRun = false;
       gameState.skillCooldowns = {};
       newlyDiscoveredSkills.clear();
+      // Ogni nuova run riparte con estrazioni fresche delle gimmick dei boss
+      gimmickPickCache.clear();
       extraBalls = [];
       Object.keys(gameState.skills).forEach((k) => {
         gameState.skills[k] = 0;
@@ -5220,6 +5282,34 @@
       return { x: x1 + t * dx, y: y1 + t * dy, t };
     }
 
+    /**
+     * Verifica se due segmenti si incrociano: usato come anti-tunneling per le palette.
+     */
+    function segmentsIntersect(ax, ay, bx, by, cx, cy, dx, dy) {
+      const d1 = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+      const d2 = (bx - ax) * (dy - ay) - (by - ay) * (dx - ax);
+      const d3 = (dx - cx) * (ay - cy) - (dy - cy) * (ax - cx);
+      const d4 = (dx - cx) * (by - cy) - (dy - cy) * (bx - cx);
+      return ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) &&
+             ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0));
+    }
+
+    /**
+     * Normale "di gioco" della paletta: punta sempre verso il tavolo (mai verso il drain).
+     * Permette di distinguere un colpo frontale da uno che arriva da dietro la paletta.
+     */
+    function getFlipperFrontNormal(angle) {
+      const dirX = Math.cos(angle);
+      const dirY = Math.sin(angle);
+      let frontX = dirY;
+      let frontY = -dirX;
+      if (frontY > 0) {
+        frontX = -frontX;
+        frontY = -frontY;
+      }
+      return { x: frontX, y: frontY };
+    }
+
     function activateGreenOrbPower() {
       const powerTemplate = GREEN_ORB_POWERS[Math.floor(Math.random() * GREEN_ORB_POWERS.length)];
       const masteryBonus = gameState.skills.greenPowerMastery;
@@ -5307,8 +5397,9 @@
             eb.y = cp.y + ny * (eb.radius + 0.4);
             const vn = eb.vx * nx + eb.vy * ny;
             if (vn < 0) {
-              eb.vx -= 1.72 * vn * nx;
-              eb.vy -= 1.72 * vn * ny;
+              const restitution = typeof w.restitution === 'number' ? w.restitution : 0.72;
+              eb.vx -= (1 + restitution) * vn * nx;
+              eb.vy -= (1 + restitution) * vn * ny;
             }
           }
         });
@@ -5344,6 +5435,7 @@
         flippers.forEach((f) => {
           const tipX = f.px + Math.cos(f.angle) * f.length;
           const tipY = f.py + Math.sin(f.angle) * f.length;
+          const front = getFlipperFrontNormal(f.angle);
           const cp = closestPointOnSegment(eb.x, eb.y, f.px, f.py, tipX, tipY);
           const dx = eb.x - cp.x;
           const dy = eb.y - cp.y;
@@ -5351,14 +5443,19 @@
           if (dist < eb.radius + 6 && dist > 0.0001) {
             const nx = dx / dist;
             const ny = dy / dist;
+            const isFront = (dx * front.x + dy * front.y) >= 0;
             eb.x = cp.x + nx * (eb.radius + 6.5);
             eb.y = cp.y + ny * (eb.radius + 6.5);
             const vn = eb.vx * nx + eb.vy * ny;
             if (vn < 0) {
-              eb.vx -= 1.55 * vn * nx;
-              eb.vy -= 1.55 * vn * ny;
+              const bounce = isFront ? 1.55 : 0.85;
+              eb.vx -= bounce * vn * nx;
+              eb.vy -= bounce * vn * ny;
             }
-            const isActiveHit = (f.side === 'left' && f.angularVel < -1.5) || (f.side === 'right' && f.angularVel > 1.5);
+            if (!isFront && eb.vy < 40) {
+              eb.vy = 40;
+            }
+            const isActiveHit = isFront && ((f.side === 'left' && f.angularVel < -1.5) || (f.side === 'right' && f.angularVel > 1.5));
             if (isActiveHit) {
               eb.vy = -Math.max(470, Math.abs(eb.vy) + 240);
               eb.vx += (f.side === 'left' ? 85 : -85);
@@ -5438,7 +5535,7 @@
         }
 
         // Drain pallina extra (non consuma vite principali)
-        if (eb.y > 642) {
+        if (eb.y > 636) {
           spawnParticles(eb.x, 636, '#4ade80', 8);
           extraBalls.splice(idx, 1);
         }
@@ -5526,6 +5623,7 @@
         }
         const target = f.pressed ? f.activeAngle : f.restAngle;
         const prevAngle = f.angle;
+        f.prevAngle = prevAngle;
         const speed = f.pressed ? 24 : 18;
         const diff = target - f.angle;
         if (Math.abs(diff) < 0.02) {
@@ -5713,6 +5811,10 @@
           });
         }
 
+        // Posizione precedente: serve all'anti-tunneling delle palette
+        const prevX = ball.x;
+        const prevY = ball.y;
+
         ball.x += ball.vx * subDt;
         ball.y += ball.vy * subDt;
 
@@ -5784,7 +5886,8 @@
 
             const vn = ball.vx * nx + ball.vy * ny;
             if (vn < 0) {
-              const restitution = 0.72;
+              // Alcune pareti (corridoi del drain) hanno rimbalzo ridotto per trattenere la pallina
+              const restitution = typeof w.restitution === 'number' ? w.restitution : 0.72;
               ball.vx -= (1 + restitution) * vn * nx;
               ball.vy -= (1 + restitution) * vn * ny;
             }
@@ -5927,35 +6030,88 @@
 
         for (let i = 0; i < flippers.length; i++) {
           const f = flippers[i];
-          const tipX = f.px + Math.cos(f.angle) * f.length;
-          const tipY = f.py + Math.sin(f.angle) * f.length;
+          const dirX = Math.cos(f.angle);
+          const dirY = Math.sin(f.angle);
+          const tipX = f.px + dirX * f.length;
+          const tipY = f.py + dirY * f.length;
+          const flipRadius = 6;
+          const minDist = ball.radius + flipRadius;
+          const front = getFlipperFrontNormal(f.angle);
+
+          // Anti-tunneling: se nel sub-step la pallina ha attraversato l'asse della
+          // paletta viene riportata sul lato da cui proveniva (mai da dietro a davanti).
+          if (!ball.inLane && segmentsIntersect(prevX, prevY, ball.x, ball.y, f.px, f.py, tipX, tipY)) {
+            const prevSide = (prevX - f.px) * front.x + (prevY - f.py) * front.y;
+            if (prevSide >= 0) {
+              ball.x = prevX + front.x * 0.6;
+              ball.y = prevY + front.y * 0.6;
+              const vnFront = ball.vx * front.x + ball.vy * front.y;
+              if (vnFront < 0) {
+                ball.vx -= 1.45 * vnFront * front.x;
+                ball.vy -= 1.45 * vnFront * front.y;
+              }
+            }
+          }
+
           const cp = closestPointOnSegment(ball.x, ball.y, f.px, f.py, tipX, tipY);
           const dx = ball.x - cp.x;
           const dy = ball.y - cp.y;
           const dist = Math.hypot(dx, dy);
-          const flipRadius = 6;
 
-          if (dist < ball.radius + flipRadius && dist > 0.0001) {
+          if (dist < minDist && dist > 0.0001) {
             const nx = dx / dist;
             const ny = dy / dist;
-            ball.x = cp.x + nx * (ball.radius + flipRadius + 0.5);
-            ball.y = cp.y + ny * (ball.radius + flipRadius + 0.5);
+            // >= 0: pallina davanti alla paletta (sul tavolo) · < 0: pallina dietro (zona drain)
+            let isFront = (dx * front.x + dy * front.y) >= 0;
+
+            // Colpo "spazzato": se la paletta in questo frame è ruotata oltre la pallina,
+            // la pallina era davanti nella posa precedente e va riportata davanti, mai nel drain.
+            if (!isFront) {
+              const prevFront = getFlipperFrontNormal(f.prevAngle);
+              const prevTipX = f.px + Math.cos(f.prevAngle) * f.length;
+              const prevTipY = f.py + Math.sin(f.prevAngle) * f.length;
+              const prevCp = closestPointOnSegment(ball.x, ball.y, f.px, f.py, prevTipX, prevTipY);
+              const wasInFront = ((ball.x - prevCp.x) * prevFront.x + (ball.y - prevCp.y) * prevFront.y) >= 0;
+              if (wasInFront) {
+                isFront = true;
+                cp.x = prevCp.x;
+                cp.y = prevCp.y;
+                cp.t = prevCp.t;
+              }
+            }
+
+            if (isFront) {
+              ball.x = cp.x + front.x * (minDist + 0.5);
+              ball.y = cp.y + front.y * (minDist + 0.5);
+            } else {
+              ball.x = cp.x + nx * (minDist + 0.5);
+              ball.y = cp.y + ny * (minDist + 0.5);
+            }
 
             const armDist = cp.t * f.length;
             const swingSpeed = Math.abs(f.angularVel) * armDist;
             const isMovingUp = (f.side === 'left' && f.angularVel < -0.5) || (f.side === 'right' && f.angularVel > 0.5);
             const isHeldAtTop = f.pressed && Math.abs(f.angle - f.activeAngle) < 0.14;
-            const isActiveHit = isMovingUp || isHeldAtTop;
+            // Una pallina che arriva da dietro non deve mai essere scagliata oltre la paletta
+            const isActiveHit = (isMovingUp || isHeldAtTop) && isFront;
 
-            const vn = ball.vx * nx + ball.vy * ny;
+            const resX = isFront ? front.x : nx;
+            const resY = isFront ? front.y : ny;
+            const vn = ball.vx * resX + ball.vy * resY;
             if (vn < 0) {
-              ball.vx -= 1.55 * vn * nx;
-              ball.vy -= 1.55 * vn * ny;
+              const bounce = isFront ? 1.55 : 0.85;
+              ball.vx -= bounce * vn * resX;
+              ball.vy -= bounce * vn * resY;
+            }
+
+            // Se la pallina si trova davvero dietro la paletta, la si lascia scendere nel drain
+            if (!isFront && ball.vy < 40) {
+              ball.vy = 40;
             }
 
             if (isActiveHit) {
               const boost = Math.min(720, 340 + swingSpeed * 0.75);
-              ball.vx += nx * boost * 0.45 + (f.side === 'left' ? 75 : -75);
+              ball.vx += resX * boost * 0.45 + (f.side === 'left' ? 75 : -75);
               ball.vy = -Math.max(460, Math.abs(ball.vy) + boost * 0.65);
               spawnParticles(cp.x, cp.y, '#f43f5e', 8);
 
@@ -6068,7 +6224,7 @@
 
         // Drain a tutta larghezza (esclusa la corsia di lancio): anche gli outlane
         // scaricano correttamente senza incastrare la pallina nelle tasche laterali
-        if (!ball.inLane && ball.y > 642 && ball.x > 30 && ball.x < 396) {
+        if (!ball.inLane && ball.y > 636 && ball.x > 30 && ball.x < 396) {
           handleBallDrain();
           break;
         }
