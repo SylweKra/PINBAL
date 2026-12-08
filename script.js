@@ -4588,7 +4588,7 @@
           getEffectiveSkillLevel('laserDisabler') > 0;
         if (!cashUnlocked) return false;
 
-        if (skillId === 'slingshotUnlock' || skillId === 'rampUnlock') return true;
+        if (skillId === 'slingshotUnlock' || skillId === 'rampUnlock' || skillId === 'spinnerGears') return true;
         if (skillId === 'ironBall') return getEffectiveSkillLevel('rampUnlock') > 0;
         if (skillId === 'extraBumpers' || skillId === 'undeadResurrection') return true;
         if (skillId === 'heavyCaliber') return getEffectiveSkillLevel('extraBumpers') > 0;
@@ -5069,6 +5069,7 @@
         ['heavyCaliber', 'laserDisabler'],
         ['goldenBailout', 'laserDisabler'],
         ['rampUnlock', 'slingshotUnlock'],
+        ['slingshotUnlock', 'spinnerGears'],
         ['rampUnlock', 'ironBall'],
         ['slingshotUnlock', 'extraBumpers'],
         ['undeadResurrection', 'ironBall']
