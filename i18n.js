@@ -176,7 +176,18 @@
     'VAI': 'GO', 'SALTA AL FINALE': 'JUMP TO FINAL', 'BOSS CORRENTE': 'CURRENT BOSS',
     'NOME': 'NAME', 'APPLICA': 'APPLY', 'RIMUOVI OBIETTIVO FORZATO': 'REMOVE FORCED TARGET',
     'RISORSE': 'RESOURCES', 'RECORD': 'RECORDS', 'AZZERA HIGHSCORE': 'RESET HIGHSCORE',
-    'RESET TOTALE PROGRESSI': 'RESET ALL PROGRESS', 'SBLOCCA TUTTE': 'UNLOCK ALL', 'AZZERA': 'RESET'
+    'RESET TOTALE PROGRESSI': 'RESET ALL PROGRESS', 'SBLOCCA TUTTE': 'UNLOCK ALL', 'AZZERA': 'RESET',
+
+    // === Classifica globale (leaderboard condivisa) ===
+    'CLASSIFICA GLOBALE': 'GLOBAL LEADERBOARD', 'IL TUO NOME': 'YOUR NAME', 'PUBBLICA': 'PUBLISH',
+    'IL TUO RECORD: {0} PT': 'YOUR RECORD: {0} PTS',
+    'Caricamento classifica…': 'Loading leaderboard…', 'Invio in corso…': 'Sending…',
+    'Record pubblicato! Grazie {0}.': 'Score published! Thanks {0}.',
+    'Classifica non ancora configurata.': 'Leaderboard not configured yet.',
+    'Inserisci un nome (2-16 caratteri).': 'Enter a name (2-16 characters).',
+    'Errore di connessione. Riprova.': 'Connection error. Try again.',
+    'Errore di connessione.': 'Connection error.',
+    'Nessun record ancora. Sii il primo!': 'No scores yet. Be the first!'
   };
 
   const DICTS = { it: null, en: EN };

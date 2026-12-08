@@ -13,12 +13,14 @@ Guida completa al codice: cosa fa ogni file, dove stanno le cose importanti, e *
 | `index.html` | Tutto l'HTML statico: canvas del tavolo, HUD, e **tutte le modali** (riepilogo, albero abilità, menu, pausa, game over, impostazioni, admin, intro boss finale, tutorial). |
 | `styles.css` | Stili custom oltre a Tailwind (animazioni, palette industriale dei gradini boss, batteria obiettivo, sprite, ecc.). |
 | `i18n.js` | Sistema di traduzione IT/EN. Dizionario + funzioni `tr()`, `tp()`, `i18n.apply()`. Caricato **prima** di `script.js`. |
+| `leaderboard.js` | Classifica globale condivisa (client Supabase REST). Espone `window.PinballLeaderboard` (`mount`, `submit`, `fetchTop`). Setup in `LEADERBOARD-SETUP.md`. |
 | `script.js` | Tutta la logica di gioco (~8500 righe): fisica, punteggio, abilità, boss, audio, HUD, modali, input, i18n runtime. |
 
 **Ordine di caricamento in `index.html`:**
 ```html
-<script src="i18n.js"></script>   <!-- PRIMA: definisce tr, tp, i18n -->
-<script src="script.js"></script> <!-- DOPO: usa tr/tp come global -->
+<script src="i18n.js"></script>         <!-- PRIMA: definisce tr, tp, i18n -->
+<script src="leaderboard.js"></script>  <!-- classifica globale (usa tr se presente) -->
+<script src="script.js"></script>       <!-- DOPO: usa tr/tp come global -->
 ```
 Le librerie esterne: Tailwind via CDN (`https://cdn.tailwindcss.com`). Nessun build system: apri `index.html` e basta.
 

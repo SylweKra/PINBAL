@@ -4107,6 +4107,19 @@
       clearSavedRun();
       audio.playBossWin();
       document.getElementById('modal-ante-victory').classList.remove('hidden');
+
+      // Pannello classifica globale: pubblica il record della run completata.
+      if (window.PinballLeaderboard) {
+        window.PinballLeaderboard.mount(document.getElementById('lb-panel-victory'), {
+          score: finalScore,
+          ante: enc.ante,
+          difficulty: gameState.difficulty,
+          spheres: gameState.spheresCollectedRun,
+          money: gameState.money,
+          crowns: gameState.crowns
+        });
+      }
+
       refreshI18n(true);
     }
 
@@ -5598,6 +5611,19 @@
       document.getElementById('main-menu-view').classList.add('hidden');
       document.getElementById('gameover-view').classList.remove('hidden');
       document.getElementById('modal-overlay').classList.remove('hidden');
+
+      // Pannello classifica globale: l'utente può pubblicare il proprio record.
+      if (window.PinballLeaderboard) {
+        window.PinballLeaderboard.mount(document.getElementById('lb-panel-gameover'), {
+          score: totalScore,
+          ante: enc.ante,
+          difficulty: gameState.difficulty,
+          spheres: gameState.spheresCollectedRun,
+          money: gameState.money,
+          crowns: gameState.crowns
+        });
+      }
+
       refreshI18n(true);
     }
 
@@ -8319,6 +8345,7 @@
       document.getElementById('overlay-title').textContent = 'ARRIVEDERCI';
       document.getElementById('gameover-stats').classList.add('hidden');
       document.getElementById('new-record-badge').classList.add('hidden');
+      document.getElementById('lb-panel-gameover')?.classList.add('hidden');
     });
 
     document.getElementById('btn-back-main-menu').addEventListener('click', () => {
