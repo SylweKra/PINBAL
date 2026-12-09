@@ -292,6 +292,7 @@
           </span>
           <span id="tree-crowns-display" class="font-yellow-legible text-base sm:text-lg text-[#facc15]">0</span>
         </div>
+        <button id="btn-open-black-market" type="button" class="hidden btn-blood px-3 py-2 font-pixel font-bold text-[10px] sm:text-xs tracking-wider">MERCATO NERO</button>
       </div>
     </div>
 
@@ -347,6 +348,36 @@
           PROSSIMO BOSS ▶
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- MODALE MERCATO NERO (schermata intera con scena dello scambio) -->
+  <div id="modal-black-market" class="hidden fixed inset-0 z-[48] overflow-hidden" style="background:#020202;">
+    <img id="bm-scene-art" src="assets/mercato-nero.jpeg" alt="" class="bm-scene-art" />
+
+    <div id="bm-panel" class="absolute inset-0 z-20" style="opacity:0; pointer-events:none; transition: opacity 0.5s ease;">
+      <img src="assets/interno-valigetta.jpeg" alt="" class="absolute inset-0 w-full h-full object-cover" />
+      <div class="absolute inset-0 flex items-center justify-center px-4">
+        <div class="w-full max-w-2xl flex flex-col items-center gap-5 sm:gap-7">
+          <button id="bm-buy-seal" type="button" class="bm-slot w-full max-w-sm px-5 py-4 font-pixel text-[11px] tracking-[0.18em] flex items-center justify-between"></button>
+          <div id="bm-offers" class="grid grid-cols-3 gap-3 sm:gap-5 w-full"></div>
+          <div id="bm-wallet" class="font-pixel text-[10px] tracking-widest text-[#8d8778]"></div>
+        </div>
+      </div>
+    </div>
+    <div class="absolute top-3 left-3 z-30">
+      <button id="bm-back" type="button" class="btn-grit px-3 py-2 font-pixel font-bold text-xs tracking-wider text-[#e0d8cc]">← INDIETRO</button>
+    </div>
+    <div class="absolute top-3 right-3 z-30 font-pixel text-[10px] text-[#7a7267] tracking-widest">MERCATO NERO</div>
+  </div>
+
+  <!-- Mini tutorial Mercato Nero (prima run in Media) -->
+  <div id="modal-bm-intro" class="hidden fixed inset-0 z-[55] bg-black/85 flex items-center justify-center p-4">
+    <div class="grit-box crt-bezel w-full max-w-sm p-5 border-2 border-[#4b2b6b] bg-[#0b0a0d] shadow-[6px_6px_0_#000] text-center">
+      <div class="font-pixel text-[11px] text-[#c9a3ff] tracking-widest mb-1">NOVITÀ // DIFFICOLTÀ MEDIA</div>
+      <h2 class="font-arcade font-bold text-lg text-[#e0d8cc] mb-2">MERCATO NERO</h2>
+      <p class="text-sm text-[#c8bfd4] leading-snug mb-3">Alla fine di ogni Boss, nell'albero abilità, puoi aprire il Mercato Nero: compra <b>Sigilli</b> a <b>$50</b> l'uno oppure usa i soldi per <b>portare al massimo</b> le abilità che possiedi.</p>
+      <button id="btn-bm-intro-ok" type="button" class="w-full btn-blood py-2.5 font-arcade font-bold text-xs tracking-wider">HO CAPITO</button>
     </div>
   </div>
 

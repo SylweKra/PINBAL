@@ -971,6 +971,7 @@
     function selectDifficulty(diffId) {
       if (!DIFFICULTY_CONFIG[diffId] || !difficultyProgress.unlocked[diffId]) return;
       difficultyProgress.selected = diffId;
+      gameState.difficulty = diffId;
       saveDifficultyProgress(difficultyProgress);
       audio.playMechanicalClick(1.1);
       renderDifficultySelectorUI();
@@ -2526,7 +2527,8 @@
     // di uscire rispetto agli altri e non possono restare assenti per troppi boss.
     const GIMMICK_WEIGHT_BONUS = {
       ET_INVERTED: 1.8,
-      GAMBLER: 1.8
+      GAMBLER: 1.8,
+      TALENT_THIEF: 1.9
     };
     const GIMMICK_RARE_IDS = ['ET_INVERTED', 'GAMBLER'];
 
@@ -5074,6 +5076,652 @@
       saveRunToStorage();
     }
 
+    // =====================================================================
+    // MERCATO NERO (solo difficoltà MEDIA): compra Sigilli e maxa le abilità con i soldi
+    // =====================================================================
+    const BLACK_MARKET_SEAL_PRICE = 50;
+    const BLACK_MARKET_PRICE_PER_LEVEL = 40;
+    let blackMarketOffers = [];
+
+    function isBlackMarketAvailable() {
+      // Attivo in difficoltà Media e Difficile; bloccato in Facile
+      return gameState.difficulty === 'medium' || gameState.difficulty === 'hard';
+    }
+
+    const BM_INTRO_KEY = 'pinball_bm_intro_seen_v1';
+    let bmZoomTimer = null;
+    let bmPanelTimer = null;
+
+    function bmIntroSeen() { try { return localStorage.getItem(BM_INTRO_KEY) === '1'; } catch (e) { return false; } }
+    function markBmIntroSeen() { try { localStorage.setItem(BM_INTRO_KEY, '1'); } catch (e) {} }
+    function showBmIntro() { const m = document.getElementById('modal-bm-intro'); if (m) m.classList.remove('hidden'); }
+    function hideBmIntro() { const m = document.getElementById('modal-bm-intro'); if (m) m.classList.add('hidden'); markBmIntroSeen(); }
+
+    function refreshBlackMarketButton() {
+      const bmBtn = document.getElementById('btn-open-black-market');
+      if (!bmBtn) return;
+      bmBtn.classList.remove('hidden');
+      const locked = !isBlackMarketAvailable();
+      bmBtn.dataset.locked = locked ? '1' : '0';
+      bmBtn.style.filter = locked ? 'grayscale(1) brightness(0.7)' : '';
+      bmBtn.style.opacity = locked ? '0.55' : '1';
+    }
+
+    function showBlackMarketLockedHint() {
+      showBanner(tp('MERCATO NERO BLOCCATO: supera la DIFFICOLTÀ FACILE per sbloccarlo!', 'BLACK MARKET LOCKED: beat EASY difficulty to unlock it!'));
+    }
+
+    function pickupBlackMarketOffers() {
+      const owned = Object.keys(SKILL_DEFINITIONS).filter((id) => {
+        const def = SKILL_DEFINITIONS[id];
+        const lvl = gameState.skills[id] || 0;
+        return def && lvl > 0 && lvl < def.maxLevel;
+      });
+      for (let i = owned.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [owned[i], owned[j]] = [owned[j], owned[i]];
+      }
+      return owned.slice(0, 3);
+    }
+
+    // Texture a puntini (dithering) per lo sfondo della scena
+    let bmDitherTile = null;
+    function bmGetDitherTile() {
+      if (bmDitherTile) return bmDitherTile;
+      const c = document.createElement('canvas');
+      c.width = 32;
+      c.height = 32;
+      const x = c.getContext('2d');
+      if (!x) return c;
+      x.fillStyle = 'rgba(150,150,150,0.085)';
+      for (let j = 0; j < 32; j += 2) {
+        for (let i = 0; i < 32; i += 2) {
+          if (((i * 5 + j * 11) % 7) < 2) x.fillRect(i, j, 1, 1);
+        }
+      }
+      bmDitherTile = c;
+      return c;
+    }
+
+    // Mano scheletrica: palmo con nocche, 4 dita ossute a 3 falangi e pollice
+    function bmDrawSkeletalHand(ctx, px, py, mirror, t) {
+      const bone = '#e4e0d3';
+      const hi = '#f4f1e8';
+      const shade = '#a9a396';
+      const joint = '#4c4840';
+      const dir = mirror ? -1 : 1;
+
+      // palmo
+      ctx.fillStyle = bone;
+      ctx.beginPath();
+      ctx.moveTo(px + 4, py);
+      ctx.lineTo(px + 16, py);
+      ctx.quadraticCurveTo(px + 18, py + 5, px + 17, py + 10);
+      ctx.lineTo(px + 3, py + 10);
+      ctx.quadraticCurveTo(px + 2, py + 5, px + 4, py);
+      ctx.closePath();
+      ctx.fill();
+      // luce sul dorso della mano
+      ctx.fillStyle = hi;
+      ctx.fillRect(px + 5, py + 1, 9, 1);
+      // nocche
+      for (let k = 0; k < 4; k++) {
+        ctx.fillStyle = shade;
+        ctx.fillRect(px + 3 + k * 4, py + 8, 2, 2);
+      }
+
+      // dita lunghe, di lunghezza diversa, con articolazioni
+      const fscale = [0.86, 1.0, 0.94, 0.72];
+      for (let f = 0; f < 4; f++) {
+        const baseX = px + 4 + f * 3.4;
+        const spread = (f - 1.5) * 2.3 * dir;
+        const wob = Math.sin(t * 1.8 + f * 1.9) * 0.8;
+        let x = baseX;
+        let y = py + 10;
+        for (let s = 0; s < 3; s++) {
+          const segLen = Math.max(3, Math.round(7 * fscale[f] * (s === 2 ? 0.85 : 1)));
+          const nx = x + spread * 0.35 + wob * 0.5 + dir * 0.3;
+          const ny = y + segLen;
+          ctx.fillStyle = bone;
+          ctx.fillRect(Math.round(x), Math.round(y), 2, segLen);
+          ctx.fillStyle = shade;
+          ctx.fillRect(Math.round(x), Math.round(y), 1, segLen);
+          ctx.fillStyle = joint;
+          ctx.fillRect(Math.round(x), Math.round(ny) - 1, 2, 1);
+          x = nx;
+          y = ny;
+        }
+        ctx.fillStyle = bone;
+        ctx.fillRect(Math.round(x), Math.round(y), 1, 2);
+      }
+
+      // pollice angolato
+      const tx = px + (mirror ? 15 : 1);
+      ctx.fillStyle = bone;
+      ctx.fillRect(tx, py + 3, 2, 6);
+      ctx.fillStyle = joint;
+      ctx.fillRect(tx, py + 9, 2, 1);
+      ctx.fillStyle = bone;
+      ctx.fillRect(tx + dir * 2, py + 9, 2, 6);
+      ctx.fillStyle = shade;
+      ctx.fillRect(tx + dir * 2, py + 9, 1, 6);
+    }
+
+    // Scena animata (t in secondi, openP = apertura valigetta 0..1), bianco e nero.
+    // DEPRECATED: vecchia scena disegnata a mano, non più usata (ora il Mercato Nero
+    // mostra la pixel art statica assets/mercato-nero.png). Tenuta solo come riferimento.
+    function drawBlackMarketScene(t = 0, openP = 0) {
+      const canvas = document.getElementById('bm-scene-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      const W = canvas.width, H = canvas.height;
+      ctx.imageSmoothingEnabled = false;
+
+      // --- Sfondo: quasi nero, vignettatura forte ---
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, W, H);
+      const g = ctx.createRadialGradient(W / 2, H * 0.42, 20, W / 2, H * 0.42, W * 0.95);
+      g.addColorStop(0, 'rgba(16,16,16,0.95)');
+      g.addColorStop(0.5, 'rgba(7,7,7,0.98)');
+      g.addColorStop(1, '#000000');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+      // texture a puntini (dithering)
+      const pat = ctx.createPattern(bmGetDitherTile(), 'repeat');
+      if (pat) {
+        ctx.fillStyle = pat;
+        ctx.fillRect(0, 0, W, H);
+      }
+      // ombreggiatura diagonale
+      ctx.fillStyle = 'rgba(0,0,0,0.35)';
+      for (let i = 0; i < 8; i++) {
+        const x = 4 + i * 30;
+        ctx.save();
+        ctx.translate(x, 0);
+        ctx.rotate(-0.5);
+        ctx.fillRect(0, 0, 6, 90 + ((i * 19) % 60));
+        ctx.restore();
+      }
+
+      const bob = Math.sin(t * 1.5) * 1.3;
+      const sway = Math.sin(t * 0.8) * 0.8;
+
+      // alone debole dietro la figura: appena stacca la silhouette
+      const halo = ctx.createRadialGradient(120, 126, 8, 120, 126, 110);
+      halo.addColorStop(0, 'rgba(46,46,46,0.45)');
+      halo.addColorStop(0.55, 'rgba(20,20,20,0.28)');
+      halo.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = halo;
+      ctx.fillRect(0, 0, W, 266);
+
+      // --- Veste dell'incappucciato ---
+      ctx.save();
+      ctx.translate(sway, bob);
+      ctx.fillStyle = '#101010';
+      ctx.beginPath();
+      ctx.moveTo(52, 300);
+      ctx.quadraticCurveTo(44, 210, 58, 160);
+      ctx.quadraticCurveTo(64, 128, 92, 116);
+      ctx.lineTo(148, 116);
+      ctx.quadraticCurveTo(176, 128, 182, 160);
+      ctx.quadraticCurveTo(196, 210, 188, 300);
+      ctx.closePath();
+      ctx.fill();
+      // pieghe lunghe della veste
+      ctx.strokeStyle = '#1a1a1a';
+      ctx.lineWidth = 1;
+      for (let i = 0; i < 5; i++) {
+        const fx = 66 + i * 27;
+        ctx.beginPath();
+        ctx.moveTo(fx, 170);
+        ctx.quadraticCurveTo(fx + (i - 2) * 5, 232, fx + (i - 2) * 12, 298);
+        ctx.stroke();
+      }
+      // spalle / manto
+      ctx.fillStyle = '#171717';
+      ctx.beginPath();
+      ctx.moveTo(82, 122);
+      ctx.quadraticCurveTo(120, 104, 158, 122);
+      ctx.quadraticCurveTo(174, 150, 160, 182);
+      ctx.quadraticCurveTo(120, 196, 80, 182);
+      ctx.quadraticCurveTo(66, 150, 82, 122);
+      ctx.closePath();
+      ctx.fill();
+      // bordo illuminato delle spalle
+      ctx.strokeStyle = 'rgba(110,110,110,0.20)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(82, 124);
+      ctx.quadraticCurveTo(120, 105, 158, 124);
+      ctx.stroke();
+      // pieghe del manto
+      ctx.strokeStyle = '#212121';
+      [102, 120, 138].forEach((fx, i) => {
+        ctx.beginPath();
+        ctx.moveTo(fx, 130);
+        ctx.quadraticCurveTo(fx + (i - 1) * 5, 156, fx + (i - 1) * 9, 184);
+        ctx.stroke();
+      });
+      // cappuccio grande, calcato sulla testa
+      ctx.fillStyle = '#181818';
+      ctx.beginPath();
+      ctx.moveTo(84, 134);
+      ctx.lineTo(80, 84);
+      ctx.quadraticCurveTo(82, 44, 120, 38);
+      ctx.quadraticCurveTo(158, 44, 160, 84);
+      ctx.lineTo(156, 134);
+      ctx.quadraticCurveTo(120, 148, 84, 134);
+      ctx.closePath();
+      ctx.fill();
+      // luce sul bordo del cappuccio
+      ctx.strokeStyle = 'rgba(130,130,130,0.30)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(84, 132);
+      ctx.lineTo(80, 84);
+      ctx.quadraticCurveTo(82, 44, 120, 38);
+      ctx.quadraticCurveTo(158, 44, 160, 84);
+      ctx.stroke();
+      // vuoto del volto
+      ctx.fillStyle = '#000000';
+      ctx.beginPath();
+      ctx.moveTo(90, 126);
+      ctx.quadraticCurveTo(88, 70, 120, 58);
+      ctx.quadraticCurveTo(152, 70, 150, 126);
+      ctx.quadraticCurveTo(120, 140, 90, 126);
+      ctx.closePath();
+      ctx.fill();
+      // ombra netta dentro il cappuccio
+      ctx.strokeStyle = 'rgba(0,0,0,0.95)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(93, 124);
+      ctx.quadraticCurveTo(91, 74, 120, 62);
+      ctx.quadraticCurveTo(149, 74, 147, 124);
+      ctx.stroke();
+      // ombra delle braccia che affondano nella veste
+      ctx.fillStyle = 'rgba(0,0,0,0.40)';
+      ctx.beginPath();
+      ctx.ellipse(78, 192, 27, 36, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(162, 192, 27, 36, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // --- Tavolo in legno (assi in prospettiva) ---
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(24, 246); ctx.lineTo(216, 246); ctx.lineTo(240, 294); ctx.lineTo(0, 294);
+      ctx.closePath();
+      ctx.clip();
+      ctx.fillStyle = '#1a1815';
+      ctx.fillRect(0, 240, W, 56);
+      // luce dall'alto: più chiara verso il bordo posteriore
+      const lg = ctx.createLinearGradient(0, 244, 0, 294);
+      lg.addColorStop(0, 'rgba(172,165,150,0.80)');
+      lg.addColorStop(0.35, 'rgba(112,106,96,0.45)');
+      lg.addColorStop(1, 'rgba(8,8,7,0.10)');
+      ctx.fillStyle = lg;
+      ctx.fillRect(0, 240, W, 56);
+      // assi del tavolo
+      ctx.strokeStyle = 'rgba(18,16,14,0.75)';
+      ctx.lineWidth = 1;
+      [[250, 26, 214], [258, 18, 222], [268, 10, 230], [279, 4, 236], [288, 0, 240]].forEach(([ly, x0, x1]) => {
+        ctx.beginPath(); ctx.moveTo(x0, ly); ctx.lineTo(x1, ly); ctx.stroke();
+      });
+      // venature e graffi
+      ctx.strokeStyle = 'rgba(30,27,23,0.5)';
+      for (let i = 0; i < 10; i++) {
+        const gx = 10 + i * 23;
+        ctx.beginPath();
+        ctx.moveTo(gx + 6, 247);
+        ctx.quadraticCurveTo(gx, 268, gx + 4, 292);
+        ctx.stroke();
+      }
+      // ombra della valigetta
+      ctx.fillStyle = 'rgba(0,0,0,0.55)';
+      ctx.beginPath();
+      ctx.ellipse(120, 254, 64, 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      // bordo frontale del tavolo
+      ctx.fillStyle = '#211e19';
+      ctx.beginPath();
+      ctx.moveTo(0, 294); ctx.lineTo(240, 294); ctx.lineTo(240, 306); ctx.lineTo(0, 306);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#5b554a';
+      ctx.fillRect(0, 294, 240, 1);
+      ctx.fillStyle = '#6e685c';
+      ctx.fillRect(0, 294, 240, 1);
+      ctx.fillStyle = '#131210';
+      ctx.fillRect(0, 300, 240, 2);
+      // gambe
+      ctx.fillStyle = '#15130f';
+      ctx.fillRect(28, 306, 15, 14);
+      ctx.fillRect(197, 306, 15, 14);
+      ctx.fillStyle = '#332f28';
+      ctx.fillRect(28, 306, 3, 14);
+      ctx.fillRect(197, 306, 3, 14);
+      ctx.strokeStyle = '#000000';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(28, 306, 15, 14);
+      ctx.strokeRect(197, 306, 15, 14);
+
+      // --- Valigetta (il coperchio si apre) ---
+      const cx0 = 64, cx1 = 176;
+      const cBack = 222;      // cerniera (bordo posteriore)
+      const cFront = 234;     // bordo anteriore
+      const cBot = 256;
+      const inset = 10;
+      const ease = openP * openP * (3 - 2 * openP);
+
+      // interno: nero assoluto
+      ctx.fillStyle = '#000000';
+      ctx.beginPath();
+      ctx.moveTo(cx0, cFront);
+      ctx.lineTo(cx0 + inset, cBack);
+      ctx.lineTo(cx1 - inset, cBack);
+      ctx.lineTo(cx1, cFront);
+      ctx.closePath();
+      ctx.fill();
+
+      // corpo (fronte)
+      ctx.fillStyle = '#0d0d0d';
+      ctx.beginPath();
+      ctx.moveTo(cx0, cFront);
+      ctx.lineTo(cx1, cFront);
+      ctx.lineTo(cx1 - 3, cBot);
+      ctx.lineTo(cx0 + 3, cBot);
+      ctx.closePath();
+      ctx.fill();
+      // bordi con luce
+      ctx.strokeStyle = '#6a6a6a';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(cx0, cFront); ctx.lineTo(cx1, cFront);
+      ctx.stroke();
+      ctx.strokeStyle = '#3c3c3c';
+      ctx.beginPath();
+      ctx.moveTo(cx0, cFront); ctx.lineTo(cx0 + 3, cBot);
+      ctx.moveTo(cx1, cFront); ctx.lineTo(cx1 - 3, cBot);
+      ctx.moveTo(cx0 + 3, cBot); ctx.lineTo(cx1 - 3, cBot);
+      ctx.stroke();
+      // chiusure metalliche
+      ctx.fillStyle = '#5e5e5e';
+      ctx.fillRect(cx0 + 14, cFront + 8, 12, 9);
+      ctx.fillRect(cx1 - 26, cFront + 8, 12, 9);
+      ctx.fillStyle = '#8c8c8c';
+      ctx.fillRect(cx0 + 17, cFront + 11, 6, 3);
+      ctx.fillRect(cx1 - 23, cFront + 11, 6, 3);
+      // maniglia
+      ctx.strokeStyle = '#6a6a6a';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc((cx0 + cx1) / 2, cBot - 2, 11, Math.PI, 0);
+      ctx.stroke();
+      ctx.strokeStyle = '#252525';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc((cx0 + cx1) / 2, cBot - 2, 11, Math.PI, 0);
+      ctx.stroke();
+
+      // coperchio (si apre ruotando all'indietro, leggermente inclinato)
+      const freeLx = cx0 + 36 * ease, freeLy = cFront - 52 * ease;
+      const freeRx = cx1 - 16 * ease, freeRy = cFront - 44 * ease;
+      const hingeLx = cx0 + inset, hingeRx = cx1 - inset;
+      ctx.fillStyle = '#0b0b0b';
+      ctx.beginPath();
+      ctx.moveTo(freeLx, freeLy);
+      ctx.lineTo(freeRx, freeRy);
+      ctx.lineTo(hingeRx, cBack);
+      ctx.lineTo(hingeLx, cBack);
+      ctx.closePath();
+      ctx.fill();
+      // luce sul bordo libero
+      ctx.strokeStyle = '#6e6e6e';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(freeLx, freeLy); ctx.lineTo(freeRx, freeRy);
+      ctx.stroke();
+      ctx.strokeStyle = '#3e3e3e';
+      ctx.beginPath();
+      ctx.moveTo(freeLx, freeLy); ctx.lineTo(hingeLx, cBack);
+      ctx.moveTo(freeRx, freeRy); ctx.lineTo(hingeRx, cBack);
+      ctx.stroke();
+      // interno del coperchio
+      if (ease > 0.02) {
+        ctx.fillStyle = `rgba(38,38,38,${0.95 * ease})`;
+        ctx.beginPath();
+        ctx.moveTo(freeLx + 3, freeLy + 3);
+        ctx.lineTo(freeRx - 3, freeRy + 3);
+        ctx.lineTo(hingeRx - 3, cBack - 2);
+        ctx.lineTo(hingeLx + 3, cBack - 2);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // --- Mani scheletriche ---
+      // sinistra: afferra il bordo libero del coperchio
+      bmDrawSkeletalHand(ctx, freeLx - 8 + 4 * ease, freeLy - 4, false, t);
+      // destra: appoggiata sul bordo destro della valigetta
+      bmDrawSkeletalHand(ctx, cx1 - 34, cFront - 12, true, t);
+
+      // --- Pulviscolo animato (appena percettibile) ---
+      ctx.fillStyle = 'rgba(190,190,190,0.09)';
+      for (let i = 0; i < 14; i++) {
+        const dx = (i * 37 + Math.sin(t * 0.6 + i * 1.3) * 8 + W) % W;
+        const dy = (i * 53 + t * 10 + H) % H;
+        ctx.fillRect(dx, dy, 1, 1);
+      }
+    }
+
+    // Fondale attorno alla pixel art: prolunga il tavolo e crea le ombre laterali
+    function drawBmRoom() {
+      const c = document.getElementById('bm-room-canvas');
+      if (!c) return;
+      const w = c.clientWidth || window.innerWidth;
+      const h = c.clientHeight || window.innerHeight;
+      c.width = w;
+      c.height = h;
+      const x = c.getContext('2d');
+      if (!x) return;
+
+      // la pixel art è alta quanto lo schermo (360x640)
+      const ry = (v) => (v / 640) * h;
+      const tableTop = ry(468);
+      const tableEdge = ry(502);
+      const apronEnd = ry(519);
+      const frontEnd = ry(543);
+
+      // parete
+      const wg = x.createLinearGradient(0, 0, 0, Math.max(1, tableTop));
+      wg.addColorStop(0, '#030303');
+      wg.addColorStop(1, '#080808');
+      x.fillStyle = wg;
+      x.fillRect(0, 0, w, tableTop);
+
+      // piano del tavolo prolungato ai lati
+      const tg = x.createLinearGradient(0, tableTop, 0, tableEdge);
+      tg.addColorStop(0, '#3f3f3d');
+      tg.addColorStop(0.4, '#5c5c58');
+      tg.addColorStop(1, '#555550');
+      x.fillStyle = tg;
+      x.fillRect(0, tableTop, w, tableEdge - tableTop);
+
+      // venature del legno
+      x.strokeStyle = 'rgba(18,18,16,0.35)';
+      x.lineWidth = 1;
+      for (let i = 1; i <= 2; i++) {
+        const ly = tableTop + ((tableEdge - tableTop) * i) / 3;
+        x.beginPath(); x.moveTo(0, ly); x.lineTo(w, ly); x.stroke();
+      }
+      // bordo luminoso del tavolo
+      x.fillStyle = '#8e8e84';
+      x.fillRect(0, tableEdge - Math.max(1, h / 400), w, Math.max(1, h / 400));
+
+      // fascia frontale in ombra
+      x.fillStyle = '#212121';
+      x.fillRect(0, tableEdge, w, apronEnd - tableEdge);
+      x.fillStyle = '#0b0b0b';
+      x.fillRect(0, apronEnd, w, frontEnd - apronEnd);
+      x.fillStyle = '#171715';
+      x.fillRect(0, apronEnd + (frontEnd - apronEnd) * 0.6, w, (frontEnd - apronEnd) * 0.4);
+
+      // sotto il tavolo: buio
+      x.fillStyle = '#030303';
+      x.fillRect(0, frontEnd, w, h - frontEnd);
+
+      // ombre morbide ai bordi (nascondono il passaggio immagine/fondale)
+      const sh = x.createLinearGradient(0, 0, w, 0);
+      sh.addColorStop(0, 'rgba(0,0,0,0.85)');
+      sh.addColorStop(0.16, 'rgba(0,0,0,0)');
+      sh.addColorStop(0.84, 'rgba(0,0,0,0)');
+      sh.addColorStop(1, 'rgba(0,0,0,0.85)');
+      x.fillStyle = sh;
+      x.fillRect(0, tableTop, w, frontEnd - tableTop);
+    }
+
+    // Il fondale segue il ridimensionamento della finestra
+    window.addEventListener('resize', () => {
+      const m = document.getElementById('modal-black-market');
+      if (m && !m.classList.contains('hidden')) drawBmRoom();
+    });
+
+    // Mercato Nero: immagine a schermo intero -> zoom nella valigetta -> interno + slot
+    function openBlackMarket() {
+      if (!isBlackMarketAvailable()) { showBlackMarketLockedHint(); return; }
+      blackMarketOffers = pickupBlackMarketOffers();
+      const modal = document.getElementById('modal-black-market');
+      const panel = document.getElementById('bm-panel');
+      const art = document.getElementById('bm-scene-art');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      if (panel) { panel.style.opacity = '0'; panel.style.pointerEvents = 'none'; }
+      if (art) { art.style.transition = 'none'; art.style.transform = 'scale(1)'; }
+      clearTimeout(bmZoomTimer);
+      clearTimeout(bmPanelTimer);
+      // zoom verso l'interno della valigetta, fino ad entrare nel nero
+      bmZoomTimer = setTimeout(() => {
+        if (art) {
+          art.style.transition = 'transform 1.2s cubic-bezier(.5,.02,.2,1)';
+          art.style.transform = 'scale(3)';
+        }
+        bmPanelTimer = setTimeout(() => {
+          renderBlackMarket();
+          if (panel) { panel.style.opacity = '1'; panel.style.pointerEvents = 'auto'; }
+          try { audio.playUpgrade(); } catch (e) {}
+        }, 1200);
+      }, 400);
+    }
+
+    function closeBlackMarket() {
+      clearTimeout(bmZoomTimer);
+      clearTimeout(bmPanelTimer);
+      const modal = document.getElementById('modal-black-market');
+      if (modal) modal.classList.add('hidden');
+      const panel = document.getElementById('bm-panel');
+      if (panel) { panel.style.opacity = '0'; panel.style.pointerEvents = 'none'; }
+      const art = document.getElementById('bm-scene-art');
+      if (art) { art.style.transition = 'none'; art.style.transform = 'scale(1)'; }
+    }
+
+    // Applica gli effetti immediati di un'abilità dopo aver cambiato il livello
+    function applySkillEffect(skillId, delta = 1) {
+      if (skillId === 'extraBalls') {
+        const diffBonusBalls = getActiveDifficultyConfig().bonusStartBalls || 0;
+        gameState.maxBallsPerRound = 1 + diffBonusBalls + gameState.skills.extraBalls;
+        gameState.ballsRemaining = Math.min(gameState.maxBallsPerRound, gameState.ballsRemaining + delta);
+      } else if (skillId === 'extraBumpers') {
+        buildBumpers(); buildLaserBarriers();
+      } else if (skillId === 'slingshotUnlock' || skillId === 'rampUnlock' || skillId === 'spinnerGears') {
+        rebuildTableObstacles();
+      } else if (skillId === 'pelletOverflow' || skillId === 'goldRush') {
+        initCollectibles();
+      } else if (skillId === 'laserDisabler') {
+        buildLaserBarriers();
+      } else if (skillId === 'skipBoss' && gameState.skills.skipBoss > 0) {
+        gameState.skipBossUnlocked = true;
+      }
+    }
+
+    function buySealWithMoney() {
+      if (gameState.money < BLACK_MARKET_SEAL_PRICE) { audio.playMechanicalClick(0.6); return; }
+      gameState.money -= BLACK_MARKET_SEAL_PRICE;
+      gameState.crowns += 1;
+      audio.playCoin();
+      showBanner(tp('SIGILLO ACQUISTATO!', 'SEAL PURCHASED!'));
+      updateHUD();
+      saveRunToStorage();
+      renderBlackMarket();
+      renderSkillTree();
+    }
+
+    function buySkillToMaxWithMoney(skillId) {
+      const def = SKILL_DEFINITIONS[skillId];
+      if (!def) return;
+      const cur = gameState.skills[skillId] || 0;
+      if (cur >= def.maxLevel) return;
+      const gained = def.maxLevel - cur;
+      const cost = gained * BLACK_MARKET_PRICE_PER_LEVEL;
+      if (gameState.money < cost) {
+        audio.playMechanicalClick(0.6);
+        showBanner(tp('SOLDI INSUFFICIENTI!', 'NOT ENOUGH CASH!'));
+        return;
+      }
+      gameState.money -= cost;
+      gameState.skills[skillId] = def.maxLevel;
+      applySkillEffect(skillId, gained);
+      audio.playUpgrade();
+      const nm = tr(def.title);
+      showBanner(tp(`${nm}: LIVELLO MASSIMO!`, `${nm}: MAX LEVEL!`));
+      blackMarketOffers = blackMarketOffers.filter((id) => id !== skillId);
+      updateHUD();
+      saveRunToStorage();
+      renderBlackMarket();
+      renderSkillTree();
+    }
+
+    function renderBlackMarket() {
+      const wallet = document.getElementById('bm-wallet');
+      const sealBtn = document.getElementById('bm-buy-seal');
+      const offersEl = document.getElementById('bm-offers');
+      if (wallet) {
+        wallet.textContent = `$${gameState.money} · ${tp('SIGILLI', 'SEALS')} ${gameState.crowns}`;
+      }
+      if (sealBtn) {
+        const can = gameState.money >= BLACK_MARKET_SEAL_PRICE;
+        sealBtn.innerHTML = `<span>${tp('SIGILLO', 'SEAL')}</span><span class="text-[#e0bf74]">$${BLACK_MARKET_SEAL_PRICE}</span>`;
+        sealBtn.disabled = !can;
+        sealBtn.classList.toggle('bm-slot-off', !can);
+      }
+      if (offersEl) {
+        offersEl.innerHTML = '';
+        for (let i = 0; i < 3; i++) {
+          const id = blackMarketOffers[i];
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          if (!id) {
+            btn.className = 'bm-slot bm-slot-empty aspect-[4/3]';
+            btn.disabled = true;
+            offersEl.appendChild(btn);
+            continue;
+          }
+          const def = SKILL_DEFINITIONS[id];
+          const cur = gameState.skills[id] || 0;
+          const gained = def.maxLevel - cur;
+          const cost = gained * BLACK_MARKET_PRICE_PER_LEVEL;
+          const can = gameState.money >= cost;
+          btn.className = 'bm-slot aspect-[4/3] flex flex-col items-center justify-center gap-2 px-2 text-center' + (can ? '' : ' bm-slot-off');
+          btn.innerHTML = `<span class="font-pixel text-[10px] leading-tight tracking-wider text-[#ded8c8]">${tr(def.title)}</span>`
+            + `<span class="font-pixel text-[11px] text-[#d8b877]">$${cost}</span>`;
+          if (can) btn.addEventListener('click', () => buySkillToMaxWithMoney(id));
+          offersEl.appendChild(btn);
+        }
+      }
+    }
+
     function markSkillRead(skillId, btn) {
       if (!newlyDiscoveredSkills.has(skillId)) return;
       newlyDiscoveredSkills.delete(skillId);
@@ -5602,6 +6250,7 @@
       }
 
       renderSkillTree();
+      refreshBlackMarketButton();
       const firstVisible = Object.keys(SKILL_DEFINITIONS).find((id) => isSkillVisible(id)) || 'extraBalls';
       updateTreeTooltip(firstVisible);
       document.getElementById('modal-skill-tree').classList.remove('hidden');
@@ -5928,8 +6577,9 @@
       const pbBeforeRun = loadPersonalBestData();
       const isNewUserWithoutBestScore = pbBeforeRun.bestScore <= 0;
 
+      // Usa la difficoltà SELEZIONATA nel menu (non quella vecchia di gameState)
+      gameState.difficulty = DIFFICULTY_CONFIG[difficultyProgress.selected] ? difficultyProgress.selected : 'easy';
       const diffCfg = getActiveDifficultyConfig();
-      gameState.difficulty = diffCfg.id;
       gameState.endlessMode = false;
       gameState.ante = 1;
       gameState.manche = diffCfg.onlyFinalBosses ? 3 : 1;
@@ -5966,6 +6616,11 @@
 
       if (isNewUserWithoutBestScore) {
         startNewPlayerTutorial();
+      } else if (gameState.difficulty === 'medium' && !bmIntroSeen()) {
+        // Prima run in difficoltà Media: spiega il Mercato Nero
+        setTimeout(() => {
+          if (gameState.phase === 'PLAYING') showBmIntro();
+        }, 900);
       }
     }
 
@@ -9238,6 +9893,43 @@
       audio.playMechanicalClick(0.9);
       closeCollection();
     });
+
+    const btnOpenBlackMarket = document.getElementById('btn-open-black-market');
+    if (btnOpenBlackMarket) {
+      btnOpenBlackMarket.addEventListener('click', () => {
+        if (btnOpenBlackMarket.dataset.locked === '1') {
+          audio.playMechanicalClick(0.6);
+          showBlackMarketLockedHint();
+          return;
+        }
+        audio.playMechanicalClick(1.0);
+        openBlackMarket();
+      });
+      // Passando/dragando il mouse sopra, se bloccato, spiega come sbloccarlo
+      btnOpenBlackMarket.addEventListener('mouseenter', () => {
+        if (btnOpenBlackMarket.dataset.locked === '1') {
+          showBlackMarketLockedHint();
+        }
+      });
+    }
+    ['bm-close', 'bm-back'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('click', () => {
+        audio.playMechanicalClick(0.9);
+        closeBlackMarket();
+      });
+    });
+    const btnBuySeal = document.getElementById('bm-buy-seal');
+    if (btnBuySeal) {
+      btnBuySeal.addEventListener('click', buySealWithMoney);
+    }
+    const btnBmIntroOk = document.getElementById('btn-bm-intro-ok');
+    if (btnBmIntroOk) {
+      btnBmIntroOk.addEventListener('click', () => {
+        audio.playMechanicalClick(0.9);
+        hideBmIntro();
+      });
+    }
 
     const btnToggleMenuLb = document.getElementById('btn-toggle-menu-leaderboard');
     if (btnToggleMenuLb) {
