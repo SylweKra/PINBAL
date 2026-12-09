@@ -666,6 +666,113 @@
           shriek.stop(now + 0.52);
         } catch (e) {}
       }
+
+      /**
+       * Risata malvagia e profonda del boss (stile 2D retrò).
+       * Una sequenza di sillabe "ha-ha-ha-ha" gravi, con growl e sub per il petto.
+       */
+      playBossLaugh() {
+        if (this.muted || this.pausedMute || !this.ctx) return;
+        const baseVol = 0.16 * this.masterVolume * this.sfxVolume;
+        if (baseVol <= 0.0001) return;
+        try {
+          const now = this.ctx.currentTime;
+          const sylTimings = [0, 0.17, 0.33, 0.47, 0.60];
+          sylTimings.forEach((offset, i) => {
+            const t0 = now + offset;
+            const dur = 0.16;
+            const base = (168 - i * 15) * (1 + (Math.random() - 0.5) * 0.05);
+
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(base * 1.3, t0);
+            osc.frequency.exponentialRampToValueAtTime(base * 0.82, t0 + dur);
+
+            // Growl/vibrato grave
+            const vib = this.ctx.createOscillator();
+            const vibGain = this.ctx.createGain();
+            vib.type = 'square';
+            vib.frequency.setValueAtTime(28, t0);
+            vibGain.gain.setValueAtTime(24, t0);
+            vib.connect(vibGain);
+            vibGain.connect(osc.frequency);
+
+            // Sub per la profondità "cattiva"
+            const sub = this.ctx.createOscillator();
+            const subGain = this.ctx.createGain();
+            sub.type = 'sine';
+            sub.frequency.setValueAtTime(base * 0.5, t0);
+            subGain.gain.setValueAtTime(0.0001, t0);
+            subGain.gain.exponentialRampToValueAtTime(baseVol * 0.7, t0 + 0.02);
+            subGain.gain.exponentialRampToValueAtTime(0.0004, t0 + dur);
+
+            gain.gain.setValueAtTime(0.0001, t0);
+            gain.gain.exponentialRampToValueAtTime(baseVol, t0 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0004, t0 + dur);
+
+            osc.connect(gain);
+            sub.connect(subGain);
+            gain.connect(this.ctx.destination);
+            subGain.connect(this.ctx.destination);
+
+            osc.start(t0); osc.stop(t0 + dur + 0.02);
+            sub.start(t0); sub.stop(t0 + dur + 0.02);
+            vib.start(t0); vib.stop(t0 + dur + 0.02);
+          });
+        } catch (e) {}
+      }
+
+      /**
+       * Voce gorgogliante del boss (gibberish tipo giochi senza doppiaggio):
+       * un "br-br-br-br" gutturale ottenuto con tremolo veloce e saltelli di pitch.
+       */
+      playBossGibberish(duration = 1.0) {
+        if (this.muted || this.pausedMute || !this.ctx) return;
+        const vol = 0.13 * this.masterVolume * this.sfxVolume;
+        if (vol <= 0.0001) return;
+        try {
+          const now = this.ctx.currentTime;
+
+          const osc = this.ctx.createOscillator();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(120, now);
+          const steps = Math.max(8, Math.round(duration / 0.06));
+          for (let i = 1; i <= steps; i++) {
+            const t = now + (duration * i) / steps;
+            osc.frequency.linearRampToValueAtTime(95 + Math.random() * 110, t);
+          }
+
+          // Tremolo rapido per il "b-r-r-r-r"
+          const trem = this.ctx.createOscillator();
+          const tremGain = this.ctx.createGain();
+          trem.type = 'square';
+          trem.frequency.setValueAtTime(22, now);
+          tremGain.gain.setValueAtTime(vol * 0.6, now);
+
+          // Filtro gutturale che si chiude lentamente
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(1100, now);
+          filter.frequency.exponentialRampToValueAtTime(680, now + duration);
+
+          const amp = this.ctx.createGain();
+          amp.gain.setValueAtTime(vol * 0.4, now);
+          amp.gain.linearRampToValueAtTime(vol, now + 0.06);
+          amp.gain.setValueAtTime(vol, now + Math.max(0.1, duration - 0.12));
+          amp.gain.exponentialRampToValueAtTime(0.0004, now + duration);
+
+          osc.connect(filter);
+          filter.connect(amp);
+          amp.connect(this.ctx.destination);
+
+          trem.connect(tremGain);
+          tremGain.connect(amp.gain);
+
+          osc.start(now); osc.stop(now + duration + 0.02);
+          trem.start(now); trem.stop(now + duration + 0.02);
+        } catch (e) {}
+      }
     }
 
     const audio = new RetroAudio();
@@ -829,13 +936,13 @@
 
         b.el.disabled = !isUnlocked;
         if (!isUnlocked) {
-          b.el.textContent = b.label;
+          b.el.textContent = tr(b.label);
           b.el.className = 'btn-grit py-2 px-1 font-pixel font-bold text-xs tracking-wider opacity-40 cursor-not-allowed';
         } else if (isSelected) {
-          b.el.textContent = b.label;
+          b.el.textContent = tr(b.label);
           b.el.className = 'btn-blood py-2 px-1 font-pixel font-bold text-xs tracking-wider border-[#fde047] text-[#fde047]';
         } else {
-          b.el.textContent = b.label;
+          b.el.textContent = tr(b.label);
           b.el.className = 'btn-grit py-2 px-1 font-pixel font-bold text-xs tracking-wider text-[#d6cec2]';
         }
       });
@@ -843,7 +950,7 @@
       const descEl = document.getElementById('difficulty-desc-text');
       const selCfg = DIFFICULTY_CONFIG[difficultyProgress.selected] || DIFFICULTY_CONFIG.easy;
       if (descEl) {
-        descEl.textContent = selCfg.desc;
+        descEl.textContent = tr(selCfg.desc);
       }
 
       const hintEl = document.getElementById('difficulty-unlock-hint');
@@ -1019,6 +1126,9 @@
 
       if (saved.runVictoryTree && Array.isArray(saved.runVictoryTree.tiers)) {
         runVictoryTree = saved.runVictoryTree;
+        // Ricostruisce la rivelazione progressiva a partire dalle abilità possedute.
+        runVictoryReveal = null;
+        refreshVictoryReveal();
       } else {
         generateRandomizedVictoryTree();
       }
@@ -1307,7 +1417,7 @@
       const killerEl = document.getElementById('pb-killer-label');
       const histEl = document.getElementById('pb-history-list');
 
-      if (bestScoreEl) bestScoreEl.textContent = pb.bestScore.toLocaleString('it-IT');
+      if (bestScoreEl) bestScoreEl.textContent = fmtScore(pb.bestScore);
       if (bestSpheresEl) bestSpheresEl.textContent = pb.bestSpheres.toLocaleString('it-IT');
       if (bestMoneyEl) bestMoneyEl.textContent = `$${pb.bestMoney.toLocaleString('it-IT')}`;
       if (bestCrownsEl) bestCrownsEl.textContent = pb.bestCrowns.toLocaleString('it-IT');
@@ -1320,7 +1430,7 @@
           histEl.innerHTML = pb.history.map((item) =>
             `<div class="flex items-center justify-between text-xs sm:text-sm font-pixel text-[#a69d90] bg-[#100f0d] px-2 py-1 border border-[#221f1a]">
               <span>${item.killer}</span>
-              <span class="font-yellow-legible text-[#fde047]">${Number(item.score).toLocaleString('it-IT')} PT</span>
+              <span class="font-yellow-legible text-[#fde047]">${fmtScore(item.score)} PT</span>
               <span class="text-[#8ab8de]">${item.spheres} SF</span>
               <span class="text-[#59b38c]">$${item.money}</span>
             </div>`
@@ -1447,16 +1557,16 @@
 
       const cards = [
         { label: tr('RUN GIOCATE'), value: col.runsPlayed.toLocaleString('it-IT'), color: '#e0d8cc' },
-        { label: tr('MIGLIOR PUNTEGGIO'), value: pb.bestScore.toLocaleString('it-IT'), color: '#fde047' },
+        { label: tr('MIGLIOR PUNTEGGIO'), value: fmtScore(pb.bestScore), color: '#fde047' },
         { label: tr('ANTE PIÙ AVANZATA'), value: furthest, color: '#c96969' },
         { label: tr('BOSS SCONFITTI'), value: totalBosses.toLocaleString('it-IT'), color: '#e06c6c' },
         { label: tr('BOSS SCOPERTI'), value: found + ' / ' + allNames.length, color: '#8ab8de' },
         { label: tr('SFERE TOTALI'), value: col.totalSpheres.toLocaleString('it-IT'), color: '#8ab8de' },
         { label: tr('SOLDI TOTALI'), value: '$' + col.totalMoney.toLocaleString('it-IT'), color: '#59b38c' },
         { label: tr('SIGILLI TOTALI'), value: col.totalCrowns.toLocaleString('it-IT'), color: '#facc15' },
-        { label: tr('MIGLIOR FACILE'), value: col.bestScoreByDiff.easy.toLocaleString('it-IT'), color: '#59b38c' },
-        { label: tr('MIGLIOR MEDIA'), value: col.bestScoreByDiff.medium.toLocaleString('it-IT'), color: '#fde047' },
-        { label: tr('MIGLIOR DIFFICILE'), value: col.bestScoreByDiff.hard.toLocaleString('it-IT'), color: '#e06c6c' }
+        { label: tr('MIGLIOR FACILE'), value: fmtScore(col.bestScoreByDiff.easy), color: '#59b38c' },
+        { label: tr('MIGLIOR MEDIA'), value: fmtScore(col.bestScoreByDiff.medium), color: '#fde047' },
+        { label: tr('MIGLIOR DIFFICILE'), value: fmtScore(col.bestScoreByDiff.hard), color: '#e06c6c' }
       ];
 
       statsEl.innerHTML = cards.map((c) =>
@@ -1655,7 +1765,7 @@
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><circle cx="4" cy="4" r="1.6" fill="#dfe7ee"/><circle cx="8" cy="6" r="1.6" fill="#c3d2df"/><circle cx="12" cy="4" r="1.6" fill="#dfe7ee"/><circle cx="6" cy="10" r="1.6" fill="#c3d2df"/><circle cx="10" cy="10" r="1.6" fill="#dfe7ee"/><circle cx="8" cy="13.5" r="1.4" fill="#a9bac9"/></svg>`,
         desc: (lvl, isMax) => {
           const lv = isMax ? lvl : lvl + 1;
-          return tp(`Aggiunge <b>${lv * 4}</b> sfere bianche extra sul tavolo.`, `Adds <b>${lv * 4}</b> extra white spheres on the table.`);
+          return tp(`Aggiunge <b>${lv * 4}</b> sfere bianche extra sul tavolo.`, `Adds <b>${lv * 4}</b> extra white spheres to the table.`);
         }
       },
       goldRush: {
@@ -1669,7 +1779,7 @@
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><circle cx="5" cy="6" r="2.6" fill="#6b5626" stroke="#c9b184" stroke-width="1.2"/><circle cx="11" cy="9.5" r="2.6" fill="#6b5626" stroke="#c9b184" stroke-width="1.2"/><text x="11" y="12" text-anchor="middle" fill="#e3d6b6" font-size="5" font-family="monospace" font-weight="bold">$</text></svg>`,
         desc: (lvl, isMax) => {
           const lv = isMax ? lvl : lvl + 1;
-          return tp(`Aggiunge <b>${lv * 2}</b> monete d'oro extra sul tavolo.`, `Adds <b>${lv * 2}</b> extra gold coins on the table.`);
+          return tp(`Aggiunge <b>${lv * 2}</b> monete d'oro extra sul tavolo.`, `Adds <b>${lv * 2}</b> extra gold coins to the table.`);
         }
       },
       bumperMult: {
@@ -1750,7 +1860,7 @@
         desc: (lvl, isMax) => {
           const lv = isMax ? lvl : lvl + 1;
           const req = lv === 1 ? 6 : 4;
-          return tp(`Ogni <b>${req}</b> sfere bianche raccolte ottieni <span class="text-[#f87171] font-bold">+1x Moltiplicatore</span>.`, `Every <b>${req}</b> white spheres collected you gain <span class="text-[#f87171] font-bold">+1x Multiplier</span>.`);
+          return tp(`Ogni <b>${req}</b> sfere bianche raccolte ottieni <span class="text-[#f87171] font-bold">+1x Moltiplicatore</span>.`, `For every <b>${req}</b> white spheres collected you gain <span class="text-[#f87171] font-bold">+1x Multiplier</span>.`);
         }
       },
       goldMagnet: {
@@ -1896,7 +2006,7 @@
         desc: (lvl, isMax) => {
           const lv = isMax ? lvl : lvl + 1;
           const pct = [0, 15, 60][Math.min(lv, 2)] || 0;
-          return tp(`Salvi la pallina persa con il <b>${pct}%</b> di probabilità (un tentativo per Boss).`, `Save the lost ball with a <b>${pct}%</b> chance (one attempt per Boss).`);
+          return tp(`Salvi la pallina persa con il <b>${pct}%</b> di probabilità (un tentativo per Boss).`, `Chance to save a lost ball: <b>${pct}%</b> (one attempt per Boss).`);
         }
       },
       spareBallsToPoints: {
@@ -2534,11 +2644,25 @@
       basementKing: { shape: 'skull', browY: 4, mouth: 'fangs', horns: true, crown: true }
     };
 
+    // Zone di occhi e bocca per forma (per l'animazione risata/parlata)
+    const BOSS_FACE_BOXES = {
+      skull:   { eyes: [[4, 5, 3, 3], [9, 5, 3, 3]], mouth: [5, 10, 6, 2] },
+      alien:   { eyes: [[3, 3, 3, 3], [10, 3, 3, 3]], mouth: [6, 6, 4, 3] },
+      glutton: { eyes: [[4, 4, 2, 2], [10, 4, 2, 2]], mouth: [5, 8, 6, 3] },
+      cat:     { eyes: [[4, 4, 3, 2], [9, 4, 3, 2]], mouth: [6, 6, 4, 3] },
+      cyclops: { eyes: [[5, 5, 6, 4]], mouth: [4, 9, 8, 2] },
+      beast:   { eyes: [[4, 4, 2, 2], [10, 4, 2, 2]], mouth: [3, 6, 10, 5] }
+    };
+
     const bossSpriteState = {
       time: 0,
       angerTimer: 0,
       lastAngerAt: 0
     };
+
+    // Stato "il boss parla" nel piccolo box dell'HUD (es. quando dice "PATETICO")
+    let bossBadgeTalkActive = false;
+    let bossBadgeTalkTimer = null;
 
     function getBossSpriteLook(enc) {
       // Certe gimmick trasformano il boss: E.T. e il Ciccione hanno il loro volto
@@ -2557,7 +2681,7 @@
      * Disegna un volto pixel art 16x16 in bianco e nero.
      * angry = true apre la bocca, abbassa le sopracciglia e fa tremare il volto.
      */
-    function renderBossSprite(c, look, angry, t) {
+    function renderBossSprite(c, look, angry, t, anim) {
       const S = BOSS_SPRITE_SIZE / BOSS_SPRITE_CELLS;
       const G = BOSS_SPRITE_CELLS;
       const ink = BOSS_SPRITE_INK;
@@ -2791,6 +2915,50 @@
         R(2, 4, 1, 1, bone);
         R(13, 4, 1, 1, bone);
       }
+
+      // ---- Override animato (risata / parlata) ----
+      // Ridisegna occhi e bocca per far chiudere gli occhi e muovere la bocca.
+      if (anim) {
+        const boxes = BOSS_FACE_BOXES[look.shape] || BOSS_FACE_BOXES.skull;
+
+        // Occhi
+        boxes.eyes.forEach(([ex, ey, ew, eh]) => R(ex, ey, ew, eh, bone));
+        boxes.eyes.forEach(([ex, ey, ew, eh]) => {
+          const midY = ey + Math.floor((eh - 1) / 2);
+          if (anim.eyesClosed) {
+            // Occhi chiusi / socchiusi: lineetta con gli angoli rialzati (risata)
+            R(ex, midY, ew, 1, ink);
+            if (ew >= 3) {
+              R(ex, midY - 1, 1, 1, ink);
+              R(ex + ew - 1, midY - 1, 1, 1, ink);
+            }
+          } else {
+            // Occhi aperti con pupilla
+            R(ex, ey, ew, eh, ink);
+            const pw = Math.max(1, ew - 2);
+            const ph = Math.max(1, eh - 2);
+            R(ex + 1, ey + 1, pw, ph, bone);
+            R(ex + 1 + Math.floor((pw - 1) / 2), ey + 1 + Math.floor((ph - 1) / 2), 1, 1, ink);
+          }
+        });
+
+        // Bocca (0 = chiusa, 1..3 = sempre più aperta)
+        const [mx, my, mw, mh] = boxes.mouth;
+        R(mx, my, mw, mh, bone);
+        const mo = Math.max(0, Math.min(3, anim.mouth || 0));
+        if (mo === 0) {
+          R(mx + 1, my + Math.floor(mh / 2), Math.max(1, mw - 2), 1, ink);
+        } else {
+          const h = Math.min(mh, mo === 1 ? 2 : mo === 2 ? 3 : 4);
+          const y0 = my + Math.floor((mh - h) / 2);
+          const w = Math.max(2, mw - 2);
+          R(mx + 1, y0, w, h, ink);
+          for (let dx = mx + 2; dx < mx + 1 + w; dx += 2) {
+            R(dx, y0, 1, 1, bone);
+            if (h >= 3) R(dx, y0 + h - 1, 1, 1, bone);
+          }
+        }
+      }
     }
 
     /**
@@ -2817,7 +2985,7 @@
       const el = document.getElementById('boss-sprite-canvas');
       if (!el || el.classList.contains('hidden')) return;
       const enc = getCurrentEncounter();
-      if (!enc.isFinalBoss) return;
+      if (!enc.isFinalBoss && !bossBadgeTalkActive) return;
 
       if (!drawBossSprite._ctx) drawBossSprite._ctx = el.getContext('2d');
       const c = drawBossSprite._ctx;
@@ -2827,7 +2995,15 @@
       if (bossSpriteState.angerTimer > 0) {
         bossSpriteState.angerTimer = Math.max(0, bossSpriteState.angerTimer - dt);
       }
-      renderBossSprite(c, getBossSpriteLook(enc), bossSpriteState.angerTimer > 0, bossSpriteState.time);
+
+      const angry = bossSpriteState.angerTimer > 0;
+      let anim = null;
+      if (bossBadgeTalkActive) {
+        // Fa muovere la bocca: si vede che il boss sta parlando
+        const talking = (Math.floor(bossSpriteState.time * 7) % 2 === 0);
+        anim = { eyesClosed: false, mouth: talking ? 2 : 0 };
+      }
+      renderBossSprite(c, getBossSpriteLook(enc), angry, bossSpriteState.time, anim);
     }
 
     function getCurrentEncounter(anteOverride = gameState.ante, mancheOverride = gameState.manche) {
@@ -3843,7 +4019,7 @@
       if (shotGain > 0) {
         gameState.bankedScore += shotGain;
         audio.playCarriageReturn();
-        triggerTotalScoreEffect('bank', `A-CAPO +${shotGain.toLocaleString('it-IT')}`);
+        triggerTotalScoreEffect('bank', `A-CAPO +${fmtScore(shotGain)}`);
       } else {
         audio.playMechanicalClick(0.85);
       }
@@ -3858,11 +4034,18 @@
     }
 
     /**
+     * Arrotonda per eccesso e formatta un punteggio senza decimali (niente virgola).
+     */
+    function fmtScore(value) {
+      return Math.max(0, Math.ceil(Number(value) || 0)).toLocaleString('it-IT');
+    }
+
+    /**
      * Formatta i numeri molto grandi in forma compatta (es. 1,25M) così
      * restano sempre leggibili dentro i riquadri dell'HUD.
      */
     function formatCompactNum(value) {
-      const n = Math.max(0, Number(value) || 0);
+      const n = Math.max(0, Math.ceil(Number(value) || 0));
       if (n < 100000) return n.toLocaleString('it-IT');
       const trim = (v) => v.toFixed(2).replace('.', ',').replace(/,?0+$/, '');
       if (n >= 1e9) return `${trim(n / 1e9)}B`;
@@ -3999,7 +4182,7 @@
       if (sideMult) sideMult.textContent = `${multStr}x`;
       if (mobMoney) mobMoney.textContent = gameState.money;
       if (mobCardTotal && gameState.displayedTotalScore === totalScore) {
-        mobCardTotal.textContent = totalScore.toLocaleString('it-IT');
+        mobCardTotal.textContent = fmtScore(totalScore);
       }
 
       applyDynamicNumberScale(document.getElementById('hud-chips'), gameState.chips, 'score', 0);
@@ -4061,7 +4244,7 @@
       }
 
       // Livello III: al posto del numero romano compare il volto pixel art del boss
-      const showBossSprite = enc.isFinalBoss;
+      const showBossSprite = enc.isFinalBoss || bossBadgeTalkActive;
       romanNumEl.classList.toggle('hidden', showBossSprite);
       badgeSub.classList.toggle('hidden', showBossSprite);
       if (spriteCanvasEl) spriteCanvasEl.classList.toggle('hidden', !showBossSprite);
@@ -4107,7 +4290,22 @@
         const modifier = getActiveBossModifier();
         if (modifier) {
           cursePillBtn.classList.remove('hidden');
-          document.getElementById('curse-title').textContent = tr(modifier.name);
+          // Rende SEMPRE esplicito cosa il boss ha tolto (abilità disattivata / oggetti rubati)
+          let pillText = modifier.name;
+          const curEnc = getCurrentEncounter();
+          const activeGimmick = curEnc ? curEnc.gimmick : null;
+          if (activeGimmick && activeGimmick.id === 'TALENT_THIEF' && gameState.disabledSkillId) {
+            const disabledDef = SKILL_DEFINITIONS[gameState.disabledSkillId];
+            if (disabledDef) pillText = tr('{0}: {1} DISATTIVATA', modifier.name, tr(disabledDef.title));
+          } else if (activeGimmick && activeGimmick.id === 'GAMBLER' && (gameState.gamblerRemoved || []).length) {
+            const stolenList = gameState.gamblerRemoved.map((k) => tr(GAMBLER_LABELS[k] || k)).join(', ');
+            pillText = tr('{0}: RUBATO {1}', modifier.name, stolenList);
+          }
+          const curseTitleEl = document.getElementById('curse-title');
+          if (curseTitleEl) {
+            curseTitleEl.textContent = pillText;
+            curseTitleEl.title = modifier.desc;
+          }
           const modalCurseTitle = document.getElementById('curse-modal-title');
           const modalCurseDesc = document.getElementById('curse-modal-desc');
           if (modalCurseTitle) modalCurseTitle.textContent = tr(modifier.name);
@@ -4122,7 +4320,7 @@
         if (gameState.activeGreenPower) {
           powerBanner.classList.remove('hidden');
           powerBanner.classList.add('md:block');
-          document.getElementById('active-power-name').textContent = gameState.activeGreenPower.name;
+          document.getElementById('active-power-name').textContent = tr(gameState.activeGreenPower.name);
           document.getElementById('active-power-timer').textContent = `${Math.max(0, gameState.activeGreenPower.timer).toFixed(1)}s`;
         } else {
           powerBanner.classList.add('hidden');
@@ -4208,10 +4406,10 @@
         ? tr('BOSS {0}: {1} (SALTATO)', enc.roman, tr(enc.name))
         : tr('BOSS {0}: {1}', enc.roman, tr(enc.name));
       document.getElementById('summary-target').textContent = enc.target.toLocaleString('it-IT');
-      document.getElementById('summary-score').textContent = wasSkipped ? tr('SALTATO (-$20)') : totalScore.toLocaleString('it-IT');
+      document.getElementById('summary-score').textContent = wasSkipped ? tr('SALTATO (-$20)') : fmtScore(totalScore);
       document.getElementById('summary-formula').textContent = wasSkipped
         ? tr('CORRUZIONE PAGATA: BOSS SUPERATO CON $20')
-        : tr('ULTIMO COLPO INCASSATO: +{0} · TOTALE: {1}', lastShotGain.toLocaleString('it-IT'), totalScore.toLocaleString('it-IT'));
+        : tr('ULTIMO COLPO INCASSATO: +{0} · TOTALE: {1}', fmtScore(lastShotGain), fmtScore(totalScore));
 
       const container = document.getElementById('summary-balls-container');
       container.innerHTML = '';
@@ -4273,7 +4471,7 @@
       document.getElementById('ante-victory-subtitle').textContent =
         tr('Hai completato tutte le {0} Ante in difficoltà {1}!', diffCfg.maxAnte, tr(diffCfg.label));
       document.getElementById('ante-victory-diff').textContent = tr(diffCfg.label);
-      document.getElementById('ante-victory-score').textContent = finalScore.toLocaleString('it-IT');
+      document.getElementById('ante-victory-score').textContent = fmtScore(finalScore);
       document.getElementById('ante-victory-resources').textContent =
         `$${gameState.money} · ${gameState.crowns} ◆ · ${gameState.upgradePoints} PT`;
 
@@ -4370,6 +4568,12 @@
      */
     const newlyDiscoveredSkills = new Set();
     let runVictoryTree = null;
+    // Rivelazione progressiva del ramo PT VITTORIA: mantiene al massimo N
+    // abilità "nuove" visibili contemporaneamente per non sommergere il giocatore.
+    let runVictoryReveal = null;
+    const VICTORY_MAX_NEW_REVEALS = 3;
+    // Abilità del pool vittoria la cui visibilità è gestita altrove (sblocchi di fionde/rampe).
+    const VICTORY_SPECIAL_GATED = new Set(['slingshotOverdrive', 'rampMastery', 'spinnerTuning', 'perfectMomentum']);
     const pendingSkillLevels = {};
 
     function getEffectiveSkillLevel(skillId) {
@@ -4533,6 +4737,7 @@
       }
 
       runVictoryTree = { tiers, parents, edges };
+      runVictoryReveal = new Set(['extraBalls']);
       return runVictoryTree;
     }
 
@@ -4541,6 +4746,64 @@
         generateRandomizedVictoryTree();
       }
       return runVictoryTree;
+    }
+
+    /**
+     * Ricalcola quali abilità del ramo PT VITTORIA sono rivelate.
+     * Regola: le abilità possedute sono sempre visibili; tra le abilità nuove
+     * (mai comprate) se ne mostrano al massimo VICTORY_MAX_NEW_REVEALS alla volta,
+     * partendo dalle più economiche. Comprare un'abilità libera uno slot e ne
+     * rivela una nuova: così il giocatore ha il tempo di leggere una alla volta.
+     */
+    function refreshVictoryReveal() {
+      const vTree = ensureVictoryTree();
+      if (!runVictoryReveal) runVictoryReveal = new Set();
+
+      const allVictory = ['extraBalls', ...Object.keys(vTree.parents)];
+      // Possedute e radice sempre rivelate.
+      allVictory.forEach((id) => {
+        if (id === 'extraBalls' || getEffectiveSkillLevel(id) > 0) runVictoryReveal.add(id);
+      });
+
+      const countNewRevealed = () => {
+        let n = 0;
+        runVictoryReveal.forEach((id) => {
+          if (id === 'extraBalls' || VICTORY_SPECIAL_GATED.has(id)) return;
+          if (getEffectiveSkillLevel(id) <= 0) n++;
+        });
+        return n;
+      };
+
+      const tierOf = {};
+      vTree.tiers.forEach((ids, tIdx) => ids.forEach((id) => { tierOf[id] = tIdx; }));
+
+      // Candidate: non ancora rivelate, non possedute, con almeno un genitore attivo.
+      const candidates = allVictory.filter((id) => {
+        if (id === 'extraBalls') return false;
+        if (VICTORY_SPECIAL_GATED.has(id)) return false;
+        if (runVictoryReveal.has(id)) return false;
+        if (getEffectiveSkillLevel(id) > 0) return false;
+        const def = SKILL_DEFINITIONS[id];
+        if (!def) return false;
+        const parents = vTree.parents[id] || [];
+        return parents.some((p) => getEffectiveSkillLevel(p) > 0);
+      });
+
+      candidates.sort((a, b) => {
+        const ca = SKILL_DEFINITIONS[a].costs[getEffectiveSkillLevel(a)] || 0;
+        const cb = SKILL_DEFINITIONS[b].costs[getEffectiveSkillLevel(b)] || 0;
+        if (ca !== cb) return ca - cb;
+        const ta = tierOf[a] ?? 99;
+        const tb = tierOf[b] ?? 99;
+        return ta - tb;
+      });
+
+      let budget = VICTORY_MAX_NEW_REVEALS - countNewRevealed();
+      for (const id of candidates) {
+        if (budget <= 0) break;
+        runVictoryReveal.add(id);
+        budget--;
+      }
     }
 
     function isSkillVisible(skillId) {
@@ -4610,8 +4873,9 @@
 
       const vTree = ensureVictoryTree();
       if (skillId === 'extraBalls') return true;
-      const parentList = vTree.parents[skillId] || [];
-      return parentList.some((pId) => getEffectiveSkillLevel(pId) > 0);
+      if (getEffectiveSkillLevel(skillId) > 0) return true;
+      if (!runVictoryReveal) refreshVictoryReveal();
+      return runVictoryReveal.has(skillId);
     }
 
     function updateTreeTooltip(skillId) {
@@ -4678,6 +4942,7 @@
 
       const previouslyVisible = new Set(Object.keys(SKILL_DEFINITIONS).filter((id) => isSkillVisible(id)));
       pendingSkillLevels[skillId] = pendingLvl + 1;
+      refreshVictoryReveal();
 
       Object.keys(SKILL_DEFINITIONS).forEach((id) => {
         if (!previouslyVisible.has(id) && isSkillVisible(id)) {
@@ -4685,7 +4950,6 @@
         }
       });
 
-      audio.playMechanicalClick(1.25);
       renderSkillTree();
       updateTreeTooltip(skillId);
     }
@@ -4861,7 +5125,6 @@
       `;
 
       btn.addEventListener('mouseenter', () => {
-        audio.playMechanicalClick(0.95);
         updateTreeTooltip(skillId);
       });
       btn.addEventListener('focus', () => updateTreeTooltip(skillId));
@@ -5142,6 +5405,7 @@
     }
 
     function renderSkillTree() {
+      refreshVictoryReveal();
       const totals = getPendingTotals();
       document.getElementById('tree-points-display').textContent = totals.victorySpent > 0
         ? `${totals.availVictory} (-${totals.victorySpent})`
@@ -5367,9 +5631,12 @@
           gameState.gamblerRemoved = pickGamblerRemovals(enc.ante, Math.floor(Math.random() * GAMBLER_PAIRS.length));
         }
         if (enc.gimmick.disableSkill) {
+          // Si può rubare qualsiasi abilità attivabile/reattiva che il giocatore possiede,
+          // così il boss riesce quasi sempre a togliere qualcosa e a dirci COSA.
           const candidates = [
             'slingshotOverdrive', 'rampMastery', 'tunnelEcho', 'bumperPower',
-            'flipperFrenzy', 'chainSpark', 'dragonBreath', 'cosmicOrbit'
+            'flipperFrenzy', 'chainSpark', 'dragonBreath', 'cosmicOrbit',
+            'giantGreenBall', 'greenMultiball', 'multiballEcho', 'pelletSynergy', 'goldenMultiplier'
           ].filter((id) => (gameState.skills[id] || 0) > 0);
           if (candidates.length > 0) {
             gameState.disabledSkillId = candidates[Math.floor(Math.random() * candidates.length)];
@@ -5381,7 +5648,10 @@
           gameState.gimmickBallStolen = gameState.ballsRemaining < ballsBefore;
         }
         const gimmickText = describeGimmick(enc.gimmick);
-        setTimeout(() => showBanner(`${tr(enc.gimmick.name)}: ${gimmickText}`), 650);
+        // Le rimozioni (abilità disattivata / oggetti rubati / pallina rubata)
+        // restano più a lungo a schermo per essere lette con calma.
+        const isRemoval = ['TALENT_THIEF', 'GAMBLER', 'BALL_THIEF'].includes(enc.gimmick.id);
+        setTimeout(() => showBanner(`${tr(enc.gimmick.name)}: ${gimmickText}`, isRemoval ? 3400 : 1900), 650);
       }
 
       if (enc.isFinalBoss) {
@@ -5617,6 +5887,10 @@
 
     function startNewRun() {
       requestAutoFullscreen();
+      hideBossTaunt();
+      hideBossMockScene();
+      bossBadgeTalkActive = false;
+      clearTimeout(bossBadgeTalkTimer);
       const pbBeforeRun = loadPersonalBestData();
       const isNewUserWithoutBestScore = pbBeforeRun.bestScore <= 0;
 
@@ -5742,6 +6016,11 @@
       gameState.ballsRemaining = Math.max(0, gameState.ballsRemaining - 1);
       updateHUD();
 
+      // Il boss sogghigna se hai fatto un punteggio misero rispetto all'obiettivo
+      if (gameState.ballsRemaining > 0) {
+        bossMockBadDrain(totalScore, enc.target);
+      }
+
       setTimeout(() => {
         if (gameState.phase !== 'PLAYING') return;
         gameState.ballDraining = false;
@@ -5775,6 +6054,7 @@
       const totalScore = getLiveRoundTotal();
       const rec = recordRunEnd(totalScore, enc);
 
+      // Prepara la schermata di Game Over ma tienila nascosta: prima il boss ci deride
       document.getElementById('overlay-subtitle').textContent = 'PALLINE ESAURITE // SCONFITTA';
       document.getElementById('overlay-title').textContent = 'GAME OVER';
       document.getElementById('gameover-stats').classList.remove('hidden');
@@ -5787,28 +6067,46 @@
       }
 
       document.getElementById('stat-killer').textContent = `ANTE ${enc.anteRoman} · BOSS ${enc.roman}`;
-      document.getElementById('stat-score').textContent = totalScore.toLocaleString('it-IT');
+      document.getElementById('stat-score').textContent = fmtScore(totalScore);
       document.getElementById('stat-target').textContent = enc.target.toLocaleString('it-IT');
       document.getElementById('stat-spheres').textContent = gameState.spheresCollectedRun.toLocaleString('it-IT');
       document.getElementById('stat-economy').textContent = `$${gameState.money} · ${gameState.crowns} ◆`;
 
       document.getElementById('main-menu-view').classList.add('hidden');
       document.getElementById('gameover-view').classList.remove('hidden');
-      document.getElementById('modal-overlay').classList.remove('hidden');
 
-      // Pannello classifica globale: l'utente può pubblicare il proprio record.
-      if (window.PinballLeaderboard) {
-        window.PinballLeaderboard.mount(document.getElementById('lb-panel-gameover'), {
-          score: totalScore,
-          ante: enc.ante,
-          difficulty: gameState.difficulty,
-          spheres: gameState.spheresCollectedRun,
-          money: gameState.money,
-          crowns: gameState.crowns
-        });
-      }
+      // 1) Zoom verso il boss: appare la faccia pixel art che ride e parla
+      const taunt = BOSS_TAUNTS[Math.floor(Math.random() * BOSS_TAUNTS.length)];
+      const faceFrame = showBossMockScene();
+      audio.playBossLaugh();
+      setTimeout(() => {
+        if (gameState.phase !== 'GAMEOVER') return;
+        // Voce gorgogliante del boss mentre la vignetta appare accanto alla faccia
+        audio.playBossGibberish(1.15);
+        showBossTaunt(taunt.it, taunt.en, { big: true, duration: 3000, anchorEl: faceFrame });
+      }, 650);
 
-      refreshI18n(true);
+      // 2) Solo DOPO che il boss ci ha deriso mostriamo la schermata di Game Over
+      setTimeout(() => {
+        if (gameState.phase !== 'GAMEOVER') return;
+        hideBossTaunt();
+        hideBossMockScene();
+        document.getElementById('modal-overlay').classList.remove('hidden');
+
+        // Pannello classifica globale: l'utente può pubblicare il proprio record.
+        if (window.PinballLeaderboard) {
+          window.PinballLeaderboard.mount(document.getElementById('lb-panel-gameover'), {
+            score: totalScore,
+            ante: enc.ante,
+            difficulty: gameState.difficulty,
+            spheres: gameState.spheresCollectedRun,
+            money: gameState.money,
+            crowns: gameState.crowns
+          });
+        }
+
+        refreshI18n(true);
+      }, 4200);
     }
 
     /**
@@ -5817,7 +6115,7 @@
      * =========================================================================
      */
     let bannerTimeout = null;
-    function showBanner(text) {
+    function showBanner(text, durationMs = 1900) {
       const banner = document.getElementById('table-banner');
       const bannerText = document.getElementById('banner-text');
       if (!banner || !bannerText) return;
@@ -5827,7 +6125,233 @@
       clearTimeout(bannerTimeout);
       bannerTimeout = setTimeout(() => {
         banner.classList.add('hidden');
-      }, 1900);
+      }, durationMs);
+    }
+
+    // =====================================================================
+    // VIGNETTA FUMETTO DEL BOSS: risate e battute in stile comics
+    // =====================================================================
+    const BOSS_TAUNTS = [
+      { it: 'NON OGGI!', en: 'NOT TODAY!' },
+      { it: 'MAGARI LA PROSSIMA VOLTA!', en: 'MAYBE NEXT TIME!' },
+      { it: 'HAHAHAHA!', en: 'HAHAHAHA!' }
+    ];
+
+    // Battute quando fai un tiro brutto IN PARTITA: variano ogni volta
+    const BOSS_DRAIN_MOCKS = [
+      { it: 'CHE PATETICO!', en: 'SO PATHETIC!' },
+      { it: 'HAHAHA!', en: 'HAHAHA!' },
+      { it: 'È TUTTO QUI?', en: 'IS THAT ALL?' },
+      { it: 'RIDICOLO!', en: 'RIDICULOUS!' },
+      { it: 'CHE SCHIFO!', en: 'WHAT A SHOT!' },
+      { it: 'NON OGGI!', en: 'NOT TODAY!' },
+      { it: 'RIPROVA!', en: 'TRY AGAIN!' },
+      { it: 'POCO IMPEGNO!', en: 'NO EFFORT!' },
+      { it: 'MAGARI LA PROSSIMA VOLTA!', en: 'MAYBE NEXT TIME!' }
+    ];
+    let lastDrainMockIdx = -1;
+
+    function pickDrainMock() {
+      const n = BOSS_DRAIN_MOCKS.length;
+      let idx = Math.floor(Math.random() * n);
+      // Evita di ripetere la stessa battuta due volte di fila
+      if (n > 1 && idx === lastDrainMockIdx) {
+        idx = (idx + 1 + Math.floor(Math.random() * (n - 1))) % n;
+      }
+      lastDrainMockIdx = idx;
+      return BOSS_DRAIN_MOCKS[idx];
+    }
+    let bossTauntHideTimer = null;
+    let bossTauntBurstBuilt = false;
+
+    function buildBossTauntBurst() {
+      const outer = document.getElementById('boss-taunt-burst-outer');
+      const inner = document.getElementById('boss-taunt-burst-inner');
+      if (!outer || !inner) return;
+      const spikes = 14;
+      const cx = 100;
+      const cy = 100;
+      const makePts = (rSpike, rValley) => {
+        const arr = [];
+        const total = spikes * 2;
+        for (let i = 0; i < total; i++) {
+          const ang = (Math.PI * 2 * i) / total - Math.PI / 2;
+          const r = (i % 2 === 0) ? rSpike : rValley;
+          arr.push(`${(cx + Math.cos(ang) * r).toFixed(1)},${(cy + Math.sin(ang) * r).toFixed(1)}`);
+        }
+        return arr.join(' ');
+      };
+      outer.setAttribute('points', makePts(98, 74));
+      inner.setAttribute('points', makePts(88, 66));
+      bossTauntBurstBuilt = true;
+    }
+
+    /**
+     * Mostra la vignetta a fumetto con una battuta del boss.
+     * opts.big ingrandisce il testo, opts.duration regola quanto resta a schermo.
+     */
+    function showBossTaunt(it, en, opts = {}) {
+      const layer = document.getElementById('boss-taunt-layer');
+      const bubble = document.getElementById('boss-taunt-bubble');
+      const textEl = document.getElementById('boss-taunt-text');
+      if (!layer || !bubble || !textEl) return;
+      if (!bossTauntBurstBuilt) buildBossTauntBurst();
+
+      textEl.textContent = (typeof tp === 'function') ? tp(it, en) : it;
+      bubble.classList.remove('boss-taunt-small', 'boss-taunt-big');
+      bubble.classList.add(opts.big ? 'boss-taunt-big' : 'boss-taunt-small');
+
+      // Misura e posiziona la vignetta VICINO al boss (badge/scheda boss o faccia zoomata)
+      bubble.style.left = '0px';
+      bubble.style.top = '0px';
+      layer.classList.remove('hidden');
+      const bw = bubble.offsetWidth;
+      const bh = bubble.offsetHeight;
+      const anchor = opts.anchorEl || document.getElementById('boss-card') || document.getElementById('boss-badge');
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const margin = 10;
+      if (anchor) {
+        const r = anchor.getBoundingClientRect();
+        const gap = opts.anchorEl ? 16 : 8;
+        let left;
+        let top;
+        if (r.right + gap + bw <= vw - margin) {
+          // a destra del boss
+          left = r.right + gap;
+          top = r.top + r.height / 2 - bh / 2;
+        } else {
+          // sotto il boss, ancorata orizzontalmente
+          left = r.left + r.width / 2 - bw / 2;
+          top = r.bottom + gap;
+        }
+        left = Math.max(margin, Math.min(left, vw - bw - margin));
+        top = Math.max(margin, Math.min(top, vh - bh - margin));
+        bubble.style.left = `${Math.round(left)}px`;
+        bubble.style.top = `${Math.round(top)}px`;
+      }
+
+      bubble.classList.remove('boss-taunt-pop');
+      void bubble.offsetWidth;
+      bubble.classList.add('boss-taunt-pop');
+
+      clearTimeout(bossTauntHideTimer);
+      bossTauntHideTimer = setTimeout(() => {
+        layer.classList.add('hidden');
+        bubble.classList.remove('boss-taunt-pop');
+      }, opts.duration || 2200);
+    }
+
+    function hideBossTaunt() {
+      const layer = document.getElementById('boss-taunt-layer');
+      const bubble = document.getElementById('boss-taunt-bubble');
+      clearTimeout(bossTauntHideTimer);
+      if (layer) layer.classList.add('hidden');
+      if (bubble) bubble.classList.remove('boss-taunt-pop');
+    }
+
+    // === Scena zoomata sul boss: faccia pixel art che ride e parla (tutti i boss) ===
+    let bossTauntSceneRAF = null;
+    let bossTauntSceneActive = false;
+
+    function startBossTauntFaceLoop() {
+      const canvas = document.getElementById('boss-taunt-face');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      const shaker = document.getElementById('boss-taunt-face-shaker');
+      const enc = getCurrentEncounter();
+      const look = getBossSpriteLook(enc);
+      stopBossTauntFaceLoop();
+      bossTauntSceneActive = true;
+      const start = performance.now();
+      const loop = () => {
+        if (!bossTauntSceneActive) return;
+        const t = (performance.now() - start) / 1000;
+        let anim;
+        if (t < 1.25) {
+          // Risata: occhi chiusi + bocca spalancata; il ritratto trema col CSS
+          anim = { eyesClosed: true, mouth: 3 };
+          if (shaker) { shaker.classList.add('boss-taunt-laugh'); shaker.classList.remove('boss-taunt-talk'); }
+        } else {
+          // Parlata: occhi aperti, bocca che si apre/chiude a ritmo
+          anim = { eyesClosed: false, mouth: (Math.floor(t * 6) % 2 === 0) ? 1 : 0 };
+          if (shaker) { shaker.classList.remove('boss-taunt-laugh'); shaker.classList.add('boss-taunt-talk'); }
+        }
+        try { renderBossSprite(ctx, look, false, t, anim); } catch (e) {}
+        bossTauntSceneRAF = requestAnimationFrame(loop);
+      };
+      loop();
+    }
+
+    function stopBossTauntFaceLoop() {
+      bossTauntSceneActive = false;
+      if (bossTauntSceneRAF) {
+        cancelAnimationFrame(bossTauntSceneRAF);
+        bossTauntSceneRAF = null;
+      }
+      const shaker = document.getElementById('boss-taunt-face-shaker');
+      if (shaker) shaker.classList.remove('boss-taunt-laugh', 'boss-taunt-talk');
+    }
+
+    // Mostra la scena zoomata e avvia l'animazione del volto. Ritorna il frame (ancora della vignetta).
+    function showBossMockScene() {
+      const scene = document.getElementById('boss-taunt-scene');
+      const frame = document.getElementById('boss-taunt-face-frame');
+      if (!scene) return null;
+      scene.classList.remove('hidden');
+      scene.classList.remove('boss-taunt-scene-show');
+      if (frame) {
+        frame.classList.remove('boss-taunt-zoom');
+        void frame.offsetWidth;
+        frame.classList.add('boss-taunt-zoom');
+      }
+      void scene.offsetWidth;
+      scene.classList.add('boss-taunt-scene-show');
+      startBossTauntFaceLoop();
+      return frame;
+    }
+
+    function hideBossMockScene() {
+      stopBossTauntFaceLoop();
+      const scene = document.getElementById('boss-taunt-scene');
+      if (scene) {
+        scene.classList.add('hidden');
+        scene.classList.remove('boss-taunt-scene-show');
+      }
+    }
+
+    /**
+     * Il boss parla nel piccolo box dell'HUD: mostra il volto e fa muovere
+     * la bocca per la durata indicata, poi torna al numero romano.
+     */
+    function showBossBadgeTalk(durationMs) {
+      bossBadgeTalkActive = true;
+      if (!bossSpriteState.time) bossSpriteState.time = performance.now() / 1000;
+      updateHUD();
+      clearTimeout(bossBadgeTalkTimer);
+      bossBadgeTalkTimer = setTimeout(() => {
+        bossBadgeTalkActive = false;
+        updateHUD();
+      }, durationMs);
+    }
+
+    /**
+     * Il boss deride un tiro scarso: ride se il punteggio è molto sotto
+     * l'obiettivo, in proporzione (più sei lontano, più è cattivo).
+     */
+    function bossMockBadDrain(score, target) {
+      if (!target || target <= 0) return;
+      const ratio = score / target;
+      if (ratio >= 0.30) return;
+      audio.playBossLaugh();
+      // Si vede il boss che parla anche nel box piccolo
+      showBossBadgeTalk(1950);
+      setTimeout(() => { try { audio.playBossGibberish(0.6); } catch (e) {} }, 220);
+      // Battuta a caso (non sempre la stessa)
+      const mock = pickDrainMock();
+      const duration = mock.it.length > 12 ? 2100 : 1800;
+      showBossTaunt(mock.it, mock.en, { duration });
     }
 
     function spawnParticles(x, y, color, count = 10) {
@@ -8554,6 +9078,19 @@
       audio.playMechanicalClick(0.9);
       closeCollection();
     });
+
+    const btnToggleMenuLb = document.getElementById('btn-toggle-menu-leaderboard');
+    if (btnToggleMenuLb) {
+      btnToggleMenuLb.addEventListener('click', () => {
+        audio.playMechanicalClick(0.95);
+        const collapse = document.getElementById('menu-leaderboard-collapse');
+        const caret = document.getElementById('menu-leaderboard-caret');
+        if (!collapse) return;
+        const wasHidden = collapse.classList.contains('hidden');
+        collapse.classList.toggle('hidden', !wasHidden);
+        if (caret) caret.style.transform = wasHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+      });
+    }
 
     document.getElementById('btn-resume-game').addEventListener('click', () => {
       if (gameState.phase === 'PAUSED') {

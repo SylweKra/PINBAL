@@ -159,7 +159,7 @@
     ctx = ctx || {};
     options = options || {};
     const readOnly = !!options.readOnly;
-    const score = Math.max(0, Math.floor(Number(ctx.score) || 0));
+    const score = Math.max(0, Math.ceil(Number(ctx.score) || 0));
 
     container.classList.remove('hidden');
     container.innerHTML = '';

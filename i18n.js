@@ -12,12 +12,12 @@
     'Obiettivi standard (100%) · 8 Ante · L\'esperienza Roguelike classica.': 'Standard targets (100%) · 8 Antes · Classic roguelike experience.',
     'Solo Boss Finali con Maledizioni · 5 Ante · +1 Pallina Iniziale extra!': 'Final bosses only with curses · 5 Antes · +1 starting ball!',
     'VOLUMI': 'VOLUME', 'ESCI': 'EXIT', 'PERSONAL BEST // MIGLIOR RUN': 'PERSONAL BEST // TOP RUN',
-    'NESSUNA RUN': 'NO RUN', 'PUNTEGGIO MAX': 'BEST SCORE', 'SFERE PRESE': 'SPHERES TAKEN', 'SOLDI TOTALI': 'TOTAL CASH',
+    'NESSUNA RUN': 'NO RUN YET', 'PUNTEGGIO MAX': 'BEST SCORE', 'SFERE PRESE': 'SPHERES TAKEN', 'SOLDI TOTALI': 'TOTAL CASH',
     'SIGILLI': 'SEALS', 'Storico recente: nessuna partita completata.': 'Recent history: no completed runs.',
 
     'OBIETTIVO:': 'TARGET:', 'PREMIO: +{0} PT VITTORIA': 'REWARD: +{0} VICTORY PTS',
     'PREMIO: +{0} PT & 1 SIGILLO ◆': 'REWARD: +{0} PTS & 1 SEAL ◆',
-    'PALLINE': 'BALLS', 'SOLDI': 'CASH', 'ANTE': 'ANTE', 'BOSS': 'BOSS', 'ABILITÀ': 'SKILLS',
+    'PALLINE': 'BALLS', 'PALLE': 'BALLS', 'TOTALE': 'TOTAL', 'SOLDI': 'CASH', 'ANTE': 'ANTE', 'BOSS': 'BOSS', 'ABILITÀ': 'SKILLS',
     'Punteggio': 'Score', 'PUNTI': 'POINTS', 'MOLT': 'MULT', 'BASE': 'BASE',
     'MINIBOSS I': 'MINIBOSS I', 'MEDIUM BOSS II': 'MEDIUM BOSS II', 'BOSS FINALE III': 'FINAL BOSS III',
     'FINALE': 'FINAL', 'ANTE {0}': 'ANTE {0}', 'SALTA BOSS ($20)': 'SKIP BOSS ($20)',
@@ -25,7 +25,7 @@
 
     'REGOLAZIONE SUONI & SCHERMO': 'SOUND & SCREEN SETTINGS', 'IMPOSTAZIONI AUDIO': 'AUDIO SETTINGS',
     'VOLUME GENERALE': 'MASTER VOLUME', 'VOLUME MUSICA': 'MUSIC VOLUME', 'VOLUME EFFETTI': 'SFX VOLUME',
-    'SCHERMO INTERO': 'FULLSCREEN', 'Attiva/disattiva fullscreen automatico': 'Toggle automatic fullscreen',
+    'SCHERMO INTERO': 'FULLSCREEN', 'Attiva/disattiva fullscreen automatico': 'Enable/disable automatic fullscreen',
     'SALVA E CHIUDI': 'SAVE AND CLOSE', 'LINGUA': 'LANGUAGE', 'Italiano / English': 'Italian / English',
 
     'ALBERO ABILITÀ': 'SKILL TREE', 'COSTELLAZIONE ABILITÀ': 'SKILL CONSTELLATION',
@@ -52,7 +52,7 @@
     'LA BESTIA D\'OTTONE': 'THE BRASS BEAST', 'IL SILENZIATORE': 'THE SILENCER', 'IL RE DELLO SCANTINATO': 'THE BASEMENT KING',
 
     'SFERE PAC-MAN DENSE': 'DENSE PAC-MAN SPHERES', 'ZECCA ARRUGGINITA': 'RUSTED MINT', 'PIOGGIA DI SFERE': 'SPHERE DOWNPOUR',
-    'VENΑ AUREA': 'GOLDEN VEIN', 'VENA AUREA': 'GOLDEN VEIN', 'FUNGHI MOLTIPLICATORI': 'MULTIPLIER BUMPERS',
+    'VENA AUREA': 'GOLDEN VEIN', 'FUNGHI MOLTIPLICATORI': 'MULTIPLIER BUMPERS',
     'NUCLEO INCANDESCENTE': 'INCANDESCENT CORE', 'FIONDE AD ALTA TENSIONE': 'HIGH-TENSION SLINGSHOTS',
     'PALLINE INIZIALI': 'STARTING BALLS', 'SINERGIA SFERE': 'SPHERE SYNERGY', 'CALAMITA AUREA': 'GOLDEN MAGNET',
     'RENDITA DEL TAVOLO': 'TABLE INTEREST', 'MAESTRIA DELLA RAMPA': 'RAMP MASTERY', 'ECO DEL TUNNEL': 'TUNNEL ECHO',
@@ -73,6 +73,8 @@
     'SALTA IL BOSS': 'SKIP BOSS', 'PARTITA RIPRESA': 'RUN RESUMED', 'RIPRISTINATO ALL\'ULTIMO TIRO': 'RESTORED TO LAST SHOT',
     'MODALITÀ INFINITA ATTIVA!': 'ENDLESS MODE ACTIVE!', 'MULTIPALLA VERDE!': 'GREEN MULTIBALL!',
     'VELOCITÀ POTENZIATA!': 'SPEED BOOST!', 'NUCLEO MAGNETICO!': 'MAGNET CORE!', 'SOVRACCARICO +MOLT!': 'MULT SURGE!', 'PALLA FORTUNATA! 2X': 'LUCKY BALL! 2X',
+    'VELOCITÀ POTENZIATA': 'SPEED BOOST', 'PALLA FORTUNATA': 'LUCKY BALL', 'NUCLEO MAGNETICO': 'MAGNET CORE', 'SOVRACCARICO MOLT': 'MULT SURGE',
+    'PALLINA LANCIATA!': 'BALL LAUNCHED!',
 
     'MALUS BOSS FINALE III': 'FINAL BOSS III MALUS', 'MODIFICATORE DEL BOSS': 'BOSS MODIFIER', 'HO CAPITO': 'GOT IT',
     'AFFRONTA IL BOSS FINALE': 'FACE THE FINAL BOSS', 'PUNTEGGIO DA BATTERE': 'SCORE TO BEAT', 'MALUS ATTIVO:': 'ACTIVE MALUS:',
@@ -96,6 +98,8 @@
     ' e ': ' and ', '2 funghi': '2 bumpers', 'le rampe': 'the ramps', 'il tunnel': 'the tunnel', 'le fionde': 'the slingshots',
     'Ha rubato dal tavolo: {0}.': 'Stole from the table: {0}.',
     'Abilità disattivata per questo scontro: {0}.': 'Skill disabled for this fight: {0}.',
+    '{0}: {1} DISATTIVATA': '{0}: {1} DISABLED',
+    '{0}: RUBATO {1}': '{0}: STOLE {1}',
     'Non hai abilità attive da rubare: il boss non riesce a indebolirti.': 'No active skills to steal: the boss cannot weaken you.',
     'Non hai palline da rubare: nessun effetto.': 'You have no balls to steal: no effect.',
 
@@ -151,8 +155,8 @@
     'CONCLUDI PARTITA E TORNA AL MENU': 'END RUN AND RETURN TO MENU',
 
     // === Selettore difficoltà ===
-    'TUTTE SBLOCCATE': 'ALL UNLOCKED', 'FINISCI MEDIA PER DIFFICILE': 'FINISH MEDIUM FOR HARD',
-    'FINISCI FACILE PER MEDIA': 'FINISH EASY FOR MEDIUM',
+    'TUTTE SBLOCCATE': 'ALL UNLOCKED', 'FINISCI MEDIA PER DIFFICILE': 'CLEAR MEDIUM TO UNLOCK HARD',
+    'FINISCI FACILE PER MEDIA': 'CLEAR EASY TO UNLOCK MEDIUM',
     'Obiettivi dimezzati (50%) · 8 Ante · Ideale per la prima vittoria.': 'Halved targets (50%) · 8 Antes · Ideal for a first win.',
 
     // === Tutorial guidato ===
@@ -174,7 +178,7 @@
     // === Admin (menu segreto) ===
     'MODALITÀ ADMIN': 'ADMIN MODE', 'CHIUDI': 'CLOSE', 'SALTA AL BOSS': 'JUMP TO BOSS',
     'VAI': 'GO', 'SALTA AL FINALE': 'JUMP TO FINAL', 'BOSS CORRENTE': 'CURRENT BOSS',
-    'NOME': 'NAME', 'APPLICA': 'APPLY', 'RIMUOVI OBIETTIVO FORZATO': 'REMOVE FORCED TARGET',
+    'NOME': 'NAME', 'OBIETTIVO': 'TARGET', 'APPLICA': 'APPLY', 'RIMUOVI OBIETTIVO FORZATO': 'REMOVE FORCED TARGET',
     'RISORSE': 'RESOURCES', 'RECORD': 'RECORDS', 'AZZERA HIGHSCORE': 'RESET HIGHSCORE',
     'RESET TOTALE PROGRESSI': 'RESET ALL PROGRESS', 'SBLOCCA TUTTE': 'UNLOCK ALL', 'AZZERA': 'RESET',
 
