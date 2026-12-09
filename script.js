@@ -2384,7 +2384,7 @@
     };
 
     const ENCOUNTER_NAMES = {
-      1: ['IL SENTINELLA', 'LA GABBIA DI FERRO', 'IL BOIA DELLA SALA'],
+      1: ['LADRO DI ANIME', 'LA GABBIA DI FERRO', 'IL BOIA DELLA SALA'],
       2: ['IL CONTABILE CIECO', 'LA FORNACE RUGGINE', 'IL MAESTRO DELLE CATENE'],
       3: ['L\'ESATTORE D\'OSSA', 'IL PENDOLO NERO', 'IL CROUPIER DANNATO'],
       4: ['LA BESTIA D\'OTTONE', 'IL SILENZIATORE', 'IL RE DELLO SCANTINATO']
@@ -2622,7 +2622,7 @@
 
     // Un volto diverso per ciascuno dei 12 boss: [pool dell'Ante][livello I-II-III]
     const BOSS_SPRITE_TABLE = [
-      ['alien', 'hornedCage', 'executioner'],
+      ['soulThief', 'hornedCage', 'executioner'],
       ['accountant', 'furnace', 'chainMaster'],
       ['boneCollector', 'pendulum', 'croupier'],
       ['brassBeast', 'silencer', 'basementKing']
@@ -2630,6 +2630,7 @@
 
     const BOSS_SPRITE_LOOKS = {
       alien: { shape: 'alien', browY: 2, mouth: 'small' },
+      soulThief: { shape: 'skull', browY: 4, mouth: 'fangs', hood: true, patch: true },
       glutton: { shape: 'glutton', browY: 2, mouth: 'burger' },
       hornedCage: { shape: 'skull', browY: 4, mouth: 'fangs', horns: true },
       executioner: { shape: 'skull', browY: 4, mouth: 'teeth', hood: true },
