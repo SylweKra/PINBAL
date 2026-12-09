@@ -6016,8 +6016,8 @@
       gameState.ballsRemaining = Math.max(0, gameState.ballsRemaining - 1);
       updateHUD();
 
-      // Il boss sogghigna se hai fatto un punteggio misero rispetto all'obiettivo
-      if (gameState.ballsRemaining > 0) {
+      // La derisione in partita è un'esclusiva del BOSS 3 (finale)
+      if (gameState.ballsRemaining > 0 && enc.isFinalBoss) {
         bossMockBadDrain(totalScore, enc.target);
       }
 
@@ -6075,20 +6075,7 @@
       document.getElementById('main-menu-view').classList.add('hidden');
       document.getElementById('gameover-view').classList.remove('hidden');
 
-      // 1) Zoom verso il boss: appare la faccia pixel art che ride e parla
-      const taunt = BOSS_TAUNTS[Math.floor(Math.random() * BOSS_TAUNTS.length)];
-      const faceFrame = showBossMockScene();
-      audio.playBossLaugh();
-      setTimeout(() => {
-        if (gameState.phase !== 'GAMEOVER') return;
-        // Voce gorgogliante del boss mentre la vignetta appare accanto alla faccia
-        audio.playBossGibberish(1.15);
-        showBossTaunt(taunt.it, taunt.en, { big: true, duration: 3000, anchorEl: faceFrame });
-      }, 650);
-
-      // 2) Solo DOPO che il boss ci ha deriso mostriamo la schermata di Game Over
-      setTimeout(() => {
-        if (gameState.phase !== 'GAMEOVER') return;
+      const showGameoverScreen = () => {
         hideBossTaunt();
         hideBossMockScene();
         document.getElementById('modal-overlay').classList.remove('hidden');
@@ -6106,7 +6093,26 @@
         }
 
         refreshI18n(true);
-      }, 4200);
+      };
+
+      if (enc.isFinalBoss) {
+        // BOSS 3: zoom sul volto che ride/parla + battuta, poi il Game Over
+        const taunt = BOSS_TAUNTS[Math.floor(Math.random() * BOSS_TAUNTS.length)];
+        const faceFrame = showBossMockScene();
+        audio.playBossLaugh();
+        setTimeout(() => {
+          if (gameState.phase !== 'GAMEOVER') return;
+          audio.playBossGibberish(1.15);
+          showBossTaunt(taunt.it, taunt.en, { big: true, duration: 3000, anchorEl: faceFrame });
+        }, 650);
+        setTimeout(() => {
+          if (gameState.phase !== 'GAMEOVER') return;
+          showGameoverScreen();
+        }, 4200);
+      } else {
+        // BOSS 1 e 2: nessuna derisione, Game Over immediato
+        showGameoverScreen();
+      }
     }
 
     /**
