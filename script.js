@@ -2384,7 +2384,7 @@
     };
 
     const ENCOUNTER_NAMES = {
-      1: ['LADRO DI ANIME', 'LA GABBIA DI FERRO', 'IL BOIA DELLA SALA'],
+      1: ['IL SENTINELLA', 'LA GABBIA DI FERRO', 'IL BOIA DELLA SALA'],
       2: ['IL CONTABILE CIECO', 'LA FORNACE RUGGINE', 'IL MAESTRO DELLE CATENE'],
       3: ['L\'ESATTORE D\'OSSA', 'IL PENDOLO NERO', 'IL CROUPIER DANNATO'],
       4: ['LA BESTIA D\'OTTONE', 'IL SILENZIATORE', 'IL RE DELLO SCANTINATO']
@@ -2622,7 +2622,7 @@
 
     // Un volto diverso per ciascuno dei 12 boss: [pool dell'Ante][livello I-II-III]
     const BOSS_SPRITE_TABLE = [
-      ['soulThief', 'hornedCage', 'executioner'],
+      ['alien', 'hornedCage', 'executioner'],
       ['accountant', 'furnace', 'chainMaster'],
       ['boneCollector', 'pendulum', 'croupier'],
       ['brassBeast', 'silencer', 'basementKing']
@@ -2630,7 +2630,6 @@
 
     const BOSS_SPRITE_LOOKS = {
       alien: { shape: 'alien', browY: 2, mouth: 'small' },
-      soulThief: { shape: 'skull', browY: 4, mouth: 'fangs', hood: true, patch: true },
       glutton: { shape: 'glutton', browY: 2, mouth: 'burger' },
       hornedCage: { shape: 'skull', browY: 4, mouth: 'fangs', horns: true },
       executioner: { shape: 'skull', browY: 4, mouth: 'teeth', hood: true },
@@ -3069,6 +3068,11 @@
       // così nome e malus mostrati nella scheda coincidono sempre.
       if (gimmick && gimmick.bossName) {
         name = gimmick.bossName;
+      }
+      // Difesa: un boss base NON può chiamarsi "E.T." se la gimmick del tavolo
+      // capovolto non è attiva. Un nome così è un dato corrotto -> "LADRO DI ANIME".
+      if (name === 'E.T.' && (!gimmick || gimmick.id !== 'ET_INVERTED')) {
+        name = 'LADRO DI ANIME';
       }
 
       const roundStep = rawTarget >= 20000 ? 1000 : 100;
@@ -8629,19 +8633,40 @@
        ===================================================================== */
     const ADMIN_NAMES_KEY = 'pinball_admin_names_v1';
 
+    // Nomi riservati ai personaggi-gimmick (E.T., Il Ciccione): NON possono mai
+    // diventare nomi "base" di un boss, altrimenti comparirebbe un falso E.T.
+    function getReservedBossNames() {
+      const set = new Set();
+      (typeof BOSS_GIMMICKS !== 'undefined' ? BOSS_GIMMICKS : []).forEach((g) => {
+        if (g && g.bossName) set.add(String(g.bossName).trim());
+      });
+      return set;
+    }
+
     function loadAdminBossNames() {
       try {
         const raw = localStorage.getItem(ADMIN_NAMES_KEY);
         if (!raw) return;
+        const reserved = getReservedBossNames();
         const data = JSON.parse(raw);
+        let healed = false;
         Object.keys(data).forEach((key) => {
           if (!Array.isArray(data[key]) || !ENCOUNTER_NAMES[key]) return;
           data[key].forEach((n, i) => {
             if (typeof n === 'string' && n.trim() && i < ENCOUNTER_NAMES[key].length) {
+              // Nomi corrotti: un boss base non può chiamarsi come un personaggio-gimmick.
+              // Il falso "E.T." diventa il boss distinto "LADRO DI ANIME"; gli altri tornano al default.
+              if (reserved.has(n.trim())) {
+                healed = true;
+                if (n.trim() === 'E.T.') ENCOUNTER_NAMES[key][i] = 'LADRO DI ANIME';
+                return;
+              }
               ENCOUNTER_NAMES[key][i] = n;
             }
           });
         });
+        // Ripulisce anche il salvataggio, così il nome-gimmick non riappare più
+        if (healed) saveAdminBossNames();
       } catch (e) {}
     }
 
@@ -8709,9 +8734,11 @@
 
     function openAdminPanel() {
       const enc = getCurrentEncounter();
+      const poolKey = ((enc.ante - 1) % 4) + 1;
+      const baseBossName = (ENCOUNTER_NAMES[poolKey] && ENCOUNTER_NAMES[poolKey][enc.manche - 1]) || enc.name;
       document.getElementById('admin-ante').value = String(gameState.ante);
       document.getElementById('admin-manche').value = String(enc.manche);
-      document.getElementById('admin-boss-name').value = enc.name;
+      document.getElementById('admin-boss-name').value = baseBossName;
       document.getElementById('admin-target').value = String(enc.target);
       refreshAdminSkillList();
       document.getElementById('modal-admin').classList.remove('hidden');
@@ -8773,9 +8800,14 @@
       const enc = getCurrentEncounter();
       const val = document.getElementById('admin-boss-name').value.trim();
       if (!val) return;
+      if (getReservedBossNames().has(val)) {
+        showBanner(tr('NOME RISERVATO A UN PERSONAGGIO'));
+        return;
+      }
       const poolKey = ((enc.ante - 1) % 4) + 1;
       if (ENCOUNTER_NAMES[poolKey]) ENCOUNTER_NAMES[poolKey][enc.manche - 1] = val;
       saveAdminBossNames();
+      document.getElementById('admin-boss-name').value = val;
       document.getElementById('boss-name').textContent = val;
       showBanner(`NOME BOSS: ${val}`);
       saveRunToStorage();
