@@ -1293,7 +1293,12 @@
       }
     };
 
-    const OVERHEAT_MULT_THRESHOLD = 50;
+    const OVERHEAT_MULT_THRESHOLD = 100; // soglia base di fusione (senza abilità)
+    function getOverheatThreshold() {
+      const lvl = gameState.skills.overheatCore || 0;
+      // Abilità NUCLEO INCANDESCENTE: 1° livello fonde a 50x, 2° livello a 100x
+      return lvl === 1 ? 50 : 100;
+    }
 
     /**
      * Colpo perfetto sulle fionde: si attiva premendo SPAZIO poco prima dell'impatto.
@@ -1800,19 +1805,20 @@
       overheatCore: {
         id: 'overheatCore',
         title: 'NUCLEO INCANDESCENTE',
-        maxLevel: 3,
+        maxLevel: 2,
         currency: 'victory',
-        costs: [4, 6, 8],
+        costs: [4, 6],
         accent: '#e0a24b',
         glow: 'rgba(224, 162, 75, 0.5)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><circle cx="8" cy="8" r="5.5" fill="#7c2d12" stroke="#f3b562" stroke-width="1.4"/><circle cx="8" cy="8" r="2.4" fill="#fde68a"/><path d="M8 1 L9.4 5 M15 8 L11 9.4 M8 15 L6.6 11 M1 8 L5 6.6" stroke="#fbbf24" stroke-width="1.2"/></svg>`,
         desc: (lvl, isMax) => {
           const lv = isMax ? lvl : lvl + 1;
+          const threshold = lv === 1 ? 50 : 100;
           const radius = 120 + lv * 38;
           const pct = Math.round((radius / 158 - 1) * 100);
           const bonus = 2500 * lv;
           const radiusTxt = pct > 0 ? `<b>${tp('raggio +', 'radius +')}${pct}%</b>` : `<b>${tp('raggio base', 'base radius')}</b>`;
-          return tp(`La pallina si fonde a <b>50x Molt</b>: la detonazione ha ${radiusTxt}, raccoglie le sfere vicine e converte il 50x in <span class="text-[#38bdf8] font-bold">≈+${bonus.toLocaleString('it-IT')} Punti</span>.`, `The ball melts at <b>50x Mult</b>: the detonation has ${radiusTxt}, collects nearby spheres and converts the 50x into <span class="text-[#38bdf8] font-bold">≈+${bonus.toLocaleString('it-IT')} Points</span>.`);
+          return tp(`La pallina si fonde a <b>${threshold}x Molt</b>: la detonazione ha ${radiusTxt}, raccoglie le sfere vicine e converte il ${threshold}x in <span class="text-[#38bdf8] font-bold">≈+${bonus.toLocaleString('it-IT')} Punti</span>.`, `The ball melts at <b>${threshold}x Mult</b>: the detonation has ${radiusTxt}, collects nearby spheres and converts the ${threshold}x into <span class="text-[#38bdf8] font-bold">≈+${bonus.toLocaleString('it-IT')} Points</span>.`);
         }
       },
       slingshotOverdrive: {
@@ -2277,7 +2283,7 @@
         accent: '#8b8f96',
         glow: 'rgba(139, 143, 150, 0.5)',
         icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><circle cx="8" cy="8" r="5.5" fill="#3a3d42" stroke="#a9aeb6" stroke-width="1.4"/><path d="M4.5 10.5 L11.5 5.5" stroke="#d7dbe0" stroke-width="1.2"/><circle cx="6" cy="6.5" r="0.9" fill="#e7eaee"/></svg>`,
-        desc: () => tp(`La pallina distrugge i laser che tocca invece di essere eliminata.`, `The ball destroys the lasers it touches instead of being eliminated.`)
+        desc: () => tp(`La pallina ha il <b>70%</b> di probabilità di distruggere i laser che tocca invece di essere eliminata.`, `The ball has a <b>70%</b> chance to destroy the lasers it touches instead of being eliminated.`)
       },
       slingshotUnlock: {
         id: 'slingshotUnlock',
@@ -3651,7 +3657,7 @@
         : 0;
 
       const multHeat = gameState.mult > 1
-        ? Math.pow(Math.max(0, Math.min(1, (gameState.mult - 1) / (OVERHEAT_MULT_THRESHOLD - 1))), 1.3)
+        ? Math.pow(Math.max(0, Math.min(1, (gameState.mult - 1) / (getOverheatThreshold() - 1))), 1.3)
         : 0;
 
       return Math.max(0, Math.min(1, Math.max(goalHeat, multHeat)));
@@ -3770,18 +3776,19 @@
     }
 
     /**
-     * Gestione surriscaldamento: avviso a 35x e fusione a 50x Molt.
+     * Gestione surriscaldamento: avviso prima della soglia e fusione alla soglia.
      */
     function checkOverheatState() {
       if (ball.waitingOnPlunger || ball.inTunnel || ball.overheatBursting) return;
-      if (gameState.mult >= OVERHEAT_MULT_THRESHOLD) {
+      const thr = getOverheatThreshold();
+      if (gameState.mult >= thr) {
         triggerOverheatExplosion();
         return;
       }
-      if (gameState.mult >= OVERHEAT_MULT_THRESHOLD - 15 && !ball.heatWarned) {
+      if (gameState.mult >= thr - 15 && !ball.heatWarned) {
         ball.heatWarned = true;
         audio.playMechanicalClick(0.9);
-        showBanner('SURRISCALDAMENTO: a 50x Molt la pallina si fonde!');
+        showBanner(tr('SURRISCALDAMENTO: a {0}x Molt la pallina si fonde!', thr));
       }
     }
 
@@ -3817,7 +3824,7 @@
         }
       }
 
-      if (gameState.mult >= OVERHEAT_MULT_THRESHOLD && !ball.waitingOnPlunger && !ball.inTunnel) {
+      if (gameState.mult >= getOverheatThreshold() && !ball.waitingOnPlunger && !ball.inTunnel) {
         triggerOverheatExplosion();
       } else {
         checkOverheatState();
@@ -5067,6 +5074,17 @@
       saveRunToStorage();
     }
 
+    function markSkillRead(skillId, btn) {
+      if (!newlyDiscoveredSkills.has(skillId)) return;
+      newlyDiscoveredSkills.delete(skillId);
+      if (btn) {
+        const badge = btn.querySelector('[data-new-badge]');
+        if (badge) badge.remove();
+        btn.classList.remove('node-newly-discovered');
+        btn.classList.add('node-appear');
+      }
+    }
+
     function createSkillNodeElement(skillId, extraClasses = '') {
       const def = SKILL_DEFINITIONS[skillId];
       const confirmedLvl = gameState.skills[skillId] || 0;
@@ -5100,6 +5118,12 @@
       const animClass = isNew ? 'node-newly-discovered' : 'node-appear';
       btn.className = `${animClass} ${grayClass} relative w-16 h-16 sm:w-[72px] sm:h-[72px] border-2 ${borderClass} shadow-[3px_3px_0_#000] flex flex-col items-center justify-center transition-transform hover:scale-110 focus:outline-none ${extraClasses}`;
 
+      // Abilità non acquistabili: grigie e spente
+      if (isUnaffordableGray || isPartiallyUnaffordable) {
+        btn.style.filter = 'grayscale(1) brightness(0.7)';
+        btn.style.opacity = '0.5';
+      }
+
       if (pendingLvl > 0) {
         btn.style.borderColor = '#fde047';
         btn.style.boxShadow = '0 0 16px rgba(253, 224, 71, 0.72), 3px 3px 0 #000';
@@ -5113,7 +5137,7 @@
       const topBadgeHtml = pendingLvl > 0
         ? `<span class="absolute -top-2.5 px-1.5 py-0.5 bg-[#1f2912] border border-[#fde047] font-pixel text-[8px] text-[#fde047] tracking-wider leading-none">+${pendingLvl}</span>`
         : (isNew
-          ? `<span class="absolute -top-2.5 px-1.5 py-0.5 bg-[#2e1010] border border-[#f87171] font-pixel text-[8px] text-[#fde047] tracking-wider leading-none">NUOVO</span>`
+          ? `<span data-new-badge class="absolute -top-2.5 px-1.5 py-0.5 bg-[#2e1010] border border-[#f87171] font-pixel text-[8px] text-[#fde047] tracking-wider leading-none">NUOVO</span>`
           : '');
 
       const resetBadgeHtml = effLvl > 0
@@ -5130,9 +5154,13 @@
       `;
 
       btn.addEventListener('mouseenter', () => {
+        markSkillRead(skillId, btn);
         updateTreeTooltip(skillId);
       });
-      btn.addEventListener('focus', () => updateTreeTooltip(skillId));
+      btn.addEventListener('focus', () => {
+        markSkillRead(skillId, btn);
+        updateTreeTooltip(skillId);
+      });
       btn.addEventListener('click', (e) => {
         if (treeViewport.movedDuringGesture) {
           e.preventDefault();
@@ -5144,6 +5172,7 @@
           refundOrDeselectSkill(skillId);
           return;
         }
+        markSkillRead(skillId, btn);
         updateTreeTooltip(skillId);
         toggleSelectSkill(skillId);
       });
@@ -5784,7 +5813,7 @@
         },
         {
           title: '3. PUNTI X MOLTIPLICATORE',
-          body: 'Colpendo funghi, rampe e sfere accumuli PUNTI (blu) e aumenti il MOLTIPLICATORE (rosso). Quando la pallina cade nel drain, PUNTI × MOLT vengono incassati nel Punteggio Totale! Attenzione: a 50x Molt la pallina si surriscalda e si fonde — con l\'abilità NUCLEO INCANDESCENTE la fusione diventa una detonazione che regala punti.',
+          body: 'Colpendo funghi, rampe e sfere accumuli PUNTI (blu) e aumenti il MOLTIPLICATORE (rosso). Quando la pallina cade nel drain, PUNTI × MOLT vengono incassati nel Punteggio Totale! Attenzione: a 100x Molt la pallina si surriscalda e si fonde — con l\'abilità NUCLEO INCANDESCENTE la fusione diventa una detonazione che regala punti.',
           getTargetEl: () => document.getElementById(isMobile ? 'mobile-hud-bar' : 'formula-hud-row'),
           preferredSide: isMobile ? 'bottom' : 'right'
         },
@@ -6522,146 +6551,234 @@
 
       for (let idx = extraBalls.length - 1; idx >= 0; idx--) {
         const eb = extraBalls[idx];
-        eb.vy += gravity * dt;
-        eb.x += eb.vx * dt;
-        eb.y += eb.vy * dt;
 
-        const spd = Math.hypot(eb.vx, eb.vy);
-        if (spd > 960) {
-          eb.vx = (eb.vx / spd) * 960;
-          eb.vy = (eb.vy / spd) * 960;
+        // ---- Nel tunnel: trasporto sotterraneo come la pallina principale ----
+        if (eb.inTunnel) {
+          eb.tunnelTimer -= dt;
+          if (eb.tunnelTimer <= 0) {
+            eb.inTunnel = false;
+            eb.x = tunnel.outX;
+            eb.y = tunnel.outY;
+            eb.vx = 250;
+            eb.vy = 185;
+            audio.playTunnel();
+            spawnShockwave(tunnel.outX, tunnel.outY, '#2dd4bf', 40);
+            spawnParticles(tunnel.outX, tunnel.outY, '#2dd4bf', 12);
+            addChips(120, tunnel.outX + 12, tunnel.outY, '#2dd4bf');
+          }
+          if (eb.y > 636) extraBalls.splice(idx, 1);
+          continue;
         }
 
-        // Collisioni pareti (esclusa corsia lancio)
-        walls.forEach((w) => {
-          const cp = closestPointOnSegment(eb.x, eb.y, w.x1, w.y1, w.x2, w.y2);
-          const dx = eb.x - cp.x;
-          const dy = eb.y - cp.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < eb.radius && dist > 0.0001) {
-            const nx = dx / dist;
-            const ny = dy / dist;
-            eb.x = cp.x + nx * (eb.radius + 0.4);
-            eb.y = cp.y + ny * (eb.radius + 0.4);
-            const vn = eb.vx * nx + eb.vy * ny;
-            if (vn < 0) {
-              const restitution = typeof w.restitution === 'number' ? w.restitution : 0.72;
-              eb.vx -= (1 + restitution) * vn * nx;
-              eb.vy -= (1 + restitution) * vn * ny;
-            }
+        // ---- Sulla rampa: segue il percorso come la pallina principale ----
+        if (eb.onRamp) {
+          const activeRamp = typeof eb.onRamp === 'object' ? eb.onRamp : (ramps[0] || null);
+          if (!activeRamp) { eb.onRamp = false; continue; }
+          eb.rampProgress += dt * 2.35;
+          const rPts = activeRamp.path;
+          const totalSegs = rPts.length - 1;
+          const scaled = eb.rampProgress * totalSegs;
+          const pIdx = Math.floor(scaled);
+          const frac = scaled - pIdx;
+          if (pIdx >= totalSegs) {
+            eb.onRamp = false;
+            const last = rPts[rPts.length - 1];
+            eb.x = last.x;
+            eb.y = last.y;
+            eb.vx = activeRamp.exitVx;
+            eb.vy = activeRamp.exitVy;
+            spawnShockwave(eb.x, eb.y, '#f59e0b', 36);
+            spawnParticles(eb.x, eb.y, '#f59e0b', 12);
+            addChips(120, eb.x, eb.y, '#f59e0b');
+          } else {
+            const p0 = rPts[pIdx];
+            const p1 = rPts[pIdx + 1];
+            eb.x = p0.x + (p1.x - p0.x) * frac;
+            eb.y = p0.y + (p1.y - p0.y) * frac;
           }
-        });
+          continue;
+        }
 
-        // Collisione funghi
-        bumpers.forEach((b) => {
-          const dx = eb.x - b.x;
-          const dy = eb.y - b.y;
-          const dist = Math.hypot(dx, dy);
-          const minDist = eb.radius + b.radius;
-          if (dist < minDist && dist > 0.0001) {
-            const nx = dx / dist;
-            const ny = dy / dist;
-            eb.x = b.x + nx * (minDist + 1);
-            eb.y = b.y + ny * (minDist + 1);
-            eb.vx = nx * 510;
-            eb.vy = ny * 510;
-            if (b.hitTimer <= 0.02) {
-              b.hitTimer = 0.14;
-              audio.playBumper();
-              spawnParticles(eb.x, eb.y, '#4ade80', 9);
-              spawnShockwave(b.x, b.y, '#6f9c86', 26);
-              const cosmicBonus = tryTriggerSkill('cosmicOrbit') ? gameState.skills.cosmicOrbit * 180 : 0;
-              addChips(160 + cosmicBonus, b.x, b.y - 12, '#4ade80');
-              if (gameState.activeCurse?.id !== 'RUSTED_BUMPERS') {
-                addMultFraction(0.25 * (1 + (gameState.skills.bumperMult || 0)), b.x, b.y - 26, '#4ade80');
+        // ---- Fisica con sub-stepping: evita di trapassare muri e palette ----
+        const SUB_STEPS = 6;
+        const subDt = dt / SUB_STEPS;
+        let removed = false;
+
+        for (let step = 0; step < SUB_STEPS; step++) {
+          eb.vy += gravity * subDt;
+          eb.x += eb.vx * subDt;
+          eb.y += eb.vy * subDt;
+
+          const spd = Math.hypot(eb.vx, eb.vy);
+          if (spd > 960) {
+            eb.vx = (eb.vx / spd) * 960;
+            eb.vy = (eb.vy / spd) * 960;
+          }
+
+          // Muri
+          walls.forEach((w) => {
+            const cp = closestPointOnSegment(eb.x, eb.y, w.x1, w.y1, w.x2, w.y2);
+            const dx = eb.x - cp.x;
+            const dy = eb.y - cp.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < eb.radius && dist > 0.0001) {
+              const nx = dx / dist;
+              const ny = dy / dist;
+              eb.x = cp.x + nx * (eb.radius + 0.4);
+              eb.y = cp.y + ny * (eb.radius + 0.4);
+              const vn = eb.vx * nx + eb.vy * ny;
+              if (vn < 0) {
+                const restitution = typeof w.restitution === 'number' ? w.restitution : 0.72;
+                eb.vx -= (1 + restitution) * vn * nx;
+                eb.vy -= (1 + restitution) * vn * ny;
               }
             }
-          }
-        });
+          });
 
-        // Collisione palette
-        flippers.forEach((f) => {
-          const tipX = f.px + Math.cos(f.angle) * f.length;
-          const tipY = f.py + Math.sin(f.angle) * f.length;
-          const front = getFlipperFrontNormal(f.angle);
-          const cp = closestPointOnSegment(eb.x, eb.y, f.px, f.py, tipX, tipY);
-          const dx = eb.x - cp.x;
-          const dy = eb.y - cp.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < eb.radius + 6 && dist > 0.0001) {
-            const nx = dx / dist;
-            const ny = dy / dist;
-            const isFront = (dx * front.x + dy * front.y) >= 0;
-            eb.x = cp.x + nx * (eb.radius + 6.5);
-            eb.y = cp.y + ny * (eb.radius + 6.5);
-            const vn = eb.vx * nx + eb.vy * ny;
-            if (vn < 0) {
-              const bounce = isFront ? 1.55 : 0.85;
-              eb.vx -= bounce * vn * nx;
-              eb.vy -= bounce * vn * ny;
+          // Funghi
+          bumpers.forEach((b) => {
+            const dx = eb.x - b.x;
+            const dy = eb.y - b.y;
+            const dist = Math.hypot(dx, dy);
+            const minDist = eb.radius + b.radius;
+            if (dist < minDist && dist > 0.0001) {
+              const nx = dx / dist;
+              const ny = dy / dist;
+              eb.x = b.x + nx * (minDist + 1);
+              eb.y = b.y + ny * (minDist + 1);
+              eb.vx = nx * 510;
+              eb.vy = ny * 510;
+              if (b.hitTimer <= 0.02) {
+                b.hitTimer = 0.14;
+                audio.playBumper();
+                spawnParticles(eb.x, eb.y, '#4ade80', 9);
+                spawnShockwave(b.x, b.y, '#6f9c86', 26);
+                const cosmicBonus = tryTriggerSkill('cosmicOrbit') ? gameState.skills.cosmicOrbit * 180 : 0;
+                addChips(160 + cosmicBonus, b.x, b.y - 12, '#4ade80');
+                if (gameState.activeCurse?.id !== 'RUSTED_BUMPERS') {
+                  addMultFraction(0.25 * (1 + (gameState.skills.bumperMult || 0)), b.x, b.y - 26, '#4ade80');
+                }
+              }
             }
-            if (!isFront && eb.vy < 40) {
-              eb.vy = 40;
-            }
-            const isActiveHit = isFront && ((f.side === 'left' && f.angularVel < -1.5) || (f.side === 'right' && f.angularVel > 1.5));
-            if (isActiveHit) {
-              eb.vy = -Math.max(470, Math.abs(eb.vy) + 240);
-              eb.vx += (f.side === 'left' ? 85 : -85);
-            }
-          }
-        });
+          });
 
-        // Collisione fionde (le palle verdi rimbalzano come quella principale)
-        slingshots.forEach((s) => {
-          const cp = closestPointOnSegment(eb.x, eb.y, s.x1, s.y1, s.x2, s.y2);
-          const dx = eb.x - cp.x;
-          const dy = eb.y - cp.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < eb.radius + 3 && dist > 0.0001) {
-            const nx = dx / dist;
-            const ny = dy / dist;
-            eb.x = cp.x + nx * (eb.radius + 4);
-            eb.y = cp.y + ny * (eb.radius + 4);
-            eb.vx = nx * 430;
-            eb.vy = ny * 430 - 90;
-            if (s.hitTimer <= 0.02) {
-              s.hitTimer = 0.14;
-              audio.playBumper();
-              spawnParticles(cp.x, cp.y, '#8fbfa9', 8);
-              addChips(70, cp.x, cp.y - 10, '#a7d8c4');
+          // Palette
+          flippers.forEach((f) => {
+            const tipX = f.px + Math.cos(f.angle) * f.length;
+            const tipY = f.py + Math.sin(f.angle) * f.length;
+            const front = getFlipperFrontNormal(f.angle);
+            const cp = closestPointOnSegment(eb.x, eb.y, f.px, f.py, tipX, tipY);
+            const dx = eb.x - cp.x;
+            const dy = eb.y - cp.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < eb.radius + 6 && dist > 0.0001) {
+              const nx = dx / dist;
+              const ny = dy / dist;
+              const isFront = (dx * front.x + dy * front.y) >= 0;
+              eb.x = cp.x + nx * (eb.radius + 6.5);
+              eb.y = cp.y + ny * (eb.radius + 6.5);
+              const vn = eb.vx * nx + eb.vy * ny;
+              if (vn < 0) {
+                const bounce = isFront ? 1.55 : 0.85;
+                eb.vx -= bounce * vn * nx;
+                eb.vy -= bounce * vn * ny;
+              }
+              if (!isFront && eb.vy < 40) {
+                eb.vy = 40;
+              }
+              const isActiveHit = isFront && ((f.side === 'left' && f.angularVel < -1.5) || (f.side === 'right' && f.angularVel > 1.5));
+              if (isActiveHit) {
+                eb.vy = -Math.max(470, Math.abs(eb.vy) + 240);
+                eb.vx += (f.side === 'left' ? 85 : -85);
+              }
             }
-          }
-        });
+          });
 
-        // Raccolta sfere bianche
-        pellets.forEach((p) => {
-          if (p.cooldown > 0) return;
-          if (Math.hypot(eb.x - p.x, eb.y - p.y) < eb.radius + p.radius + 2) {
-            p.cooldown = 4.2;
-            gameState.spheresCollectedRun++;
-            audio.playPellet();
-            addChips(50 + gameState.skills.densePellets * 35, p.x, p.y - 8, '#86efac');
-          }
-        });
+          // Fionde
+          slingshots.forEach((s) => {
+            const cp = closestPointOnSegment(eb.x, eb.y, s.x1, s.y1, s.x2, s.y2);
+            const dx = eb.x - cp.x;
+            const dy = eb.y - cp.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < eb.radius + 3 && dist > 0.0001) {
+              const nx = dx / dist;
+              const ny = dy / dist;
+              eb.x = cp.x + nx * (eb.radius + 4);
+              eb.y = cp.y + ny * (eb.radius + 4);
+              eb.vx = nx * 430;
+              eb.vy = ny * 430 - 90;
+              if (s.hitTimer <= 0.02) {
+                s.hitTimer = 0.14;
+                audio.playBumper();
+                spawnParticles(cp.x, cp.y, '#8fbfa9', 8);
+                addChips(70, cp.x, cp.y - 10, '#a7d8c4');
+              }
+            }
+          });
 
-        // Barriere laser distruggono la pallina extra
-        if (laserBarriers.length > 0) {
-          let destroyedByLaser = false;
-          for (let li = 0; li < laserBarriers.length; li++) {
-            const l = laserBarriers[li];
-            if (!getLaserState(l).isFiring) continue;
-            const cp = closestPointOnSegment(eb.x, eb.y, l.x1, l.y1, l.x2, l.y2);
-            if (Math.hypot(eb.x - cp.x, eb.y - cp.y) < eb.radius + 4) {
-              audio.playLaserZap();
-              spawnParticles(eb.x, eb.y, '#ef4444', 14);
-              destroyedByLaser = true;
+          // Ingranaggi laterali (trascina la ruota)
+          spinners.forEach((s) => {
+            if (s.cooldown > 0) return;
+            const d = Math.hypot(eb.x - s.x, eb.y - s.y);
+            if (d < s.radius + eb.radius) {
+              s.cooldown = 0.35;
+              s.spinVel = Math.min(52, s.spinVel + 6 + Math.hypot(eb.vx, eb.vy) * 0.075);
+            }
+          });
+
+          // Raccolta sfere bianche
+          pellets.forEach((p) => {
+            if (p.cooldown > 0) return;
+            if (Math.hypot(eb.x - p.x, eb.y - p.y) < eb.radius + p.radius + 2) {
+              p.cooldown = 4.2;
+              gameState.spheresCollectedRun++;
+              audio.playPellet();
+              addChips(50 + gameState.skills.densePellets * 35, p.x, p.y - 8, '#86efac');
+            }
+          });
+
+          // Barriere laser distruggono la pallina extra
+          if (laserBarriers.length > 0) {
+            for (let li = 0; li < laserBarriers.length; li++) {
+              const l = laserBarriers[li];
+              if (!getLaserState(l).isFiring) continue;
+              const cp = closestPointOnSegment(eb.x, eb.y, l.x1, l.y1, l.x2, l.y2);
+              if (Math.hypot(eb.x - cp.x, eb.y - cp.y) < eb.radius + 4) {
+                audio.playLaserZap();
+                spawnParticles(eb.x, eb.y, '#ef4444', 14);
+                removed = true;
+                break;
+              }
+            }
+            if (removed) break;
+          }
+
+          // Ingresso rampa (solo se scende, come la pallina principale)
+          if (eb.vy < 40) {
+            const enteredRamp = ramps.find((r) => Math.hypot(eb.x - r.entryX, eb.y - r.entryY) < r.entryRadius);
+            if (enteredRamp) {
+              eb.onRamp = enteredRamp;
+              eb.rampProgress = 0;
+              audio.playRamp();
+              spawnParticles(eb.x, eb.y, '#f59e0b', 10);
               break;
             }
           }
-          if (destroyedByLaser) {
-            extraBalls.splice(idx, 1);
-            continue;
+
+          // Ingresso tunnel
+          const dT = Math.hypot(eb.x - tunnel.inX, eb.y - tunnel.inY);
+          if (dT < tunnel.radius && !isRemovedByGambler('tunnel')) {
+            eb.inTunnel = true;
+            eb.tunnelTimer = 0.65;
+            audio.playTunnel();
+            spawnParticles(tunnel.inX, tunnel.inY, '#2dd4bf', 10);
+            break;
           }
+        }
+
+        if (removed) {
+          extraBalls.splice(idx, 1);
+          continue;
         }
 
         eb.trail.push({ x: eb.x, y: eb.y, alpha: 0.7 });
@@ -6976,19 +7093,23 @@
             const cp = closestPointOnSegment(ball.x, ball.y, l.x1, l.y1, l.x2, l.y2);
             const dist = Math.hypot(ball.x - cp.x, ball.y - cp.y);
             if (dist < ball.radius + 4) {
-              // Palla di Ferro: la pallina distrugge il laser invece di morire
+              // Palla di Ferro: probabilità di distruggere il laser invece di morire
               if (gameState.skills.ironBall > 0) {
-                laserBarriers.splice(li, 1);
-                li--;
-                audio.playLaserZap();
-                spawnShockwave(cp.x, cp.y, '#a9aeb6', 58);
-                spawnParticles(cp.x, cp.y, '#d7dbe0', 18);
-                spawnParticles(cp.x, cp.y, '#7d828a', 10);
-                flashSkillProc('#a9aeb6', 0.55);
-                hitstopTimer = 0.03;
-                addChips(320, cp.x, cp.y - 12, '#c3c8ce');
-                showBanner('PALLA DI FERRO: LASER DISTRUTTO!');
-                continue;
+                const IRON_BALL_DESTROY_CHANCE = 0.7;
+                if (Math.random() < IRON_BALL_DESTROY_CHANCE) {
+                  laserBarriers.splice(li, 1);
+                  li--;
+                  audio.playLaserZap();
+                  spawnShockwave(cp.x, cp.y, '#a9aeb6', 58);
+                  spawnParticles(cp.x, cp.y, '#d7dbe0', 18);
+                  spawnParticles(cp.x, cp.y, '#7d828a', 10);
+                  flashSkillProc('#a9aeb6', 0.55);
+                  hitstopTimer = 0.03;
+                  addChips(320, cp.x, cp.y - 12, '#c3c8ce');
+                  showBanner('PALLA DI FERRO: LASER DISTRUTTO!');
+                  continue;
+                }
+                // Tentativo fallito: il laser colpisce la pallina
               }
               audio.playLaserZap();
               spawnShockwave(ball.x, ball.y, '#ef4444', 52);

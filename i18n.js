@@ -76,6 +76,7 @@
     'VELOCITÀ POTENZIATA!': 'SPEED BOOST!', 'NUCLEO MAGNETICO!': 'MAGNET CORE!', 'SOVRACCARICO +MOLT!': 'MULT SURGE!', 'PALLA FORTUNATA! 2X': 'LUCKY BALL! 2X',
     'VELOCITÀ POTENZIATA': 'SPEED BOOST', 'PALLA FORTUNATA': 'LUCKY BALL', 'NUCLEO MAGNETICO': 'MAGNET CORE', 'SOVRACCARICO MOLT': 'MULT SURGE',
     'PALLINA LANCIATA!': 'BALL LAUNCHED!',
+    'SURRISCALDAMENTO: a {0}x Molt la pallina si fonde!': 'OVERHEAT: the ball melts at {0}x Mult!',
 
     'MALUS BOSS FINALE III': 'FINAL BOSS III MALUS', 'MODIFICATORE DEL BOSS': 'BOSS MODIFIER', 'HO CAPITO': 'GOT IT',
     'AFFRONTA IL BOSS FINALE': 'FACE THE FINAL BOSS', 'PUNTEGGIO DA BATTERE': 'SCORE TO BEAT', 'MALUS ATTIVO:': 'ACTIVE MALUS:',
@@ -167,7 +168,7 @@
     '2. CHI DEVI BATTERE': '2. WHO TO BEAT',
     'Questo è il Boss attuale con il suo OBIETTIVO di punti. Ogni Ante ha 3 Boss (I, II e III). Quando raggiungi i punti richiesti vinci il round e ottieni Punti Vittoria!': 'This is the current Boss with its points TARGET. Every Ante has 3 Bosses (I, II and III). When you reach the required points you win the round and earn Victory Points!',
     '3. PUNTI X MOLTIPLICATORE': '3. POINTS X MULTIPLIER',
-    'Colpendo funghi, rampe e sfere accumuli PUNTI (blu) e aumenti il MOLTIPLICATORE (rosso). Quando la pallina cade nel drain, PUNTI × MOLT vengono incassati nel Punteggio Totale! Attenzione: a 50x Molt la pallina si surriscalda e si fonde — con l\'abilità NUCLEO INCANDESCENTE la fusione diventa una detonazione che regala punti.': 'Hitting bumpers, ramps and spheres earns POINTS (blue) and raises the MULTIPLIER (red). When the ball drains, POINTS × MULT are banked into the Total Score! Careful: at 50x Mult the ball overheats and melts — with the INCANDESCENT CORE skill the melt becomes a detonation that grants points.',
+    'Colpendo funghi, rampe e sfere accumuli PUNTI (blu) e aumenti il MOLTIPLICATORE (rosso). Quando la pallina cade nel drain, PUNTI × MOLT vengono incassati nel Punteggio Totale! Attenzione: a 100x Molt la pallina si surriscalda e si fonde — con l\'abilità NUCLEO INCANDESCENTE la fusione diventa una detonazione che regala punti.': 'Hitting bumpers, ramps and spheres earns POINTS (blue) and raises the MULTIPLIER (red). When the ball drains, POINTS × MULT are banked into the Total Score! Careful: at 100x Mult the ball overheats and melts — with the INCANDESCENT CORE skill the melt becomes a detonation that grants points.',
     '4. L\'ALBERO DELLE ABILITÀ': '4. THE SKILL TREE',
     'Cliccando su ABILITÀ (o alla fine di ogni Boss) apri la Costellazione: qui compri potenziamenti usando Punti Vittoria, Soldi ($) raccolti sul tavolo e Sigilli (◆) dei Boss finali!': 'Clicking SKILLS (or at the end of each Boss) opens the Constellation: here you buy upgrades using Victory Points, Cash ($) collected on the table and Seals (◆) from final bosses!',
     '5. TUTTO PRONTO!': '5. ALL SET!',
