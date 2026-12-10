@@ -148,6 +148,30 @@
         setTimeout(() => this.playTone(460, 'square', 0.14, 0.09, 65, 'sfx'), 45);
       }
 
+      // === SFX retrò dei minigiochi dei Boss III ===
+      playInvaderShot() {
+        this.playTone(1500, 'square', 0.06, 0.055, 520, 'sfx');
+      }
+
+      playInvaderHit() {
+        this.playTone(150, 'square', 0.22, 0.1, 55, 'sfx');
+        setTimeout(() => this.playTone(90, 'sawtooth', 0.16, 0.08, 40, 'sfx'), 60);
+      }
+
+      playPacChomp() {
+        this.playTone(520, 'square', 0.045, 0.06, 300, 'sfx');
+        setTimeout(() => this.playTone(380, 'square', 0.045, 0.05, 240, 'sfx'), 55);
+      }
+
+      playTetrisDrop() {
+        this.playTone(240, 'triangle', 0.09, 0.07, 120, 'sfx');
+      }
+
+      playBubbleGrab() {
+        this.playTone(240, 'sawtooth', 0.14, 0.08, 760, 'sfx');
+        setTimeout(() => this.playTone(900, 'square', 0.1, 0.06, 300, 'sfx'), 110);
+      }
+
       playFlipper() {
         if (this.muted || this.pausedMute || !this.ctx) return;
         const finalVol = 0.11 * this.masterVolume * this.sfxVolume;
@@ -897,10 +921,10 @@
         id: 'hard',
         label: 'DIFFICILE',
         scoreMult: 1.15,
-        maxAnte: 5,
+        maxAnte: 6,
         onlyFinalBosses: true,
         bonusStartBalls: 1,
-        desc: 'Solo Boss Finali con Maledizioni · 5 Ante · +1 Pallina Iniziale extra!'
+        desc: 'Solo Boss Finali con Maledizioni · 6 Ante · Dalla V Ante DOPPIO MALUS (+7 PT & 2 ◆)! +1 Pallina Iniziale extra!'
       }
     };
 
@@ -1017,6 +1041,7 @@
         pelletComboCounter: gameState.pelletComboCounter,
         totalBouncesThisRound: gameState.totalBouncesThisRound,
         activeCurse: gameState.activeCurse ? { ...gameState.activeCurse } : null,
+        activeCurse2: gameState.activeCurse2 ? { ...gameState.activeCurse2 } : null,
         skills: { ...gameState.skills }
       };
       saveRunToStorage();
@@ -1046,6 +1071,7 @@
           skipBossUsedThisRun: gameState.skipBossUsedThisRun,
           phoenixUsedThisRun: gameState.phoenixUsedThisRun,
           activeCurse: gameState.activeCurse,
+          activeCurse2: gameState.activeCurse2,
           gamblerRemoved: (gameState.gamblerRemoved || []).slice(),
           disabledSkillId: gameState.disabledSkillId || null,
           gimmickPicks: Array.from(gimmickPickCache.entries()),
@@ -1121,6 +1147,7 @@
       gameState.skipBossUsedThisRun = Boolean(saved.skipBossUsedThisRun);
       gameState.phoenixUsedThisRun = Boolean(saved.phoenixUsedThisRun);
       gameState.activeCurse = saved.activeCurse || null;
+      gameState.activeCurse2 = saved.activeCurse2 || null;
       gameState.activeGreenPower = null;
       gameState.skillCooldowns = {};
 
@@ -1163,6 +1190,7 @@
       resetBallToPlunger();
 
       const enc = getCurrentEncounter();
+      initBossMinigame(enc);
       audio.setBossMusicMode(enc.isFinalBoss);
 
       if (saved.phase === 'SKILL_TREE') {
@@ -1209,6 +1237,7 @@
       gameState.pelletComboCounter = snap.pelletComboCounter;
       gameState.totalBouncesThisRound = snap.totalBouncesThisRound;
       gameState.activeCurse = snap.activeCurse ? { ...snap.activeCurse } : null;
+      gameState.activeCurse2 = snap.activeCurse2 ? { ...snap.activeCurse2 } : null;
       gameState.activeGreenPower = null;
       Object.keys(gameState.skills).forEach((k) => {
         gameState.skills[k] = snap.skills[k] || 0;
@@ -1259,6 +1288,7 @@
       pelletComboCounter: 0,
       totalBouncesThisRound: 0,
       activeCurse: null,
+      activeCurse2: null,
       disabledSkillId: null,
       gimmickBallStolen: false,
       gamblerRemoved: [],
@@ -1288,6 +1318,8 @@
         spareBallsToPoints: 0,
         skipBoss: 0,
         hotCore: 0,
+        overheatCore: 0,
+        freezeBall: 0,
         greenOrbsUnlock: 0,
         royalMultiplier: 0,
         perfectTiming: 0,
@@ -1310,7 +1342,24 @@
     };
 
     const OVERHEAT_MULT_THRESHOLD = 100; // soglia base di fusione (senza abilità)
+    const FREEZE_UNLOCK_SCORE = 10000000; // 10 milioni per sbloccare CONGELAMENTO
+
+    function hasReachedFreezeUnlockScore() {
+      let best = 0;
+      try {
+        const raw = localStorage.getItem(PB_STORAGE_KEY);
+        if (raw) best = Number(JSON.parse(raw).bestScore) || 0;
+      } catch (e) {}
+      const runScore = Math.max(
+        Number(gameState.displayedTotalScore) || 0,
+        Number(gameState.bankedScore) || 0
+      );
+      return Math.max(best, runScore) >= FREEZE_UNLOCK_SCORE;
+    }
+
     function getOverheatThreshold() {
+      // CONGELAMENTO: il nucleo è bloccato, la pallina non si fonde mai
+      if (gameState.skills.freezeBall > 0) return Number.POSITIVE_INFINITY;
       const lvl = gameState.skills.overheatCore || 0;
       // Abilità NUCLEO INCANDESCENTE: 1° livello fonde a 50x, 2° livello a 100x
       return lvl === 1 ? 50 : 100;
@@ -1845,6 +1894,19 @@
           const radiusTxt = pct > 0 ? `<b>${tp('raggio +', 'radius +')}${pct}%</b>` : `<b>${tp('raggio base', 'base radius')}</b>`;
           return tp(`La pallina si fonde a <b>${threshold}x Molt</b>: la detonazione ha ${radiusTxt}, raccoglie le sfere vicine e converte il ${threshold}x in <span class="text-[#38bdf8] font-bold">≈+${bonus.toLocaleString('it-IT')} Punti</span>.`, `The ball melts at <b>${threshold}x Mult</b>: the detonation has ${radiusTxt}, collects nearby spheres and converts the ${threshold}x into <span class="text-[#38bdf8] font-bold">≈+${bonus.toLocaleString('it-IT')} Points</span>.`);
         }
+      },
+      freezeBall: {
+        id: 'freezeBall',
+        title: 'CONGELAMENTO',
+        maxLevel: 1,
+        currency: 'crownMoney',
+        costs: [0],
+        sealCost: 2,
+        moneyCost: 100,
+        accent: '#7dd3fc',
+        glow: 'rgba(125, 211, 252, 0.6)',
+        icon: `<svg viewBox="0 0 16 16" class="w-8 h-8" fill="none"><path d="M8 1.5 V14.5 M2.4 4.7 L13.6 11.3 M13.6 4.7 L2.4 11.3" stroke="#bae6fd" stroke-width="1.6"/><path d="M8 4 L6 2.6 M8 4 L10 2.6 M8 12 L6 13.4 M8 12 L10 13.4" stroke="#e0f2fe" stroke-width="1.3"/></svg>`,
+        desc: (lvl, isMax) => tp(`Congela il nucleo: la pallina <b>non si fonde più</b> a 100x Molt e il moltiplicatore può continuare a salire. Rimuove NUCLEO INCANDESCENTE. Sbloccabile dopo <b>10.000.000 Punti</b>.`, `Freezes the core: the ball <b>no longer melts</b> at 100x Mult and the multiplier can keep climbing. Removes INCANDESCENT CORE. Unlocked after <b>10,000,000 Points</b>.`)
       },
       slingshotOverdrive: {
         id: 'slingshotOverdrive',
@@ -2489,6 +2551,30 @@
         id: 'GAMBLER',
         name: 'LUDOPATICO',
         desc: 'Ruba oggetti dal tavolo per tutto lo scontro (mai le palette).'
+      },
+      {
+        id: 'SPACE_INVADERS',
+        name: 'SPACE INVADERS',
+        miniGame: true,
+        desc: 'Una navicella aliena veloce pattuglia il tavolo e spara spesso: ogni colpo ti toglie 250 Punti e respinge la pallina!'
+      },
+      {
+        id: 'PACMAN',
+        name: 'PAC-MAN',
+        miniGame: true,
+        desc: 'Pac-Man gira per tutto il tavolo e mangia le sfere bianche: restano fuori gioco più a lungo!'
+      },
+      {
+        id: 'TETRIS',
+        name: 'TETRIS',
+        miniGame: true,
+        desc: 'Piovono blocchi colorati: ogni blocco spinge la pallina ma trapassa gli oggetti del tavolo!'
+      },
+      {
+        id: 'BUBBLE_BOBBLE',
+        name: 'BUBBLE BOBBLE',
+        miniGame: true,
+        desc: 'Un braccio meccanico scende dall\'alto: se ti afferra, spara la pallina in un punto a caso!'
       }
     ];
 
@@ -2543,58 +2629,68 @@
 
     // Override obiettivo impostato dalla modalità admin (solo runtime)
     let adminTargetOverride = null;
+    // Override malus Boss III impostato dalla modalità admin (solo runtime):
+    // null = automatico, 'none' = nessun malus, altrimenti l'id del modificatore.
+    let adminGimmickOverride = null;
 
     // Unione di maledizioni e gimmick: pool dei modificatori del Boss III
     const BOSS_SPECIAL_POOL = [...BOSS_CURSES, ...BOSS_GIMMICKS];
 
-    // E.T. e Ludopatico sono i modificatori più caratteristici: hanno più probabilità
-    // di uscire rispetto agli altri e non possono restare assenti per troppi boss.
-    const GIMMICK_WEIGHT_BONUS = {
-      ET_INVERTED: 1.8,
-      GAMBLER: 1.8,
-      TALENT_THIEF: 1.9
-    };
-    const GIMMICK_RARE_IDS = ['ET_INVERTED', 'GAMBLER'];
-
     // Scelte già effettuate per ogni scontro (chiave "ante:3"): rende stabile la gimmick
-    // tra HUD, disegno del tavolo e logica di gioco per tutto lo scontro.
+    // tra HUD, disegno del tavolo e logica di gioco per tutto lo scontro. Serve anche
+    // a garantire che ogni malus esca UNA SOLA VOLTA per partita.
     const gimmickPickCache = new Map();
 
     function pickGimmickId(ante) {
-      const a = Math.max(1, ante | 0);
-      const prevA = gimmickPickCache.get(`${a - 1}:3`);
-      const prevB = gimmickPickCache.get(`${a - 2}:3`);
-      const prevC = gimmickPickCache.get(`${a - 3}:3`);
-      const seenRare = [prevA, prevB, prevC].some((id) => GIMMICK_RARE_IDS.includes(id));
-
-      // "Pity": se negli ultimi tre boss speciali non sono usciti né E.T. né il Ludopatico,
-      // il quarto viene forzato (alternandoli) così non restano invisibili per run intere.
-      if (a >= 4 && !seenRare) {
-        return a % 2 === 0 ? 'GAMBLER' : 'ET_INVERTED';
-      }
-
-      // Estrazione pesata, evitando di ripetere lo stesso modificatore del boss precedente
-      const last = prevA;
-      const pool = BOSS_SPECIAL_POOL.filter((g) => g.id !== last);
-      const weights = pool.map((g) => GIMMICK_WEIGHT_BONUS[g.id] || 1);
-      let total = weights.reduce((sum, w) => sum + w, 0);
-      let roll = Math.random() * total;
-      for (let i = 0; i < pool.length; i++) {
-        roll -= weights[i];
-        if (roll <= 0) return pool[i].id;
-      }
-      return pool[pool.length - 1].id;
+      // Niente ripetizioni nella stessa run: si escludono tutti i malus già usciti
+      // negli scontri precedenti. In una nuova partita la cache viene svuotata
+      // (startNewRun) e tutti i malus tornano ad avere la stessa probabilità.
+      const used = new Set(Array.from(gimmickPickCache.values()));
+      let pool = BOSS_SPECIAL_POOL.filter((g) => !used.has(g.id));
+      // Più malus che Boss III disponibili: se il pool si svuotasse (difesa),
+      // si riparte da tutti con probabilità di nuovo uguali.
+      if (pool.length === 0) pool = BOSS_SPECIAL_POOL.slice();
+      return pool[Math.floor(Math.random() * pool.length)].id;
     }
 
-    function getEncounterGimmick(a, m) {
+    function getEncounterGimmicks(a, m) {
       // Solo il Boss III (il più importante) è "speciale" e applica malus
-      if (m < 3) return null;
+      if (m < 3) return [];
+
+      // Test da modalità admin: forza (o disattiva) il malus del Boss III
+      if (adminGimmickOverride !== null) {
+        if (adminGimmickOverride === 'none') return [];
+        const g = BOSS_SPECIAL_POOL.find((x) => x.id === adminGimmickOverride);
+        return g ? [g] : [];
+      }
+
       const key = `${a}:3`;
       if (!gimmickPickCache.has(key)) {
         gimmickPickCache.set(key, pickGimmickId(a));
       }
-      const pickedId = gimmickPickCache.get(key);
-      return BOSS_SPECIAL_POOL.find((g) => g.id === pickedId) || null;
+      const ids = [gimmickPickCache.get(key)];
+
+      // DIFFICILE: dalla QUINTA Ante in poi ogni Boss ha DUE malus insieme.
+      const cfg = getActiveDifficultyConfig();
+      const isDoubleMalusAnte = cfg.onlyFinalBosses && a >= 5;
+      if (isDoubleMalusAnte) {
+        const key2 = `${a}:3#2`;
+        if (!gimmickPickCache.has(key2)) {
+          // pickGimmickId esclude già tutti i malus usati nella run (incluso il primo)
+          gimmickPickCache.set(key2, pickGimmickId(a));
+        }
+        const secondId = gimmickPickCache.get(key2);
+        if (secondId && secondId !== ids[0]) ids.push(secondId);
+      }
+
+      return ids
+        .map((id) => BOSS_SPECIAL_POOL.find((g) => g.id === id))
+        .filter(Boolean);
+    }
+
+    function getEncounterGimmick(a, m) {
+      const list = getEncounterGimmicks(a, m);
+      return list[0] || null;
     }
 
     function describeGimmick(g) {
@@ -2620,13 +2716,30 @@
 
     function getActiveBossModifier() {
       const enc = getCurrentEncounter();
-      if (enc.gimmick) {
-        return { name: tr(enc.gimmick.name), desc: describeGimmick(enc.gimmick) };
+      const list = (enc.gimmicks && enc.gimmicks.length)
+        ? enc.gimmicks
+        : (enc.gimmick ? [enc.gimmick] : []);
+      if (list.length > 0) {
+        if (list.length === 1) {
+          return { name: tr(list[0].name), desc: describeGimmick(list[0]) };
+        }
+        return {
+          name: list.map((g) => tr(g.name)).join(' + '),
+          desc: list.map((g) => `${tr(g.name)}: ${describeGimmick(g)}`).join('  ·  ')
+        };
       }
       if (enc.isFinalBoss && gameState.activeCurse) {
         return { name: tr(gameState.activeCurse.name), desc: tr(gameState.activeCurse.desc) };
       }
       return null;
+    }
+
+    // Controlla se una maledizione/gimmick è attiva (fino a due in Difficile).
+    function hasActiveCurse(id) {
+      return Boolean(
+        (gameState.activeCurse && gameState.activeCurse.id === id) ||
+        (gameState.activeCurse2 && gameState.activeCurse2.id === id)
+      );
     }
 
     /**
@@ -2698,9 +2811,11 @@
 
     function getBossSpriteLook(enc) {
       // Certe gimmick trasformano il boss: E.T. e il Ciccione hanno il loro volto
-      const gimmickId = enc.gimmick ? enc.gimmick.id : null;
-      if (gimmickId === 'ET_INVERTED') return BOSS_SPRITE_LOOKS.alien;
-      if (gimmickId === 'GLUTTON') return BOSS_SPRITE_LOOKS.glutton;
+      const gimmickList = (enc.gimmicks && enc.gimmicks.length)
+        ? enc.gimmicks
+        : (enc.gimmick ? [enc.gimmick] : []);
+      if (gimmickList.some((g) => g && g.id === 'ET_INVERTED')) return BOSS_SPRITE_LOOKS.alien;
+      if (gimmickList.some((g) => g && g.id === 'GLUTTON')) return BOSS_SPRITE_LOOKS.glutton;
 
       const t = BOSS_SPRITE_TABLE.length;
       const poolIdx = ((Math.max(1, enc.ante) - 1) % t + t) % t;
@@ -3053,13 +3168,14 @@
           6500,    // Ante 2 - Boss Finale
           16500,   // Ante 3 - Boss Finale
           42000,   // Ante 4 - Boss Finale
-          110000   // Ante 5 - Boss Finale
+          110000,  // Ante 5 - Boss Finale (doppio malus)
+          290000   // Ante 6 - Boss Finale (doppio malus)
         ];
         if (a - 1 < hardBossTable.length) {
           rawTarget = hardBossTable[a - 1];
         } else {
           const extraAntes = (a - 1) - (hardBossTable.length - 1);
-          rawTarget = 110000 * Math.pow(1.55, extraAntes);
+          rawTarget = 290000 * Math.pow(1.55, extraAntes);
         }
       } else {
         const stepIndex = (a - 1) * 3 + (m - 1);
@@ -3091,19 +3207,21 @@
         rawTarget *= diffCfg.scoreMult;
       }
 
-      const gimmick = getEncounterGimmick(a, m);
-      if (gimmick && gimmick.targetMult) {
-        rawTarget *= gimmick.targetMult;
-      }
+      const gimmicks = getEncounterGimmicks(a, m);
+      const gimmick = gimmicks[0] || null;
+      gimmicks.forEach((g) => {
+        if (g && g.targetMult) rawTarget *= g.targetMult;
+      });
 
-      // Se il malus è un personaggio (E.T., Il Ciccione) il boss ne prende il nome,
+      // Se un malus è un personaggio (E.T., Il Ciccione) il boss ne prende il nome,
       // così nome e malus mostrati nella scheda coincidono sempre.
-      if (gimmick && gimmick.bossName) {
-        name = gimmick.bossName;
+      const namedGimmick = gimmicks.find((g) => g && g.bossName);
+      if (namedGimmick) {
+        name = namedGimmick.bossName;
       }
       // Difesa: un boss base NON può chiamarsi "E.T." se la gimmick del tavolo
       // capovolto non è attiva. Un nome così è un dato corrotto -> "LADRO DI ANIME".
-      if (name === 'E.T.' && (!gimmick || gimmick.id !== 'ET_INVERTED')) {
+      if (name === 'E.T.' && !gimmicks.some((g) => g && g.id === 'ET_INVERTED')) {
         name = 'LADRO DI ANIME';
       }
 
@@ -3115,8 +3233,15 @@
       }
 
       const tierName = m === 1 ? 'MINIBOSS I' : m === 2 ? 'MEDIUM BOSS II' : 'BOSS FINALE III';
-      const rewardPts = diffCfg.onlyFinalBosses ? 5 : (m === 1 ? 2 : m === 2 ? 3 : 4);
       const isFinalBoss = m === 3;
+      const hasDoubleMalus = gimmicks.length > 1;
+      let rewardPts = diffCfg.onlyFinalBosses ? 5 : (m === 1 ? 2 : m === 2 ? 3 : 4);
+      let rewardCrowns = isFinalBoss ? 1 : 0;
+      if (hasDoubleMalus) {
+        // Boss con DOPPIO MALUS: ricompensa maggiorata
+        rewardPts = 7;
+        rewardCrowns = 2;
+      }
 
       return {
         ante: a,
@@ -3127,8 +3252,12 @@
         tierName,
         target,
         rewardPts,
+        rewardCrowns,
+        hasDoubleMalus,
         isFinalBoss,
         gimmick,
+        gimmick2: gimmicks[1] || null,
+        gimmicks,
         maxAnte: diffCfg.maxAnte,
         onlyFinalBosses: diffCfg.onlyFinalBosses
       };
@@ -3672,6 +3801,8 @@
     }
 
     function getIncandescenceRatio() {
+      // Con CONGELAMENTO il nucleo è bloccato: niente calore né particelle
+      if (gameState.skills.freezeBall > 0) return 0;
       const enc = getCurrentEncounter();
       const target = Math.max(1, Number(enc?.target) || 1);
       const liveTotal = Math.max(0, getLiveRoundTotal());
@@ -3748,6 +3879,7 @@
     }
 
     function triggerOverheatExplosion() {
+      if (gameState.skills.freezeBall > 0) return; // nucleo congelato: niente fusione
       if (ball.overheatBursting || gameState.roundFinishing || gameState.ballDraining || gameState.phase !== 'PLAYING') return;
       ball.overheatBursting = true;
 
@@ -3805,6 +3937,7 @@
      * Gestione surriscaldamento: avviso prima della soglia e fusione alla soglia.
      */
     function checkOverheatState() {
+      if (gameState.skills.freezeBall > 0) return; // congelato: nessun avviso né fusione
       if (ball.waitingOnPlunger || ball.inTunnel || ball.overheatBursting) return;
       const thr = getOverheatThreshold();
       if (gameState.mult >= thr) {
@@ -4233,7 +4366,9 @@
       document.getElementById('boss-name').textContent = tr(enc.name);
       document.getElementById('boss-target').textContent = formatCompactNum(enc.target);
       document.getElementById('boss-reward-badge').textContent = enc.isFinalBoss
-        ? tr('PREMIO: +{0} PT & 1 SIGILLO ◆', enc.rewardPts)
+        ? (enc.hasDoubleMalus
+          ? tr('PREMIO: +{0} PT & {1} SIGILLI ◆', enc.rewardPts, enc.rewardCrowns)
+          : tr('PREMIO: +{0} PT & 1 SIGILLO ◆', enc.rewardPts))
         : tr('PREMIO: +{0} PT VITTORIA', enc.rewardPts);
 
       // Pulsante Salta Boss ($20)
@@ -4331,11 +4466,15 @@
           // Rende SEMPRE esplicito cosa il boss ha tolto (abilità disattivata / oggetti rubati)
           let pillText = modifier.name;
           const curEnc = getCurrentEncounter();
-          const activeGimmick = curEnc ? curEnc.gimmick : null;
-          if (activeGimmick && activeGimmick.id === 'TALENT_THIEF' && gameState.disabledSkillId) {
+          const gimmickList = (curEnc && curEnc.gimmicks && curEnc.gimmicks.length)
+            ? curEnc.gimmicks
+            : (curEnc && curEnc.gimmick ? [curEnc.gimmick] : []);
+          const hasTalentThief = gimmickList.some((g) => g.id === 'TALENT_THIEF');
+          const hasGambler = gimmickList.some((g) => g.id === 'GAMBLER');
+          if (hasTalentThief && gameState.disabledSkillId) {
             const disabledDef = SKILL_DEFINITIONS[gameState.disabledSkillId];
             if (disabledDef) pillText = tr('{0}: {1} DISATTIVATA', modifier.name, tr(disabledDef.title));
-          } else if (activeGimmick && activeGimmick.id === 'GAMBLER' && (gameState.gamblerRemoved || []).length) {
+          } else if (hasGambler && (gameState.gamblerRemoved || []).length) {
             const stolenList = gameState.gamblerRemoved.map((k) => tr(GAMBLER_LABELS[k] || k)).join(', ');
             pillText = tr('{0}: RUBATO {1}', modifier.name, stolenList);
           }
@@ -4435,8 +4574,11 @@
       const totalVictoryGain = enc.rewardPts + spareBallsCount;
 
       gameState.upgradePoints += totalVictoryGain;
-      if (enc.isFinalBoss) {
-        gameState.crowns += 1;
+      const crownGain = Number.isFinite(enc.rewardCrowns)
+        ? enc.rewardCrowns
+        : (enc.isFinalBoss ? 1 : 0);
+      if (crownGain > 0) {
+        gameState.crowns += crownGain;
       }
       updateHUD();
 
@@ -4468,20 +4610,22 @@
         container.appendChild(spareOrb);
       }
 
-      if (enc.isFinalBoss) {
+      if (crownGain > 0) {
         const crownOrb = document.createElement('div');
         crownOrb.className = 'victory-orb-pop w-12 h-12 rounded-full bg-gradient-to-br from-[#fef08a] via-[#eab308] to-[#854d0e] border-2 border-[#ffffff] shadow-[0_0_16px_rgba(250,204,21,0.8),2px_2px_0_#000] flex items-center justify-center font-yellow-legible text-base text-[#1a1103]';
         crownOrb.style.animationDelay = `${totalVictoryGain * 0.14}s`;
-        crownOrb.textContent = '◆ +1';
+        crownOrb.textContent = `◆ +${crownGain}`;
         container.appendChild(crownOrb);
       }
 
       const spareNote = spareBallsCount > 0
         ? tr(' (+{0} DA PALLINE RIMASTE)', spareBallsCount)
         : '';
-      document.getElementById('summary-reward-text').textContent = enc.isFinalBoss
-        ? tr('+{0} PT VITTORIA{1} & +1 SIGILLO ◆!', totalVictoryGain, spareNote)
-        : tr('+{0} PT VITTORIA{1}', totalVictoryGain, spareNote);
+      document.getElementById('summary-reward-text').textContent = crownGain > 1
+        ? tr('+{0} PT VITTORIA{1} & +{2} SIGILLI ◆!', totalVictoryGain, spareNote, crownGain)
+        : (crownGain === 1
+          ? tr('+{0} PT VITTORIA{1} & +1 SIGILLO ◆!', totalVictoryGain, spareNote)
+          : tr('+{0} PT VITTORIA{1}', totalVictoryGain, spareNote));
 
       saveRunToStorage();
       document.getElementById('modal-round-summary').classList.remove('hidden');
@@ -4618,6 +4762,33 @@
       return (gameState.skills[skillId] || 0) + (pendingSkillLevels[skillId] || 0);
     }
 
+    /**
+     * Prezzo di un livello di abilità, normalizzato sulle tre valute.
+     * La maggior parte delle abilità usa una sola valuta; CONGELAMENTO
+     * (`currency: 'crownMoney'`) costa sia Sigilli sia soldi.
+     */
+    function getSkillPrice(def, lvl) {
+      const price = { victory: 0, money: 0, crowns: 0 };
+      if (!def) return price;
+      if (def.currency === 'crownMoney') {
+        price.crowns = def.sealCost || 0;
+        price.money = def.moneyCost || 0;
+        return price;
+      }
+      const cost = def.costs[lvl] || 0;
+      if (def.currency === 'crown') price.crowns = cost;
+      else if (def.currency === 'money') price.money = cost;
+      else price.victory = cost;
+      return price;
+    }
+
+    function canAffordSkill(def, lvl, totals) {
+      const p = getSkillPrice(def, lvl);
+      return totals.availVictory >= p.victory &&
+        totals.availMoney >= p.money &&
+        totals.availCrowns >= p.crowns;
+    }
+
     function getPendingTotals() {
       let victorySpent = 0;
       let moneySpent = 0;
@@ -4631,10 +4802,10 @@
         if (!def) return;
         const baseLvl = gameState.skills[skillId] || 0;
         for (let step = 0; step < addCount; step++) {
-          const cost = def.costs[baseLvl + step] || 0;
-          if (def.currency === 'crown') crownsSpent += cost;
-          else if (def.currency === 'money') moneySpent += cost;
-          else victorySpent += cost;
+          const p = getSkillPrice(def, baseLvl + step);
+          victorySpent += p.victory;
+          moneySpent += p.money;
+          crownsSpent += p.crowns;
           totalSelectedCount++;
         }
       });
@@ -4657,10 +4828,7 @@
         const def = SKILL_DEFINITIONS[id];
         const effLvl = getEffectiveSkillLevel(id);
         if (effLvl >= def.maxLevel) return false;
-        const cost = def.costs[effLvl];
-        if (def.currency === 'crown') return totals.availCrowns >= cost;
-        if (def.currency === 'money') return totals.availMoney >= cost;
-        return totals.availVictory >= cost;
+        return canAffordSkill(def, effLvl, totals);
       });
     }
 
@@ -4849,6 +5017,14 @@
       if (!def) return false;
       if (getEffectiveSkillLevel(skillId) > 0) return true;
 
+      // CONGELAMENTO rimuove del tutto NUCLEO INCANDESCENTE (conflitto)
+      if (skillId === 'overheatCore' && (gameState.skills.freezeBall || 0) > 0) return false;
+
+      // CONGELAMENTO: compare solo dopo aver raggiunto 10.000.000 di Punti
+      if (def.currency === 'crownMoney') {
+        return hasReachedFreezeUnlockScore();
+      }
+
       if (def.currency === 'crown') {
         const sealUnlocked = gameState.crowns > 0 ||
           getEffectiveSkillLevel('greenOrbsUnlock') > 0 ||
@@ -4942,7 +5118,11 @@
           badge.style.border = '';
           badge.style.color = '';
         } else {
-          badge.textContent = def.currency === 'money' ? tr('COSTO: ${0}', cost) : tr('COSTO: {0} {1}', cost, currLabel);
+          if (def.currency === 'crownMoney') {
+            badge.textContent = tr('COSTO: {0} ◆ + ${1}', def.sealCost || 0, def.moneyCost || 0);
+          } else {
+            badge.textContent = def.currency === 'money' ? tr('COSTO: ${0}', cost) : tr('COSTO: {0} {1}', cost, currLabel);
+          }
           badge.className = 'font-yellow-legible text-xs sm:text-sm px-3 py-1 bg-[#14120f]';
           badge.style.border = `1px solid ${def.accent || '#8c6223'}`;
           badge.style.color = def.accent || '#fde047';
@@ -4966,11 +5146,19 @@
         return;
       }
 
-      const cost = def.costs[effLvl];
+      // CONGELAMENTO e NUCLEO INCANDESCENTE sono in conflitto: mai insieme.
+      if (skillId === 'overheatCore' && getEffectiveSkillLevel('freezeBall') > 0) {
+        audio.playMechanicalClick(0.6);
+        showBanner(tr('CONGELAMENTO ATTIVO: NUCLEO INCANDESCENTE NON DISPONIBILE'));
+        return;
+      }
+      if (skillId === 'freezeBall' && (pendingSkillLevels.overheatCore || 0) > 0) {
+        // Il congelamento annulla la selezione in coda del nucleo esplosivo.
+        delete pendingSkillLevels.overheatCore;
+      }
+
       const totals = getPendingTotals();
-      const canAfford = def.currency === 'crown'
-        ? totals.availCrowns >= cost
-        : (def.currency === 'money' ? totals.availMoney >= cost : totals.availVictory >= cost);
+      const canAfford = canAffordSkill(def, effLvl, totals);
 
       if (!canAfford) {
         audio.playMechanicalClick(0.6);
@@ -5018,6 +5206,21 @@
 
         gameState.skills[skillId] = Math.min(def.maxLevel, (gameState.skills[skillId] || 0) + addCount);
 
+        if (skillId === 'freezeBall' && gameState.skills.freezeBall > 0) {
+          // CONGELAMENTO e NUCLEO INCANDESCENTE sono incompatibili: il nucleo
+          // esplosivo viene rimosso e i PT investiti vengono rimborsati.
+          const ohLvl = gameState.skills.overheatCore || 0;
+          if (ohLvl > 0) {
+            const ohDef = SKILL_DEFINITIONS.overheatCore;
+            let refund = 0;
+            for (let i = 0; i < ohLvl; i++) refund += ohDef.costs[i] || 0;
+            gameState.upgradePoints += refund;
+            gameState.skills.overheatCore = 0;
+            delete pendingSkillLevels.overheatCore;
+            showBanner(tr('CONGELAMENTO ATTIVATO: NUCLEO INCANDESCENTE RIMOSSO (+{0} PT)', refund), 2800);
+          }
+        }
+
         if (skillId === 'extraBalls') {
           const diffBonusBalls = getActiveDifficultyConfig().bonusStartBalls || 0;
           gameState.maxBallsPerRound = 1 + diffBonusBalls + gameState.skills.extraBalls;
@@ -5064,16 +5267,11 @@
       const confirmedLvl = gameState.skills[skillId] || 0;
       if (confirmedLvl <= 0) return;
 
-      const refundedCost = def.costs[confirmedLvl - 1] || 0;
+      const refund = getSkillPrice(def, confirmedLvl - 1);
       gameState.skills[skillId] = confirmedLvl - 1;
-
-      if (def.currency === 'crown') {
-        gameState.crowns += refundedCost;
-      } else if (def.currency === 'money') {
-        gameState.money += refundedCost;
-      } else {
-        gameState.upgradePoints += refundedCost;
-      }
+      gameState.upgradePoints += refund.victory;
+      gameState.money += refund.money;
+      gameState.crowns += refund.crowns;
 
       if (skillId === 'extraBalls') {
         const diffBonusBalls = getActiveDifficultyConfig().bonusStartBalls || 0;
@@ -5093,7 +5291,12 @@
       }
 
       audio.playCoin();
-      showBanner(`ABILITÀ RESETTATA: +${def.currency === 'money' ? '$' + refundedCost : refundedCost + (def.currency === 'crown' ? ' ◆' : ' PT')}`);
+      const refundLabel = [
+        refund.victory > 0 ? `${refund.victory} PT` : '',
+        refund.crowns > 0 ? `${refund.crowns} ◆` : '',
+        refund.money > 0 ? `$${refund.money}` : ''
+      ].filter(Boolean).join(' + ');
+      showBanner(`ABILITÀ RESETTATA: +${refundLabel}`);
       updateHUD();
       renderSkillTree();
       updateTreeTooltip(skillId);
@@ -5162,7 +5365,8 @@
       const owned = Object.keys(SKILL_DEFINITIONS).filter((id) => {
         const def = SKILL_DEFINITIONS[id];
         const lvl = gameState.skills[id] || 0;
-        return def && lvl > 0 && lvl < def.maxLevel;
+        // CONGELAMENTO è speciale (Sigilli + soldi): non entra nel mercato nero
+        return def && def.currency !== 'crownMoney' && lvl > 0 && lvl < def.maxLevel;
       });
       for (let i = owned.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -5659,6 +5863,10 @@
           renderBlackMarket();
           if (panel) { panel.style.opacity = '1'; panel.style.pointerEvents = 'auto'; }
           try { audio.playUpgrade(); } catch (e) {}
+          // Navigazione con freccette / gamepad: parte dal primo slot
+          navScope = 'bm';
+          lastBmNavIndex = 0;
+          requestAnimationFrame(initNavFocus);
           // Spiega il pannello interno la prima volta (acquisto Sigillo + offerte abilità).
           maybeShowBlackMarketPanelTutorial();
         }, 1200);
@@ -5668,6 +5876,11 @@
     function closeBlackMarket() {
       clearTimeout(bmZoomTimer);
       clearTimeout(bmPanelTimer);
+      if (navScope === 'bm') {
+        navScope = null;
+        clearNavFocus();
+      }
+      lastBmNavIndex = 0;
       const modal = document.getElementById('modal-black-market');
       if (modal) modal.classList.add('hidden');
       const panel = document.getElementById('bm-panel');
@@ -5732,6 +5945,15 @@
       renderSkillTree();
     }
 
+    let bmMessageTimer = null;
+    function flashBmMessage(msg) {
+      const wallet = document.getElementById('bm-wallet');
+      if (!wallet) return;
+      wallet.textContent = msg;
+      clearTimeout(bmMessageTimer);
+      bmMessageTimer = setTimeout(() => { renderBlackMarket(); }, 1100);
+    }
+
     function renderBlackMarket() {
       const wallet = document.getElementById('bm-wallet');
       const sealBtn = document.getElementById('bm-buy-seal');
@@ -5744,6 +5966,8 @@
         sealBtn.innerHTML = `<span>${tp('SIGILLO', 'SEAL')}</span><span class="text-[#e0bf74]">$${BLACK_MARKET_SEAL_PRICE}</span>`;
         sealBtn.disabled = !can;
         sealBtn.classList.toggle('bm-slot-off', !can);
+        sealBtn.dataset.bmSlot = 'seal';
+        sealBtn.dataset.bmIndex = '0';
       }
       if (offersEl) {
         offersEl.innerHTML = '';
@@ -5751,9 +5975,16 @@
           const id = blackMarketOffers[i];
           const btn = document.createElement('button');
           btn.type = 'button';
+          btn.dataset.bmSlot = id ? 'offer' : 'empty';
+          btn.dataset.bmIndex = String(i + 1);
           if (!id) {
-            btn.className = 'bm-slot bm-slot-empty aspect-[4/3]';
-            btn.disabled = true;
+            // Slot vuoto: resta selezionabile con freccette/gamepad
+            btn.className = 'bm-slot bm-slot-empty aspect-[4/3] flex items-center justify-center px-2 text-center';
+            btn.innerHTML = `<span class="font-pixel text-[9px] tracking-wider text-[#6b6458]">${tp('SLOT VUOTO', 'EMPTY SLOT')}</span>`;
+            btn.addEventListener('click', () => {
+              audio.playMechanicalClick(0.6);
+              flashBmMessage(tp('SLOT VUOTO', 'EMPTY SLOT'));
+            });
             offersEl.appendChild(btn);
             continue;
           }
@@ -5765,9 +5996,19 @@
           btn.className = 'bm-slot aspect-[4/3] flex flex-col items-center justify-center gap-2 px-2 text-center' + (can ? '' : ' bm-slot-off');
           btn.innerHTML = `<span class="font-pixel text-[10px] leading-tight tracking-wider text-[#ded8c8]">${tr(def.title)}</span>`
             + `<span class="font-pixel text-[11px] text-[#d8b877]">$${cost}</span>`;
-          if (can) btn.addEventListener('click', () => buySkillToMaxWithMoney(id));
+          btn.addEventListener('click', () => {
+            const currentLvl = gameState.skills[id] || 0;
+            const need = (def.maxLevel - currentLvl) * BLACK_MARKET_PRICE_PER_LEVEL;
+            if (gameState.money < need) {
+              audio.playMechanicalClick(0.6);
+              flashBmMessage(tp('SOLDI INSUFFICIENTI!', 'NOT ENOUGH CASH!'));
+              return;
+            }
+            buySkillToMaxWithMoney(id);
+          });
           offersEl.appendChild(btn);
         }
+        restoreBlackMarketNavFocus();
       }
     }
 
@@ -5788,12 +6029,9 @@
       const pendingLvl = pendingSkillLevels[skillId] || 0;
       const effLvl = confirmedLvl + pendingLvl;
       const isMax = effLvl >= def.maxLevel;
-      const cost = isMax ? 0 : def.costs[effLvl];
       const totals = getPendingTotals();
 
-      const canAfford = !isMax && (def.currency === 'crown'
-        ? totals.availCrowns >= cost
-        : (def.currency === 'money' ? totals.availMoney >= cost : totals.availVictory >= cost));
+      const canAfford = !isMax && canAffordSkill(def, effLvl, totals);
       const isNew = newlyDiscoveredSkills.has(skillId);
       const isUnaffordableGray = !isMax && !canAfford && pendingLvl === 0 && confirmedLvl === 0;
       const isPartiallyUnaffordable = !isMax && !canAfford && pendingLvl === 0 && confirmedLvl > 0;
@@ -6238,7 +6476,8 @@
         ['greenOrbsUnlock', 'royalMultiplier'],
         ['greenPowerMastery', 'greenMultiball', 'luckyBallCrown', 'multiballEcho'],
         ['giantGreenBall', 'cosmicOrbit', 'dragonBreath', 'phoenixRebirth'],
-        ['perfectTiming']
+        ['perfectTiming'],
+        ['freezeBall']
       ];
       sealTiers.forEach((ids, tIdx) => {
         const visibleIds = ids.filter((id) => isSkillVisible(id));
@@ -6271,11 +6510,16 @@
       });
 
       updateTreeActionButtons();
-      requestAnimationFrame(drawTreeConnections);
+      requestAnimationFrame(() => {
+        drawTreeConnections();
+        // Evidenzia il nodo selezionato con freccette / gamepad
+        if (gameState.phase === 'SKILL_TREE' && navScope === 'skill') initNavFocus();
+      });
     }
 
     function openSkillTree(advanceAfter = true) {
       gameState.phase = 'SKILL_TREE';
+      navScope = 'skill';
       clearPendingSkillSelections();
       audio.playCarriageReturn();
       document.getElementById('modal-round-summary').classList.add('hidden');
@@ -6356,15 +6600,19 @@
 
       const enc = getCurrentEncounter();
 
-      // Applica il gimmick dello scontro (boss minori)
+      const activeGimmicks = (enc.gimmicks && enc.gimmicks.length)
+        ? enc.gimmicks
+        : (enc.gimmick ? [enc.gimmick] : []);
+
+      // Applica i gimmick dello scontro (in Difficile l'ultima Ante ne ha DUE)
       gameState.disabledSkillId = null;
       gameState.gimmickBallStolen = false;
       gameState.gamblerRemoved = [];
-      if (enc.gimmick) {
-        if (enc.gimmick.id === 'GAMBLER') {
+      if (activeGimmicks.length > 0) {
+        if (activeGimmicks.some((g) => g.id === 'GAMBLER')) {
           gameState.gamblerRemoved = pickGamblerRemovals(enc.ante, Math.floor(Math.random() * GAMBLER_PAIRS.length));
         }
-        if (enc.gimmick.disableSkill) {
+        if (activeGimmicks.some((g) => g.disableSkill)) {
           // Si può rubare qualsiasi abilità attivabile/reattiva che il giocatore possiede,
           // così il boss riesce quasi sempre a togliere qualcosa e a dirci COSA.
           const candidates = [
@@ -6376,20 +6624,28 @@
             gameState.disabledSkillId = candidates[Math.floor(Math.random() * candidates.length)];
           }
         }
-        if (enc.gimmick.ballCost) {
+        const totalBallCost = activeGimmicks.reduce((sum, g) => sum + (g.ballCost || 0), 0);
+        if (totalBallCost > 0) {
           const ballsBefore = gameState.ballsRemaining;
-          gameState.ballsRemaining = Math.max(1, ballsBefore - enc.gimmick.ballCost);
+          gameState.ballsRemaining = Math.max(1, ballsBefore - totalBallCost);
           gameState.gimmickBallStolen = gameState.ballsRemaining < ballsBefore;
         }
-        const gimmickText = describeGimmick(enc.gimmick);
-        // Le rimozioni (abilità disattivata / oggetti rubati / pallina rubata)
-        // restano più a lungo a schermo per essere lette con calma.
-        const isRemoval = ['TALENT_THIEF', 'GAMBLER', 'BALL_THIEF'].includes(enc.gimmick.id);
-        setTimeout(() => showBanner(`${tr(enc.gimmick.name)}: ${gimmickText}`, isRemoval ? 3400 : 1900), 650);
+        // Un banner per ogni malus attivo, scaglionati per poterli leggere
+        activeGimmicks.forEach((g, idx) => {
+          const gimmickText = describeGimmick(g);
+          // Le rimozioni (abilità disattivata / oggetti rubati / pallina rubata)
+          // restano più a lungo a schermo per essere lette con calma.
+          const isRemoval = ['TALENT_THIEF', 'GAMBLER', 'BALL_THIEF'].includes(g.id);
+          setTimeout(() => showBanner(`${tr(g.name)}: ${gimmickText}`, isRemoval ? 3400 : 1900), 650 + idx * 2100);
+        });
       }
 
+      // Prepara l'eventuale minigioco retrò del Boss III
+      initBossMinigame(enc);
+
       if (enc.isFinalBoss) {
-        gameState.activeCurse = enc.gimmick || null;
+        gameState.activeCurse = activeGimmicks[0] || null;
+        gameState.activeCurse2 = activeGimmicks[1] || null;
         audio.setBossMusicMode(true);
         buildBumpers();
         rebuildTableObstacles();
@@ -6401,6 +6657,7 @@
         return;
       } else {
         gameState.activeCurse = null;
+        gameState.activeCurse2 = null;
         audio.setBossMusicMode(false);
         showBanner(tr('BOSS {0}: {1}', enc.roman, tr(enc.name)));
       }
@@ -6427,8 +6684,13 @@
       document.getElementById('fbi-ante-label').textContent = `ANTE ${enc.anteRoman}`;
       document.getElementById('fbi-boss-name').textContent = tr(enc.name);
       document.getElementById('fbi-target-score').textContent = enc.target.toLocaleString('it-IT');
-      document.getElementById('fbi-curse-name').textContent = tr(gameState.activeCurse ? gameState.activeCurse.name : 'MALEDIZIONE OSCURA');
-      document.getElementById('fbi-curse-desc').textContent = tr(gameState.activeCurse ? gameState.activeCurse.desc : 'Il Boss Finale scatena tutta la sua furia!');
+      const introCurseList = [gameState.activeCurse, gameState.activeCurse2].filter(Boolean);
+      document.getElementById('fbi-curse-name').textContent = introCurseList.length
+        ? introCurseList.map((c) => tr(c.name)).join(' + ')
+        : tr('MALEDIZIONE OSCURA');
+      document.getElementById('fbi-curse-desc').textContent = introCurseList.length
+        ? introCurseList.map((c) => `${tr(c.name)}: ${tr(c.desc)}`).join('  ·  ')
+        : tr('Il Boss Finale scatena tutta la sua furia!');
 
       // Riavvia animazione di schianto sul tavolo e crepa sullo sfondo
       card.classList.remove('boss-slam-card');
@@ -6524,7 +6786,13 @@
           preferredSide: isMobile ? 'top' : 'right'
         },
         {
-          title: '5. TUTTO PRONTO!',
+          title: '5. COMANDI GAMEPAD',
+          body: 'Con un controller collegato: LT/LB o D-Pad SINISTRA per la paletta sinistra, RT/RB o D-Pad DESTRA per la destra, A per caricare e lanciare la pallina (e per il TEMPO PERFETTO), START per la pausa. Nei menu usa D-Pad SU/GIU e A per confermare.',
+          getTargetEl: () => document.getElementById('pinball-canvas'),
+          preferredSide: 'left'
+        },
+        {
+          title: '6. TUTTO PRONTO!',
           body: 'Non perdere tutte le palline prima di raggiungere l\'obiettivo del Boss. Clicca su INIZIA PARTITA e buona fortuna!',
           getTargetEl: () => document.getElementById('pinball-canvas'),
           preferredSide: 'left',
@@ -7670,7 +7938,7 @@
                 spawnShockwave(b.x, b.y, '#6f9c86', 26);
                 const cosmicBonus = tryTriggerSkill('cosmicOrbit') ? gameState.skills.cosmicOrbit * 180 : 0;
                 addChips(160 + cosmicBonus, b.x, b.y - 12, '#4ade80');
-                if (gameState.activeCurse?.id !== 'RUSTED_BUMPERS') {
+                if (!hasActiveCurse('RUSTED_BUMPERS')) {
                   addMultFraction(0.25 * (1 + (gameState.skills.bumperMult || 0)), b.x, b.y - 26, '#4ade80');
                 }
               }
@@ -7822,6 +8090,444 @@
       }
     }
 
+    /**
+     * =========================================================================
+     * BOSS III — MINIGIOCHI RETRÒ CON ANIMAZIONI E SUONI
+     * SPACE INVADERS / PAC-MAN / TETRIS / BUBBLE BOBBLE
+     * Attivi solo se il malus dello scontro è uno di questi. Lo stato vive in
+     * `miniBoss`, aggiornato in updateBossMinigame() e disegnato in drawBossMinigame().
+     * =========================================================================
+     */
+    let miniBoss = null;      // primo minigioco attivo
+    let miniBossExtra = null; // secondo minigioco attivo (Difficile, ultima Ante)
+
+    const MINI_TETROMINOES = [
+      { cells: [[0, 0], [1, 0], [2, 0], [3, 0]], color: '#facc15' }, // I
+      { cells: [[0, 0], [1, 0], [0, 1], [1, 1]], color: '#4ade80' }, // O
+      { cells: [[0, 0], [1, 0], [2, 0], [1, 1]], color: '#c084fc' }, // T
+      { cells: [[0, 0], [1, 0], [2, 0], [2, 1]], color: '#38bdf8' }, // L
+      { cells: [[0, 1], [1, 1], [2, 1], [2, 0]], color: '#fb923c' }, // J
+      { cells: [[1, 0], [2, 0], [0, 1], [1, 1]], color: '#f87171' }  // S
+    ];
+
+    const MINI_BOSS_IDS = ['SPACE_INVADERS', 'PACMAN', 'TETRIS', 'BUBBLE_BOBBLE'];
+
+    function createMiniBossState(id) {
+      if (id === 'SPACE_INVADERS') {
+        return {
+          id,
+          ship: { x: 44, y: 170, dir: 1, speed: 82 },
+          shootCd: 0.55,
+          bullets: [],
+          stars: Array.from({ length: 26 }, () => ({
+            x: 30 + Math.random() * 386,
+            y: 46 + Math.random() * 590,
+            sp: 6 + Math.random() * 16
+          }))
+        };
+      }
+      if (id === 'PACMAN') {
+        return {
+          id,
+          x: 80,
+          y: 140,
+          wpIndex: 0,
+          speed: 74,
+          mouth: 0,
+          eatCd: 0,
+          faceAngle: 0,
+          // Circuito che gira per tutto il tavolo, passando vicino alle file di sfere
+          path: [
+            { x: 80, y: 140 }, { x: 212, y: 132 }, { x: 344, y: 148 },
+            { x: 366, y: 288 }, { x: 344, y: 430 }, { x: 262, y: 470 },
+            { x: 212, y: 440 }, { x: 162, y: 470 }, { x: 78, y: 430 },
+            { x: 58, y: 288 }
+          ]
+        };
+      }
+      if (id === 'TETRIS') {
+        return { id, spawnCd: 0.8, pieces: [] };
+      }
+      if (id === 'BUBBLE_BOBBLE') {
+        return { id, phase: 'idle', timer: 4.2, armX: 212, armLen: 0, targetLen: 0, holdT: 0 };
+      }
+      return null;
+    }
+
+    function initBossMinigame(enc) {
+      miniBoss = null;
+      miniBossExtra = null;
+      if (!enc) return;
+      const list = (enc.gimmicks && enc.gimmicks.length)
+        ? enc.gimmicks
+        : (enc.gimmick ? [enc.gimmick] : []);
+      const miniIds = list
+        .map((g) => (g ? g.id : null))
+        .filter((id) => MINI_BOSS_IDS.includes(id));
+      if (miniIds[0]) miniBoss = createMiniBossState(miniIds[0]);
+      if (miniIds[1]) miniBossExtra = createMiniBossState(miniIds[1]);
+    }
+
+    function isMiniBossInteractive() {
+      return Boolean(
+        (miniBoss || miniBossExtra) &&
+        gameState.phase === 'PLAYING' &&
+        !gameState.ballDraining &&
+        !gameState.roundFinishing &&
+        !ball.waitingOnPlunger &&
+        !ball.inLane &&
+        !ball.inTunnel &&
+        !ball.onRamp
+      );
+    }
+
+    // Collisione cerchio-rettangolo: restituisce normale e penetrazione.
+    function miniCircleRect(cx, cy, r, rx, ry, rw, rh) {
+      const nx = Math.max(rx, Math.min(cx, rx + rw));
+      const ny = Math.max(ry, Math.min(cy, ry + rh));
+      const dx = cx - nx;
+      const dy = cy - ny;
+      const d2 = dx * dx + dy * dy;
+      if (d2 >= r * r) return null;
+      if (d2 < 0.0001) {
+        // Centro del cerchio dentro il rettangolo: spingi verso il lato più vicino
+        const left = cx - rx;
+        const right = rx + rw - cx;
+        const top = cy - ry;
+        const bottom = ry + rh - cy;
+        const minEdge = Math.min(left, right, top, bottom);
+        let dir = { nx: 0, ny: 1 };
+        if (minEdge === left) dir = { nx: -1, ny: 0 };
+        else if (minEdge === right) dir = { nx: 1, ny: 0 };
+        else if (minEdge === top) dir = { nx: 0, ny: -1 };
+        return { nx: dir.nx, ny: dir.ny, depth: r + minEdge };
+      }
+      const d = Math.sqrt(d2);
+      return { nx: dx / d, ny: dy / d, depth: r - d };
+    }
+
+    function updateBossMinigame(dt) {
+      const active = [miniBoss, miniBossExtra].filter(Boolean);
+      if (active.length === 0) return;
+      const sdt = Math.max(0, Math.min(dt, 0.05));
+      const interactive = isMiniBossInteractive();
+      const primary = miniBoss;
+      // Il corpo storico usa la variabile `miniBoss`: la puntiamo al minigioco corrente.
+      active.forEach((mb) => {
+        miniBoss = mb;
+        updateSingleMiniBoss(sdt, interactive);
+      });
+      miniBoss = primary;
+    }
+
+    function updateSingleMiniBoss(sdt, interactive) {
+      if (miniBoss.id === 'SPACE_INVADERS') {
+        const mb = miniBoss;
+        const s = mb.ship;
+        s.y += s.dir * s.speed * sdt;
+        if (s.y < 120) { s.y = 120; s.dir = 1; }
+        if (s.y > 520) { s.y = 520; s.dir = -1; }
+
+        mb.shootCd -= sdt;
+        if (interactive && mb.shootCd <= 0) {
+          mb.shootCd = 0.7 + Math.random() * 0.45;
+          const dx = ball.x - s.x;
+          const dy = ball.y - s.y;
+          const dist = Math.max(1, Math.hypot(dx, dy));
+          mb.bullets.push({
+            x: s.x + 14,
+            y: s.y,
+            vx: (dx / dist) * 305,
+            vy: (dy / dist) * 305,
+            life: 4
+          });
+          audio.playInvaderShot();
+        }
+
+        for (let i = mb.bullets.length - 1; i >= 0; i--) {
+          const b = mb.bullets[i];
+          b.x += b.vx * sdt;
+          b.y += b.vy * sdt;
+          b.life -= sdt;
+          if (b.life <= 0 || b.x < 24 || b.x > 434 || b.y < 36 || b.y > 668) {
+            mb.bullets.splice(i, 1);
+            continue;
+          }
+          if (interactive && Math.hypot(b.x - ball.x, b.y - ball.y) < ball.radius + 4) {
+            mb.bullets.splice(i, 1);
+            gameState.chips = Math.max(0, gameState.chips - 250);
+            ball.vx += (ball.x < b.x ? -1 : 1) * 220;
+            ball.vy -= 140;
+            ball.stallTimer = 0;
+            audio.playInvaderHit();
+            spawnShockwave(ball.x, ball.y, '#f87171', 30);
+            spawnParticles(ball.x, ball.y, '#f87171', 12);
+            spawnFloatingText(ball.x, ball.y - 12, '-250', '#f87171');
+            updateHUD();
+          }
+        }
+        return;
+      }
+
+      if (miniBoss.id === 'PACMAN') {
+        const pm = miniBoss;
+        const target = pm.path[pm.wpIndex];
+        const dx = target.x - pm.x;
+        const dy = target.y - pm.y;
+        const dist = Math.hypot(dx, dy) || 0.0001;
+        const step = pm.speed * sdt;
+        if (dist <= step + 2) {
+          pm.x = target.x;
+          pm.y = target.y;
+          pm.wpIndex = (pm.wpIndex + 1) % pm.path.length;
+        } else {
+          pm.x += (dx / dist) * step;
+          pm.y += (dy / dist) * step;
+        }
+        pm.faceAngle = Math.atan2(dy, dx);
+        pm.mouth += sdt * 10;
+        if (pm.eatCd > 0) pm.eatCd -= sdt;
+
+        // Mangia le sfere bianche vicine (restano fuori gioco più a lungo)
+        if (pm.eatCd <= 0) {
+          for (let i = 0; i < pellets.length; i++) {
+            const p = pellets[i];
+            if (p.cooldown > 0) continue;
+            if (Math.hypot(pm.x - p.x, pm.y - p.y) < 30) {
+              p.cooldown = 6.0;
+              pm.eatCd = 0.16;
+              audio.playPacChomp();
+              spawnParticles(p.x, p.y, '#fde047', 5);
+              spawnFloatingText(p.x, p.y - 12, 'GNAM!', '#fde047');
+              break;
+            }
+          }
+        }
+        return;
+      }
+
+      if (miniBoss.id === 'TETRIS') {
+        const mb = miniBoss;
+        mb.spawnCd -= sdt;
+        if (mb.spawnCd <= 0) {
+          mb.spawnCd = 1.15 + Math.random() * 0.55;
+          const shape = MINI_TETROMINOES[Math.floor(Math.random() * MINI_TETROMINOES.length)];
+          const cell = 16;
+          const widthCells = Math.max(...shape.cells.map((c) => c[0])) + 1;
+          mb.pieces.push({
+            x: 48 + Math.random() * Math.max(10, 338 - widthCells * cell),
+            y: 44,
+            cells: shape.cells,
+            color: shape.color,
+            vy: 34 + Math.random() * 18,
+            fxCd: 0
+          });
+          audio.playTetrisDrop();
+        }
+
+        for (let i = mb.pieces.length - 1; i >= 0; i--) {
+          const pc = mb.pieces[i];
+          pc.y += pc.vy * sdt;
+          if (pc.fxCd > 0) pc.fxCd -= sdt;
+
+          // Tutti i blocchi del tetramino collidono con la pallina (e con NIENT'ALTRO
+          // del tavolo): si risolve la penetrazione più profonda del frame.
+          const cell = 16;
+          if (interactive) {
+            let bestHit = null;
+            for (let ci = 0; ci < pc.cells.length; ci++) {
+              const c = pc.cells[ci];
+              const rx = pc.x + c[0] * cell;
+              const ry = pc.y + c[1] * cell;
+              const hit = miniCircleRect(ball.x, ball.y, ball.radius + 0.5, rx, ry, cell, cell);
+              if (hit && (!bestHit || hit.depth > bestHit.depth)) bestHit = hit;
+            }
+            if (bestHit) {
+              ball.x += bestHit.nx * (bestHit.depth + 1.2);
+              ball.y += bestHit.ny * (bestHit.depth + 1.2);
+              ball.vx += bestHit.nx * 150;
+              // Direzione corretta in base a dove arriva la pallina
+              if (bestHit.ny > 0.01) {
+                ball.vy = Math.max(ball.vy, bestHit.ny * 140 + 80);
+              } else if (bestHit.ny < -0.01) {
+                ball.vy = Math.min(ball.vy, bestHit.ny * 140 - 80);
+              }
+              ball.stallTimer = 0;
+              if (pc.fxCd <= 0) {
+                pc.fxCd = 0.12;
+                spawnParticles(ball.x, ball.y, pc.color, 6);
+                audio.playMechanicalClick(0.7);
+              }
+            }
+          }
+
+          let maxY = 0;
+          pc.cells.forEach((c) => { maxY = Math.max(maxY, pc.y + c[1] * cell + cell); });
+          if (maxY > 660) {
+            spawnParticles(pc.x + 16, 640, pc.color, 10);
+            mb.pieces.splice(i, 1);
+          }
+        }
+        return;
+      }
+
+      if (miniBoss.id === 'BUBBLE_BOBBLE') {
+        const mb = miniBoss;
+        if (mb.phase === 'idle') {
+          mb.timer -= sdt;
+          if (mb.timer <= 0 && interactive) {
+            mb.phase = 'extend';
+            mb.armLen = 0;
+          }
+        } else if (mb.phase === 'extend') {
+          const targetX = Math.max(70, Math.min(376, ball.x));
+          mb.armX += (targetX - mb.armX) * Math.min(1, sdt * 3.2);
+          mb.targetLen = Math.max(90, Math.min(540, ball.y - 45));
+          mb.armLen = Math.min(mb.targetLen, mb.armLen + 900 * sdt);
+          const tipX = mb.armX;
+          const tipY = 58 + mb.armLen;
+          if (interactive && Math.hypot(tipX - ball.x, tipY - ball.y) < ball.radius + 20) {
+            mb.phase = 'hold';
+            mb.holdT = 0.45;
+            audio.playBubbleGrab();
+            spawnParticles(ball.x, ball.y, '#67e8f9', 10);
+            spawnFloatingText(ball.x, ball.y - 14, 'PRESO!', '#67e8f9');
+          } else if (mb.armLen >= mb.targetLen) {
+            mb.phase = 'retract';
+          }
+        } else if (mb.phase === 'hold') {
+          mb.holdT -= sdt;
+          ball.x = mb.armX;
+          ball.y = 58 + mb.armLen + 12;
+          ball.vx = 0;
+          ball.vy = 0;
+          ball.stallTimer = 0;
+          if (mb.holdT <= 0) {
+            // Spara la pallina in un punto a caso del tavolo
+            const tx = 80 + Math.random() * 286;
+            const ty = 120 + Math.random() * 280;
+            ball.x = tx;
+            ball.y = ty;
+            ball.vx = (Math.random() - 0.5) * 360;
+            ball.vy = 90 + Math.random() * 120;
+            ball.inLane = false;
+            ball.inTunnel = false;
+            ball.onRamp = false;
+            audio.playBubbleGrab();
+            spawnShockwave(tx, ty, '#67e8f9', 42);
+            spawnParticles(tx, ty, '#a5f3fc', 18);
+            spawnFloatingText(tx, ty - 14, 'ZAP!', '#67e8f9');
+            mb.phase = 'retract';
+          }
+        } else if (mb.phase === 'retract') {
+          mb.armLen -= 360 * sdt;
+          if (mb.armLen <= 0) {
+            mb.armLen = 0;
+            mb.phase = 'idle';
+            mb.timer = 5.5 + Math.random() * 2;
+          }
+        }
+      }
+    }
+
+    function drawBossMinigame(g) {
+      if (gameState.phase !== 'PLAYING' && gameState.phase !== 'PAUSED') return;
+      const active = [miniBoss, miniBossExtra].filter(Boolean);
+      if (active.length === 0) return;
+      const primary = miniBoss;
+      // Il corpo storico usa `miniBoss`: la puntiamo al minigioco corrente.
+      active.forEach((mb) => {
+        miniBoss = mb;
+        drawSingleMiniBoss(g);
+      });
+      miniBoss = primary;
+    }
+
+    function drawSingleMiniBoss(g) {
+      const px = (x, y, w, h, color) => {
+        g.fillStyle = color;
+        g.fillRect(Math.round(x), Math.round(y), w, h);
+      };
+
+      if (miniBoss.id === 'SPACE_INVADERS') {
+        const mb = miniBoss;
+        const s = mb.ship;
+        g.save();
+        g.globalAlpha = 0.5;
+        mb.stars.forEach((st) => px(st.x, st.y, 1.6, 1.6, '#cbd5e1'));
+        g.globalAlpha = 1;
+        // Navicella pixel art
+        px(s.x - 10, s.y - 4, 20, 8, '#a3e635');
+        px(s.x - 6, s.y - 9, 12, 5, '#84cc16');
+        px(s.x - 4, s.y - 13, 8, 4, '#bef264');
+        px(s.x + 6, s.y - 2, 9, 4, '#65a30d');
+        px(s.x - 16, s.y + 2, 6, 3, '#65a30d');
+        px(s.x - 2, s.y - 7, 3, 3, '#111827');
+        // Proiettili
+        mb.bullets.forEach((b) => {
+          px(b.x - 2.5, b.y - 2.5, 5, 5, '#f87171');
+          px(b.x - 1, b.y - 1, 2, 2, '#fef2f2');
+        });
+        g.restore();
+        return;
+      }
+
+      if (miniBoss.id === 'PACMAN') {
+        const pm = miniBoss;
+        const open = Math.abs(Math.sin(pm.mouth)) * 0.62 + 0.05;
+        g.save();
+        g.translate(pm.x, pm.y);
+        g.rotate(pm.faceAngle || 0);
+        g.fillStyle = '#facc15';
+        g.beginPath();
+        g.moveTo(0, 0);
+        g.arc(0, 0, 11, open * Math.PI, (2 - open) * Math.PI);
+        g.closePath();
+        g.fill();
+        g.fillStyle = '#111827';
+        g.fillRect(2, -7, 3, 3);
+        g.restore();
+        return;
+      }
+
+      if (miniBoss.id === 'TETRIS') {
+        miniBoss.pieces.forEach((pc) => {
+          pc.cells.forEach((c) => {
+            const x = pc.x + c[0] * 16;
+            const y = pc.y + c[1] * 16;
+            px(x, y, 16, 16, pc.color);
+            px(x + 2, y + 2, 12, 3, 'rgba(255, 255, 255, 0.35)');
+            g.strokeStyle = '#050505';
+            g.lineWidth = 2;
+            g.strokeRect(Math.round(x) + 1, Math.round(y) + 1, 14, 14);
+          });
+        });
+        return;
+      }
+
+      if (miniBoss.id === 'BUBBLE_BOBBLE') {
+        const mb = miniBoss;
+        if (mb.phase === 'idle') {
+          // Anticipo: lampeggio sulla base quando sta per scendere
+          if (mb.timer < 1.1) {
+            px(202, 38, 20, 12, (Math.floor(mb.timer * 8) % 2 === 0) ? '#f472b6' : '#334155');
+          } else {
+            px(202, 38, 20, 12, '#334155');
+          }
+          return;
+        }
+        px(202, 38, 20, 12, '#334155');
+        const segs = Math.max(1, Math.ceil(mb.armLen / 12));
+        for (let i = 0; i < segs; i++) {
+          px(mb.armX - 4, 50 + i * 12, 8, 12, i % 2 === 0 ? '#67e8f9' : '#22d3ee');
+        }
+        const tipY = 58 + mb.armLen;
+        px(mb.armX - 9, tipY - 4, 18, 6, '#f472b6');
+        px(mb.armX - 12, tipY + 2, 5, 7, '#f472b6');
+        px(mb.armX + 7, tipY + 2, 5, 7, '#f472b6');
+      }
+    }
+
     function updatePhysics(dt) {
       if (gameState.phase !== 'PLAYING') return;
 
@@ -7865,7 +8571,7 @@
         ball.y = 572 + plunger.pull * 0.48;
       }
 
-      const respawnSpeed = gameState.activeCurse?.id === 'GHOST_PELLETS'
+      const respawnSpeed = hasActiveCurse('GHOST_PELLETS')
         ? 0.5
         : (1 + gameState.skills.densePellets * 0.35);
 
@@ -7914,7 +8620,7 @@
         f.angularVel = (f.angle - prevAngle) / Math.max(0.0001, dt);
       });
 
-      const gravity = gameState.activeCurse?.id === 'HEAVY_GRAVITY' ? 760 : 560;
+      const gravity = hasActiveCurse('HEAVY_GRAVITY') ? 760 : 560;
       updateExtraBalls(dt, gravity);
 
       if (ball.waitingOnPlunger || gameState.ballDraining) return;
@@ -8220,7 +8926,7 @@
               const baseBumperPts = (b.isExtra ? 180 : (b.y > 265 ? 200 : 150))
                 + (hasBumperBonus ? gameState.skills.bumperPower * 90 : 0)
                 + heavyPts;
-              if (gameState.activeCurse?.id === 'RUSTED_BUMPERS') {
+              if (hasActiveCurse('RUSTED_BUMPERS')) {
                 addChips(Math.round(baseBumperPts * 0.5), b.x, b.y - 14, '#a86464');
               } else {
                 addChips(baseBumperPts, b.x, b.y - 14, b.isExtra ? '#6ee7b7' : (hasBumperBonus ? '#fca5a5' : '#e0b865'));
@@ -8399,7 +9105,7 @@
               ball.vy = -Math.max(460, Math.abs(ball.vy) + boost * 0.65);
               spawnParticles(cp.x, cp.y, '#f43f5e', 8);
 
-              if (gameState.activeCurse?.id === 'BOUNCE_TAX') {
+              if (hasActiveCurse('BOUNCE_TAX')) {
                 addChips(-15, cp.x, cp.y - 14, '#ef4444');
               } else if (tryTriggerSkill('flipperFrenzy')) {
                 f.frenzyFlashTimer = 0.42;
@@ -8437,7 +9143,7 @@
             audio.playTunnel();
             spawnParticles(tunnel.inX, tunnel.inY, '#2dd4bf', 12);
 
-            if (gameState.activeCurse?.id === 'CURSED_TUNNEL') {
+            if (hasActiveCurse('CURSED_TUNNEL')) {
               const lost = Math.floor(gameState.chips * 0.5);
               addChips(-lost, tunnel.inX, tunnel.inY - 14, '#ef4444');
               showBanner('TUNNEL MALEDETTO! -50% PUNTI');
@@ -8551,6 +9257,9 @@
         t.alpha -= dt * 2.8;
       });
       ballTrail = ballTrail.filter((t) => t.alpha > 0);
+
+      // Minigiochi dei Boss III (Space Invaders, Pac-Man, Tetris, Bubble Bobble)
+      updateBossMinigame(dt);
     }
 
     /**
@@ -8567,7 +9276,7 @@
       ctx.scale(TABLE_SQUEEZE, 1);
 
       // E.T.: tavolo capovolto, la pallina sembra cadere verso l'alto
-      if (gameState.activeCurse?.id === 'ET_INVERTED') {
+      if (hasActiveCurse('ET_INVERTED')) {
         ctx.translate(0, TABLE_H);
         ctx.scale(1, -1);
       }
@@ -9300,6 +10009,9 @@
         ctx.restore();
       }
 
+      // Minigiochi dei Boss III (sopra tavolo e pallina)
+      drawBossMinigame(ctx);
+
       // Particelle
       particles.forEach((pt) => {
         ctx.save();
@@ -9457,6 +10169,9 @@
       const dt = lastFrameTime ? Math.min(0.05, (timestamp - lastFrameTime) / 1000) : 0.016;
       lastFrameTime = timestamp;
 
+      // Input da gamepad (console): palette, molla, pausa, menu
+      pollGamepad();
+
       const hadActivePower = Boolean(gameState.activeGreenPower);
       const hadGiantBall = Boolean(ball.giantActive);
       updatePhysics(dt);
@@ -9557,6 +10272,555 @@
         releasePlunger();
       }
     });
+
+    /* ---------------------- SUPPORTO GAMEPAD (CONSOLE) ---------------------- */
+    const GAMEPAD_BUTTONS = {
+      A: 0, B: 1, X: 2, Y: 3,
+      LB: 4, RB: 5, LT: 6, RT: 7,
+      BACK: 8, START: 9,
+      DPAD_UP: 12, DPAD_DOWN: 13, DPAD_LEFT: 14, DPAD_RIGHT: 15
+    };
+    let gamepadPrevButtons = {};
+    let gamepadFocusIndex = -1;
+    let gamepadWasConnected = false;
+
+    function getConnectedGamepad() {
+      if (!navigator.getGamepads) return null;
+      try {
+        const pads = navigator.getGamepads();
+        for (let i = 0; i < pads.length; i++) {
+          if (pads[i] && pads[i].connected) return pads[i];
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function isGamepadButtonDown(pad, index) {
+      const b = pad && pad.buttons ? pad.buttons[index] : null;
+      return Boolean(b && (b.pressed || b.value > 0.25));
+    }
+
+    function updateGamepadStatusUI() {
+      const el = document.getElementById('gamepad-status');
+      if (!el) return;
+      const connected = Boolean(getConnectedGamepad());
+      el.textContent = connected
+        ? tp('GAMEPAD COLLEGATO', 'GAMEPAD CONNECTED')
+        : tp('NESSUN GAMEPAD RILEVATO', 'NO GAMEPAD DETECTED');
+      el.style.color = connected ? '#59b38c' : '#8a8275';
+    }
+
+    function getGamepadFocusables() {
+      const openModals = [...document.querySelectorAll('[id^="modal-"]')]
+        .filter((m) => !m.classList.contains('hidden'));
+      const scope = openModals.length ? openModals[openModals.length - 1] : document.getElementById('modal-overlay');
+      if (!scope || scope.classList.contains('hidden')) return [];
+      return [...scope.querySelectorAll('button:not(:disabled)')].filter((el) => {
+        if (el.classList.contains('hidden')) return false;
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0;
+      });
+    }
+
+    function moveGamepadMenuFocus(dir) {
+      const list = getGamepadFocusables();
+      if (!list.length) return;
+      gamepadFocusIndex = (gamepadFocusIndex + dir + list.length) % list.length;
+      list.forEach((el) => el.classList.remove('gp-focus'));
+      const el = list[gamepadFocusIndex];
+      el.classList.add('gp-focus');
+      try { el.focus({ preventScroll: true }); } catch (e) {}
+      audio.playMechanicalClick(1.05);
+    }
+
+    function gamepadConfirm() {
+      const list = getGamepadFocusables();
+      const focused = document.activeElement;
+      // Conferma SOLO il pulsante evidenziato con il D-Pad, per evitare click a caso
+      if (focused && list.includes(focused) && focused.classList.contains('gp-focus')) {
+        focused.classList.remove('gp-focus');
+        focused.click();
+        return true;
+      }
+      const action = findAdvanceButton();
+      if (action) {
+        action.click();
+        return true;
+      }
+      return false;
+    }
+
+    /* ------- HUD (ABILITÀ/VOLUMI/AUDIO) e pannello volumi col gamepad ------- */
+    let hudFocusEl = null;
+    let audioFocusEl = null;
+    let audioStickCooldownUntil = 0;
+    let hudFocusLastAt = 0;
+    let hudStickUpSince = 0;
+    let audioMoveCooldownUntil = 0;
+    let navStickCooldownUntil = 0;
+
+    // Direzione dalla levetta sinistra, con deadzone e ripetizione
+    function readStickDirection(axisX, axisY, dead = 0.55) {
+      if (Math.abs(axisX) < dead && Math.abs(axisY) < dead) {
+        navStickCooldownUntil = 0;
+        return null;
+      }
+      const now = performance.now();
+      if (now < navStickCooldownUntil) return null;
+      navStickCooldownUntil = now + 190;
+      if (Math.abs(axisX) > Math.abs(axisY)) return axisX > 0 ? 'right' : 'left';
+      return axisY > 0 ? 'down' : 'up';
+    }
+
+    function isElementUsable(el) {
+      if (!el || !el.isConnected) return false;
+      if (el.classList.contains('hidden') || el.disabled) return false;
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0;
+    }
+
+    // Pulsanti HUD raggiungibili col pad durante il gioco (desktop e mobile)
+    function getHudFocusables() {
+      return ['btn-open-tree-hud', 'btn-open-tree-mobile', 'btn-open-settings-hud', 'btn-mobile-audio-box', 'btn-toggle-sound', 'btn-skip-boss']
+        .map((id) => document.getElementById(id))
+        .filter(isElementUsable);
+    }
+
+    function clearHudFocus() {
+      if (hudFocusEl) hudFocusEl.classList.remove('gp-focus');
+      hudFocusEl = null;
+    }
+
+    function moveHudFocus(dir) {
+      const list = getHudFocusables();
+      if (!list.length) return false;
+      const cur = hudFocusEl ? list.indexOf(hudFocusEl) : -1;
+      const next = ((cur < 0 ? 0 : cur + dir) + list.length) % list.length;
+      if (hudFocusEl) hudFocusEl.classList.remove('gp-focus');
+      hudFocusEl = list[next];
+      hudFocusEl.classList.add('gp-focus');
+      try { hudFocusEl.focus({ preventScroll: true }); } catch (e) {}
+      try { hudFocusEl.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {}
+      hudFocusLastAt = performance.now();
+      audio.playMechanicalClick(1.05);
+      return true;
+    }
+
+    // Cursori e pulsanti del pannello IMPOSTAZIONI AUDIO
+    function getAudioFocusables() {
+      const modal = document.getElementById('modal-audio-settings');
+      if (!modal || modal.classList.contains('hidden')) return [];
+      return [...modal.querySelectorAll('input[type="range"], button')].filter(isElementUsable);
+    }
+
+    function clearAudioFocus() {
+      if (audioFocusEl) audioFocusEl.classList.remove('gp-focus');
+      audioFocusEl = null;
+    }
+
+    function moveAudioFocus(dir) {
+      const list = getAudioFocusables();
+      if (!list.length) return false;
+      const cur = audioFocusEl ? list.indexOf(audioFocusEl) : -1;
+      const next = ((cur < 0 ? 0 : cur + dir) + list.length) % list.length;
+      if (audioFocusEl) audioFocusEl.classList.remove('gp-focus');
+      audioFocusEl = list[next];
+      audioFocusEl.classList.add('gp-focus');
+      try { audioFocusEl.focus({ preventScroll: true }); } catch (e) {}
+      try { audioFocusEl.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {}
+      audio.playMechanicalClick(1.05);
+      return true;
+    }
+
+    function adjustAudioFocus(delta) {
+      if (!audioFocusEl || audioFocusEl.tagName !== 'INPUT') return false;
+      const min = Number(audioFocusEl.min || 0);
+      const max = Number(audioFocusEl.max || 100);
+      const cur = Number(audioFocusEl.value);
+      const next = Math.max(min, Math.min(max, cur + delta));
+      if (next === cur) return false;
+      audioFocusEl.value = String(next);
+      audioFocusEl.dispatchEvent(new Event('input', { bubbles: true }));
+      return true;
+    }
+
+    function pollGamepad() {
+      const pad = getConnectedGamepad();
+      const connected = Boolean(pad);
+      if (connected !== gamepadWasConnected) {
+        gamepadWasConnected = connected;
+        updateGamepadStatusUI();
+      }
+      if (!pad) {
+        gamepadPrevButtons = {};
+        return;
+      }
+
+      const pressed = {};
+      Object.keys(GAMEPAD_BUTTONS).forEach((name) => {
+        pressed[name] = isGamepadButtonDown(pad, GAMEPAD_BUTTONS[name]);
+      });
+      const axisX = pad.axes && pad.axes.length ? pad.axes[0] : 0;
+      const axisY = pad.axes && pad.axes.length > 1 ? pad.axes[1] : 0;
+      const edge = (name) => pressed[name] && !gamepadPrevButtons[name];
+      const released = (name) => !pressed[name] && gamepadPrevButtons[name];
+      const controlsOpen = !document.getElementById('modal-controls')?.classList.contains('hidden');
+      const audioOpen = !document.getElementById('modal-audio-settings')?.classList.contains('hidden');
+      const skillTreeOpen = gameState.phase === 'SKILL_TREE'
+        && !document.getElementById('modal-skill-tree')?.classList.contains('hidden');
+      const blackMarketOpen = !document.getElementById('modal-black-market')?.classList.contains('hidden');
+      // Il Mercato Nero si apre SOPRA l'albero: ha la precedenza nella navigazione
+      const navMode = blackMarketOpen ? 'bm' : (skillTreeOpen ? 'skill' : null);
+      // Con una schermata di navigazione o il pannello volumi aperto il pad non pilota il tavolo
+      const playing = gameState.phase === 'PLAYING' && !navMode && !audioOpen;
+      // Modalità HUD: BACK seleziona ABILITÀ / VOLUMI / AUDIO mentre si gioca
+      const hudMode = playing && Boolean(hudFocusEl);
+      const tutorialOnTop = !document.getElementById('tutorial-overlay')?.classList.contains('hidden')
+        || !document.getElementById('skill-tutorial-overlay')?.classList.contains('hidden');
+
+      if (playing) {
+        if (hudMode) {
+          // Con i pulsanti HUD selezionati le frecce scelgono il pulsante, non le palette
+          setFlipperState('left', false);
+          setFlipperState('right', false);
+        } else {
+          setFlipperState('left', pressed.LT || pressed.LB || pressed.DPAD_LEFT);
+          setFlipperState('right', pressed.RT || pressed.RB || pressed.DPAD_RIGHT);
+        }
+      }
+
+      // Entra nella selezione HUD: BACK, Y, D-Pad SU o levetta sinistra tenuta in alto
+      if (playing && !hudMode) {
+        if (edge('Y') || edge('DPAD_UP')) {
+          moveHudFocus(1);
+        } else if (axisY < -0.7) {
+          const now = performance.now();
+          if (!hudStickUpSince) {
+            hudStickUpSince = now;
+          } else if (now - hudStickUpSince > 260) {
+            hudStickUpSince = 0;
+            moveHudFocus(1);
+          }
+        } else {
+          hudStickUpSince = 0;
+        }
+      } else {
+        hudStickUpSince = 0;
+      }
+
+      if (edge('A')) {
+        if (hudMode) {
+          const hudBtn = hudFocusEl;
+          clearHudFocus();
+          if (hudBtn) {
+            audio.init();
+            hudBtn.click();
+          }
+        } else if (audioOpen) {
+          if (audioFocusEl && audioFocusEl.tagName === 'BUTTON') {
+            const audioBtn = audioFocusEl;
+            clearAudioFocus();
+            audioBtn.click();
+          }
+        } else if (playing) {
+          audio.init();
+          lastTimingPressAt = performance.now();
+          startPlungerCharge();
+        } else if (tutorialOnTop) {
+          gamepadConfirm();
+        } else if (navMode) {
+          navScope = navMode;
+          if (!navFocusEl || !navFocusEl.isConnected) initNavFocus();
+          activateNavFocus();
+        } else if (controlsOpen) {
+          closeControlsModal();
+        } else if (isAnyModalOpen()) {
+          gamepadConfirm();
+        }
+      }
+      if (released('A') && plunger.charging) {
+        releasePlunger();
+      }
+
+      if (edge('START')) {
+        if (audioOpen) {
+          document.getElementById('btn-close-settings')?.click();
+        } else if (gameState.phase === 'PLAYING' || gameState.phase === 'PAUSED') {
+          audio.init();
+          togglePauseMenu();
+        } else if (isAnyModalOpen()) {
+          gamepadConfirm();
+        }
+      }
+
+      if (edge('BACK')) {
+        if (audioOpen) {
+          document.getElementById('btn-close-settings')?.click();
+        } else if (playing) {
+          if (hudFocusEl) {
+            clearHudFocus();
+          } else {
+            moveHudFocus(1);
+          }
+        }
+      }
+
+      if (edge('B')) {
+        if (controlsOpen) {
+          closeControlsModal();
+        } else if (audioOpen) {
+          document.getElementById('btn-close-settings')?.click();
+        } else if (blackMarketOpen) {
+          closeBlackMarket();
+        } else if (hudMode) {
+          clearHudFocus();
+        }
+      }
+
+      if (!playing) {
+        if (audioOpen) {
+          if (!audioFocusEl || !audioFocusEl.isConnected) moveAudioFocus(1);
+          if (edge('DPAD_UP')) moveAudioFocus(-1);
+          if (edge('DPAD_DOWN')) moveAudioFocus(1);
+          if (edge('DPAD_LEFT')) adjustAudioFocus(-5);
+          if (edge('DPAD_RIGHT')) adjustAudioFocus(5);
+          // Levetta sinistra: X regola il volume, Y cambia cursore
+          if (Math.abs(axisX) > 0.35) {
+            const now = performance.now();
+            if (now >= audioStickCooldownUntil && adjustAudioFocus(axisX > 0 ? 5 : -5)) {
+              audioStickCooldownUntil = now + 100;
+            }
+          } else {
+            audioStickCooldownUntil = 0;
+          }
+          if (Math.abs(axisY) > 0.55) {
+            const now = performance.now();
+            if (now >= audioMoveCooldownUntil) {
+              moveAudioFocus(axisY > 0 ? 1 : -1);
+              audioMoveCooldownUntil = now + 220;
+            }
+          } else {
+            audioMoveCooldownUntil = 0;
+          }
+        } else if (navMode && !tutorialOnTop) {
+          navScope = navMode;
+          if (!navFocusEl || !navFocusEl.isConnected) initNavFocus();
+          if (edge('DPAD_UP')) moveNavFocus('up');
+          if (edge('DPAD_DOWN')) moveNavFocus('down');
+          if (edge('DPAD_LEFT')) moveNavFocus('left');
+          if (edge('DPAD_RIGHT')) moveNavFocus('right');
+          const navStickDir = readStickDirection(axisX, axisY);
+          if (navStickDir) moveNavFocus(navStickDir);
+        } else {
+          if (edge('DPAD_UP')) moveGamepadMenuFocus(-1);
+          if (edge('DPAD_DOWN')) moveGamepadMenuFocus(1);
+          const menuStickDir = readStickDirection(axisX, axisY);
+          if (menuStickDir === 'up') moveGamepadMenuFocus(-1);
+          else if (menuStickDir === 'down') moveGamepadMenuFocus(1);
+        }
+        if (!audioOpen && audioFocusEl) clearAudioFocus();
+        if (!navMode) clearHudFocus();
+      } else if (hudMode) {
+        if (edge('DPAD_LEFT')) moveHudFocus(-1);
+        if (edge('DPAD_RIGHT')) moveHudFocus(1);
+        if (edge('DPAD_DOWN')) clearHudFocus();
+        const hudStickDir = readStickDirection(axisX, axisY);
+        if (hudStickDir === 'left') moveHudFocus(-1);
+        else if (hudStickDir === 'right') moveHudFocus(1);
+        else if (hudStickDir === 'down') clearHudFocus();
+        // Uscita automatica per non lasciare le palette ferme
+        if (hudFocusEl && performance.now() - hudFocusLastAt > 5000) {
+          clearHudFocus();
+        }
+      } else {
+        gamepadFocusIndex = -1;
+      }
+
+      // Pannello volumi chiuso (B/A/START o click): rimuovi l'evidenziazione residua
+      if (!audioOpen && audioFocusEl) clearAudioFocus();
+
+      gamepadPrevButtons = pressed;
+    }
+
+    window.addEventListener('gamepadconnected', () => {
+      audio.init();
+      updateGamepadStatusUI();
+      showBanner(tp('GAMEPAD COLLEGATO', 'GAMEPAD CONNECTED'));
+    });
+    window.addEventListener('gamepaddisconnected', () => {
+      updateGamepadStatusUI();
+    });
+
+    /* ------------------- NAVIGAZIONE ABILITÀ / MERCATO NERO ------------------- */
+    let navScope = null;        // 'skill' | 'bm' | null
+    let navFocusEl = null;
+    let lastSkillNavId = null;
+    let lastBmNavIndex = 0;
+
+    function isNavigableVisible(el) {
+      if (!el || !el.isConnected) return false;
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0;
+    }
+
+    function getSkillNavNodes() {
+      const nodes = [...document.querySelectorAll('#skill-tree-nodes [data-skill-id]')].filter(isNavigableVisible);
+      // Includi anche i pulsanti d'azione per poterli raggiungere con freccette/gamepad
+      ['btn-open-black-market', 'btn-reset-pending-skills', 'btn-confirm-skills', 'btn-next-round'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (isNavigableVisible(el)) nodes.push(el);
+      });
+      return nodes;
+    }
+
+    function getBlackMarketNavItems() {
+      const items = [];
+      const seal = document.getElementById('bm-buy-seal');
+      if (isNavigableVisible(seal)) items.push(seal);
+      document.querySelectorAll('#bm-offers [data-bm-index]').forEach((el) => {
+        if (isNavigableVisible(el)) items.push(el);
+      });
+      // Pulsante INDIETRO: raggiungibile con freccette/D-Pad/levetta
+      const back = document.getElementById('bm-back');
+      if (isNavigableVisible(back)) items.push(back);
+      return items;
+    }
+
+    function clearNavFocus() {
+      if (navFocusEl) navFocusEl.classList.remove('nav-focus');
+      navFocusEl = null;
+    }
+
+    function setNavFocus(el) {
+      if (!el) { clearNavFocus(); return; }
+      if (navFocusEl && navFocusEl !== el) navFocusEl.classList.remove('nav-focus');
+      navFocusEl = el;
+      el.classList.add('nav-focus');
+      try { el.focus({ preventScroll: true }); } catch (e) {}
+      if (el.dataset.skillId) {
+        lastSkillNavId = el.dataset.skillId;
+        markSkillRead(el.dataset.skillId, el);
+        updateTreeTooltip(el.dataset.skillId);
+      }
+      if (el.dataset.bmIndex !== undefined) {
+        lastBmNavIndex = Number(el.dataset.bmIndex) || 0;
+      }
+    }
+
+    function initNavFocus() {
+      if (navScope === 'skill') {
+        const nodes = getSkillNavNodes();
+        if (!nodes.length) return;
+        const keep = lastSkillNavId ? nodes.find((n) => n.dataset.skillId === lastSkillNavId) : null;
+        setNavFocus(keep || nodes[0]);
+      } else if (navScope === 'bm') {
+        const items = getBlackMarketNavItems();
+        if (!items.length) return;
+        const keep = items.find((n) => Number(n.dataset.bmIndex) === lastBmNavIndex);
+        setNavFocus(keep || items[0]);
+      }
+    }
+
+    function restoreBlackMarketNavFocus() {
+      if (navScope !== 'bm') return;
+      const items = getBlackMarketNavItems();
+      if (!items.length) return;
+      const keep = items.find((n) => Number(n.dataset.bmIndex) === lastBmNavIndex);
+      setNavFocus(keep || items[0]);
+    }
+
+    function moveNavFocus(direction) {
+      const items = navScope === 'skill'
+        ? getSkillNavNodes()
+        : (navScope === 'bm' ? getBlackMarketNavItems() : []);
+      if (!items.length) return;
+      if (!navFocusEl || !items.includes(navFocusEl)) {
+        setNavFocus(items[0]);
+        return;
+      }
+      const r0 = navFocusEl.getBoundingClientRect();
+      const cx = r0.left + r0.width / 2;
+      const cy = r0.top + r0.height / 2;
+      let best = null;
+      let bestScore = Infinity;
+      items.forEach((el) => {
+        if (el === navFocusEl) return;
+        const r = el.getBoundingClientRect();
+        const ex = r.left + r.width / 2;
+        const ey = r.top + r.height / 2;
+        const dx = ex - cx;
+        const dy = ey - cy;
+        let along = 0;
+        let across = 0;
+        if (direction === 'left') { along = -dx; across = Math.abs(dy); }
+        else if (direction === 'right') { along = dx; across = Math.abs(dy); }
+        else if (direction === 'up') { along = -dy; across = Math.abs(dx); }
+        else { along = dy; across = Math.abs(dx); }
+        if (along <= 4) return;
+        const score = along + across * 2.2;
+        if (score < bestScore) { bestScore = score; best = el; }
+      });
+      // Nessun elemento in quella direzione: passa al successivo/precedente (wrap)
+      if (!best) {
+        const idx = items.indexOf(navFocusEl);
+        const step = (direction === 'down' || direction === 'right') ? 1 : -1;
+        best = items[(idx + step + items.length) % items.length];
+      }
+      if (best) setNavFocus(best);
+    }
+
+    function activateNavFocus() {
+      if (!navFocusEl || !navFocusEl.isConnected) return false;
+      if (navScope === 'skill') {
+        if (navFocusEl.dataset.skillId) {
+          toggleSelectSkill(navFocusEl.dataset.skillId);
+        } else {
+          navFocusEl.click();
+        }
+        audio.playMechanicalClick(1.05);
+        return true;
+      }
+      if (navScope === 'bm') {
+        navFocusEl.click();
+        return true;
+      }
+      return false;
+    }
+
+    // Freccette + INVIO/SPAZIO quando si è nell'albero abilità o nel Mercato Nero
+    window.addEventListener('keydown', (e) => {
+      const skillOpen = gameState.phase === 'SKILL_TREE'
+        && !document.getElementById('modal-skill-tree')?.classList.contains('hidden');
+      const bmOpen = !document.getElementById('modal-black-market')?.classList.contains('hidden');
+      if (!skillOpen && !bmOpen) return;
+      // Se è aperto un tutorial sopra la schermata, lascia gestire lui SPAZIO/INVIO
+      if (!document.getElementById('tutorial-overlay')?.classList.contains('hidden')) return;
+      if (!document.getElementById('skill-tutorial-overlay')?.classList.contains('hidden')) return;
+
+      const dirMap = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' };
+      if (e.code === 'Escape' && bmOpen) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        closeBlackMarket();
+        return;
+      }
+      if (dirMap[e.code]) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        // Il Mercato Nero è sopra l'albero: le frecce devono muovere lui
+        navScope = bmOpen ? 'bm' : 'skill';
+        if (!navFocusEl || !navFocusEl.isConnected) initNavFocus();
+        moveNavFocus(dirMap[e.code]);
+        return;
+      }
+      if (e.code === 'Enter' || e.code === 'Space' || e.code === 'NumpadEnter') {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        navScope = bmOpen ? 'bm' : 'skill';
+        if (!navFocusEl || !navFocusEl.isConnected) initNavFocus();
+        activateNavFocus();
+      }
+    }, true);
 
     // Controllo Touch Multi-Touch su tutta l'area attorno e sopra il tavolo da flipper
     const touchZone = document.getElementById('playfield-touch-zone');
@@ -9729,7 +10993,8 @@
       'btn-endless-continue',
       'btn-close-curse-detail',
       'btn-resume-game',
-      'btn-close-settings'
+      'btn-close-settings',
+      'btn-close-controls'
     ];
 
     function isAnyModalOpen() {
@@ -9863,12 +11128,36 @@
         gameState.skipBossUnlocked = true;
       }
 
+      // CONGELAMENTO e NUCLEO INCANDESCENTE non possono convivere
+      if ((gameState.skills.freezeBall || 0) > 0) gameState.skills.overheatCore = 0;
+
       buildBumpers();
       rebuildTableObstacles();
       initCollectibles();
       updateHUD();
       refreshAdminSkillList();
       audio.playMechanicalClick(1.2);
+    }
+
+    function buildAdminGimmickOptions() {
+      const sel = document.getElementById('admin-gimmick');
+      if (!sel) return;
+      const current = sel.value;
+      sel.innerHTML = '';
+      const autoOpt = document.createElement('option');
+      autoOpt.value = 'auto';
+      autoOpt.textContent = 'AUTOMATICO';
+      const noneOpt = document.createElement('option');
+      noneOpt.value = 'none';
+      noneOpt.textContent = 'NESSUN MALUS';
+      sel.append(autoOpt, noneOpt);
+      BOSS_SPECIAL_POOL.forEach((g) => {
+        const opt = document.createElement('option');
+        opt.value = g.id;
+        opt.textContent = `${g.miniGame ? '★ ' : ''}${g.name}`;
+        sel.appendChild(opt);
+      });
+      if ([...sel.options].some((o) => o.value === current)) sel.value = current;
     }
 
     function openAdminPanel() {
@@ -9879,6 +11168,12 @@
       document.getElementById('admin-manche').value = String(enc.manche);
       document.getElementById('admin-boss-name').value = baseBossName;
       document.getElementById('admin-target').value = String(enc.target);
+      buildAdminGimmickOptions();
+      const gSel = document.getElementById('admin-gimmick');
+      if (gSel) {
+        const currGimmick = adminGimmickOverride !== null ? adminGimmickOverride : (enc.gimmick ? enc.gimmick.id : 'auto');
+        gSel.value = [...gSel.options].some((o) => o.value === currGimmick) ? currGimmick : 'auto';
+      }
       refreshAdminSkillList();
       document.getElementById('modal-admin').classList.remove('hidden');
       refreshI18n(true);
@@ -9935,6 +11230,23 @@
     document.getElementById('btn-admin-final')?.addEventListener('click', () => {
       adminJumpToBoss(getActiveDifficultyConfig().maxAnte, 3);
     });
+    document.getElementById('btn-admin-apply-gimmick')?.addEventListener('click', () => {
+      const sel = document.getElementById('admin-gimmick');
+      const val = sel ? sel.value : 'auto';
+      adminGimmickOverride = (val === 'auto') ? null : val;
+      // Nuova estrazione pulita per lo scontro di test
+      gimmickPickCache.clear();
+      const enc = getCurrentEncounter();
+      closeAdminPanel();
+      adminJumpToBoss(enc.ante, 3);
+      const g = (adminGimmickOverride && adminGimmickOverride !== 'none')
+        ? BOSS_SPECIAL_POOL.find((x) => x.id === adminGimmickOverride)
+        : null;
+      if (g) showBanner(`TEST MALUS: ${tr(g.name)}`, 2600);
+      else if (adminGimmickOverride === 'none') showBanner('TEST: NESSUN MALUS', 2200);
+      else showBanner('MALUS: AUTOMATICO', 2200);
+      audio.playUpgrade();
+    });
     document.getElementById('btn-admin-save-name')?.addEventListener('click', () => {
       const enc = getCurrentEncounter();
       const val = document.getElementById('admin-boss-name').value.trim();
@@ -9981,6 +11293,8 @@
       Object.keys(SKILL_DEFINITIONS).forEach((id) => {
         gameState.skills[id] = SKILL_DEFINITIONS[id].maxLevel;
       });
+      // Con CONGELAMENTO il nucleo esplosivo viene rimosso anche in admin
+      if ((gameState.skills.freezeBall || 0) > 0) gameState.skills.overheatCore = 0;
       gameState.maxBallsPerRound = 1 + (getActiveDifficultyConfig().bonusStartBalls || 0) + gameState.skills.extraBalls;
       gameState.ballsRemaining = gameState.maxBallsPerRound;
       gameState.skipBossUnlocked = true;
@@ -10349,6 +11663,23 @@
       document.getElementById('modal-audio-settings').classList.add('hidden');
     });
 
+    // Modale Controlli (tastiera / gamepad / touch)
+    function openControlsModal() {
+      audio.init();
+      audio.playMechanicalClick(1.05);
+      updateGamepadStatusUI();
+      document.getElementById('modal-controls').classList.remove('hidden');
+      refreshI18n(true);
+    }
+
+    function closeControlsModal() {
+      audio.playMechanicalClick(0.95);
+      document.getElementById('modal-controls').classList.add('hidden');
+    }
+
+    document.getElementById('btn-menu-controls').addEventListener('click', openControlsModal);
+    document.getElementById('btn-close-controls').addEventListener('click', closeControlsModal);
+
     document.getElementById('btn-toggle-fullscreen').addEventListener('click', () => {
       audio.playMechanicalClick(1.05);
       autoFullscreenEnabled = !autoFullscreenEnabled;
@@ -10511,6 +11842,7 @@
       renderPersonalBestUI();
       initCollectibles();
       updateHUD();
+      updateGamepadStatusUI();
       requestAnimationFrame(gameLoop);
       // Se il tutorial di sblocco MEDIA era rimasto in sospeso, mostralo nel menu.
       setTimeout(maybeShowMenuUnlockTutorial, 700);

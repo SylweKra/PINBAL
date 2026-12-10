@@ -430,7 +430,10 @@
           <button id="btn-menu-settings" type="button" class="btn-grit py-2.5 font-arcade font-bold text-sm sm:text-base tracking-wider">
             VOLUMI
           </button>
-          <button id="btn-exit-game" type="button" class="btn-grit py-2.5 font-arcade font-bold text-sm sm:text-base tracking-wider">
+          <button id="btn-menu-controls" type="button" class="btn-grit py-2.5 font-arcade font-bold text-xs sm:text-base tracking-wider">
+            CONTROLLI
+          </button>
+          <button id="btn-exit-game" type="button" class="btn-grit col-span-2 py-2.5 font-arcade font-bold text-sm sm:text-base tracking-wider">
             ESCI
           </button>
         </div>
@@ -698,6 +701,66 @@
   </div>
 
   <!-- ===================================================================== -->
+  <!-- MODALE CONTROLLI (TASTIERA / GAMEPAD / TOUCH)                         -->
+  <!-- ===================================================================== -->
+  <div id="modal-controls" class="hidden fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4">
+    <div class="grit-box crt-bezel w-full max-w-lg p-5 sm:p-6 border-2 border-[#2a7a58] shadow-[6px_6px_0_#000] max-h-[88vh] overflow-y-auto">
+      <div class="font-yellow-legible text-xs text-[#59b38c] tracking-widest mb-1">
+        COMANDI // CONSOLE & PC
+      </div>
+      <h2 class="font-pixel font-bold text-xl text-[#e0d8cc] mb-2">
+        CONTROLLI
+      </h2>
+      <div id="gamepad-status" class="font-pixel text-[10px] text-[#8a8275] mb-4">
+        NESSUN GAMEPAD RILEVATO
+      </div>
+
+      <div class="flex flex-col gap-3 text-left">
+        <div class="bg-[#0b0a09] border border-[#24201b] p-3">
+          <div class="font-pixel text-[11px] text-[#fde047] mb-1.5">GAMEPAD (CONSOLE)</div>
+          <ul class="text-sm text-[#d6cec2] leading-relaxed space-y-1">
+            <li>LT / LB oppure D-Pad SINISTRA: paletta SINISTRA</li>
+            <li>RT / RB oppure D-Pad DESTRA: paletta DESTRA</li>
+            <li>A (tieni premuto e rilascia): carica e lancia la pallina</li>
+            <li>A al contatto con la fionda: TEMPO PERFETTO</li>
+            <li>START: pausa / riprendi</li>
+            <li>D-Pad SU / GIU nei menu: sposta la selezione · A: conferma</li>
+            <li>D-Pad in ALBERO ABILITÀ / MERCATO NERO: sposta la selezione · A: attiva</li>
+            <li>BACK, Y o levetta in alto: seleziona ABILITÀ / VOLUMI / AUDIO · D-Pad o levetta: scegli · A: attiva</li>
+            <li>Pannello VOLUMI: D-Pad SU/GIU sceglie il cursore · SINISTRA/DESTRA o levetta sinistra: regola il volume</li>
+            <li>Levetta sinistra: naviga i menu, l'albero abilità e il Mercato Nero come il D-Pad</li>
+            <li>B: torna indietro / chiude il pannello aperto (es. Mercato Nero)</li>
+          </ul>
+        </div>
+
+        <div class="bg-[#0b0a09] border border-[#24201b] p-3">
+          <div class="font-pixel text-[11px] text-[#8ab8de] mb-1.5">TASTIERA</div>
+          <ul class="text-sm text-[#d6cec2] leading-relaxed space-y-1">
+            <li>FRECCIA SINISTRA / DESTRA (o A / D): palette</li>
+            <li>SPAZIO (o FRECCIA GIU / S): tieni premuto per caricare, rilascia per lanciare</li>
+            <li>SPAZIO al contatto con la fionda: TEMPO PERFETTO</li>
+            <li>ESC: pausa</li>
+            <li>SPAZIO / INVIO: avanza nei menu e nei tutorial</li>
+            <li>FRECCE in ALBERO ABILITÀ / MERCATO NERO: sposta la selezione · INVIO/SPAZIO: attiva</li>
+          </ul>
+        </div>
+
+        <div class="bg-[#0b0a09] border border-[#24201b] p-3">
+          <div class="font-pixel text-[11px] text-[#d7a1e0] mb-1.5">TOUCH</div>
+          <ul class="text-sm text-[#d6cec2] leading-relaxed space-y-1">
+            <li>Tocca a SINISTRA / DESTRA del tavolo: palette</li>
+            <li>Tocca in basso a DESTRA e tieni premuto: molla</li>
+          </ul>
+        </div>
+      </div>
+
+      <button id="btn-close-controls" type="button" class="btn-blood w-full py-3 mt-5 font-arcade font-bold text-sm tracking-wider">
+        CHIUDI
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
   <!-- POPOVER DETTAGLIO MALUS BOSS (CLICCABILE DA SCHEDA BOSS PC & MOBILE)  -->
   <!-- ===================================================================== -->
   <div id="modal-curse-detail" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
@@ -744,6 +807,17 @@
           <div class="grid grid-cols-2 gap-1.5 mt-2">
             <button id="btn-admin-next" type="button" class="btn-grit px-2 py-1.5 font-pixel text-[10px]">PROSSIMO BOSS ▶</button>
             <button id="btn-admin-final" type="button" class="btn-grit px-2 py-1.5 font-pixel text-[10px]">SALTA AL FINALE</button>
+          </div>
+          <div class="mt-2.5 pt-2 border-t border-[#1d2a24]">
+            <div class="font-pixel text-[10px] text-[#8a8275] mb-1">MALUS BOSS III (TEST)</div>
+            <div class="flex items-center gap-1.5">
+              <select id="admin-gimmick" class="flex-1 min-w-0 bg-black border border-[#2c3a33] px-1.5 py-1 text-[#dfe7e2] font-pixel text-xs">
+                <option value="auto">AUTOMATICO</option>
+                <option value="none">NESSUN MALUS</option>
+              </select>
+              <button id="btn-admin-apply-gimmick" type="button" class="btn-blood px-2 py-1 font-pixel text-[10px]">TEST ▶</button>
+            </div>
+            <div class="text-[9px] text-[#5f7a6c] font-pixel mt-1 leading-tight">Forza il malus e salta al Boss III dell'Ante corrente.</div>
           </div>
         </div>
 

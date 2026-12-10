@@ -1,0 +1,8 @@
+idea:
+il boss è proiettato nello sfondo del flipper a puntini 
+trovare grafiche da sostituire per l'hud,
+sfondo dietro il flipper?,
+abilità di battere il flipper;
+stile? gaming retrò? o mdoerno dentro una sala da gioco?
+boss giochi anni 80/90'? pacman,tetris,metal slug, street fighter, donkey kong, space invaders, galaga, bubble bobble, contra, double dragon, mortal kombat, sonic the hedgehog, super mario bros, mega man, castlevania, final fight, golden axe, r-type, out run, arkanoid.;
+malus personalizzati con animazioni e effetti sonori retrò;

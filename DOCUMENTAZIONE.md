@@ -41,6 +41,7 @@ Le modali sono `div` con classe `hidden` che vengono mostrate togliendo `hidden`
 | Pausa | `#modal-pause` | `#btn-resume-game`, `#btn-restore-last-shot`, `#btn-pause-settings` |
 | Congratulazioni Ante | `#modal-ante-victory` | `#ante-victory-title`, `#ante-victory-subtitle`, `#btn-endless-continue` |
 | Impostazioni audio/video | `#modal-audio-settings` | slider volumi, `#btn-lang-it` / `#btn-lang-en` (selettore lingua, dentro `[data-i18n-skip]`) |
+| Controlli (tastiera/gamepad/touch) | `#modal-controls` | aperto dal pulsante `#btn-menu-controls` (accanto a VOLUMI); contiene `#gamepad-status`, liste comandi e `#btn-close-controls` |
 | Dettaglio malus | `#modal-curse-detail` | `#curse-modal-title`, `#curse-modal-desc` |
 | Intro Boss Finale | `#modal-final-boss-intro` | `#fbi-boss-name`, `#fbi-curse-name`, `#fbi-curse-desc`, `#fbi-target-score`, `#btn-start-final-boss` |
 | Tutorial | `#tutorial-overlay` | `#tutorial-title`, `#tutorial-body`, `#tutorial-step-badge`, `#btn-tutorial-next`, `#btn-tutorial-skip` |
@@ -96,7 +97,7 @@ Cerca queste intestazioni-`=====` o i nomi per orientarti:
 | Effetti visivi (~5606) | `showBanner`, `spawnParticles`, `spawnShockwave`, `spawnFloatingText`. |
 | Fisica runtime (~5775–6200) | `updateExtraBalls`, `updatePhysics` (gravità, collisioni, flipper). |
 | `gameLoop` (~7575) | Loop principale: `updatePhysics` → particelle → `drawTable` → `drawBossSprite` → `requestAnimationFrame`. |
-| Input & binding (~7800+) | Listener pulsanti, tastiera, selettore lingua, admin, `updatePhysics`/`setFlipperState`. |
+| Input & binding (~7800+) | Listener pulsanti, tastiera, selettore lingua, admin, `updatePhysics`/`setFlipperState`. **Gamepad**: `pollGamepad()` (chiamata ogni frame da `gameLoop`), `GAMEPAD_BUTTONS`, `gamepadConfirm`, `moveGamepadMenuFocus`; la modale comandi è `#modal-controls` (`openControlsModal`/`closeControlsModal`). | |
 
 ---
 
@@ -116,6 +117,7 @@ gameState = {
   money: 0,              // Soldi $ (valuta abilità)
   ballsRemaining: 1, maxBallsPerRound: 1,
   activeCurse: null,     // maledizione del Boss Finale attiva
+  activeCurse2: null,    // seconda maledizione (Difficile, ultima Ante)
   disabledSkillId: null, // abilità disattivata dal Ladro di Talenti
   gamblerRemoved: [],    // oggetti rubati dal Ludopatico (es. ['bumper','tunnel'])
   activeGreenPower: null,
@@ -142,7 +144,7 @@ gameState = {
 - **Moltiplicatore** = `gameState.mult` (cresce con `addMult(amount,...)` / `addMultFraction(...)`).
 - **Totale live** = `getLiveRoundTotal()` = `bankedScore + chips * mult`.
 - Colpire le sfere/funghi/rampe chiama `addChips`. Il moltiplicatore sale con combo/bumper ecc.
-- **Surriscaldamento:** a `mult >= OVERHEAT_MULT_THRESHOLD` (= 50) la pallina "si fonde" (con l'abilità `overheatCore` diventa una detonazione bonus).
+- **Surriscaldamento:** a `mult >= getOverheatThreshold()` (= **100** base, 50 col 1° livello di `overheatCore`) la pallina "si fonde" (con `overheatCore` diventa una detonazione bonus). L'abilità **`freezeBall` (CONGELAMENTO)** disabilita del tutto fusione/avviso/calore (`getOverheatThreshold()` → `Infinity`), quindi il Molt può superare 100x.
 
 Per cambiare i valori base dei colpi: i punti assegnati sono sparsi nei gestori di collisione in `updatePhysics` (~5948) e nel bonus abilità. Cerca `addChips(` per vedere ogni sorgente di punti.
 
@@ -157,7 +159,7 @@ const TABLE_W = 446;  const TABLE_H = 680;   // dimensioni logiche
 (Il canvas viene scalato in base alla finestra.)
 
 - **Flipper (palette)** — array `flippers` (~2824): `px/py` = perno, `length`, `restAngle`/`activeAngle` (angoli riposo/attivo). Per muoverle/ridisegnarle agisci qui + nella funzione di disegno/collisione.
-- **Gravità** — in `updatePhysics` (~6040): `const gravity = gameState.activeCurse?.id === 'HEAVY_GRAVITY' ? 760 : 560;`.
+- **Gravità** — in `updatePhysics` (~6040): `const gravity = hasActiveCurse('HEAVY_GRAVITY') ? 760 : 560;` (`hasActiveCurse` controlla `activeCurse` e `activeCurse2`).
 - **Bumper (funghi)** — `buildBumpers()`: posizioni/raggi/label. `extraBumpers` aggiunge 2 funghi.
 - **Fionde** — `buildSlingshots()` (esistono solo con `slingshotUnlock`).
 - **Rampe** — `buildRamps()` (livello 1 = grande a sinistra, 2 = corta a destra; solo con `rampUnlock`).
@@ -182,6 +184,7 @@ const TABLE_W = 446;  const TABLE_H = 680;   // dimensioni logiche
 - `bonusStartBalls` = palline iniziali extra.
 - **Sblocco MEDIA**: basta concludere **una qualsiasi run in FACILE** (`recordRunEnd` sblocca `medium`, salva e imposta il flag `pinball_medium_unlock_tut_v1`). Al ritorno al menu parte il tutorial `#skill-tutorial-overlay` che evidenzia il pulsante MEDIA; i tutorial della Costellazione usano `pinball_skill_tutorial_v2` (versionato: un bump del numero li ripresenta a tutti).
 - **Sblocco DIFFICILE**: completando un'Ante in MEDIA (`openAnteVictoryModal`).
+- **DOPPIO MALUS (DIFFICILE)**: nella **Difficile**, **dalla V Ante in poi** (Ante 5 e 6, con `onlyFinalBosses`) ogni Boss applica **due malus contemporaneamente** (`getEncounterGimmicks` → `enc.gimmicks`, `enc.gimmick2`). Entrambi sono scelti senza ripetizioni nella run (chiavi cache `"ante:3"` e `"ante:3#2"`). I boss con doppio malus danno **+7 PT Vittoria e +2 Sigilli ◆** (`enc.rewardCrowns`).
 - **Mercato Nero**: `isBlackMarketAvailable()` lo abilita **solo in MEDIA e DIFFICILE** (in FACILE il pulsante `#btn-open-black-market` resta visibile ma bloccato). Il tutorial di sblocco (`maybeShowMenuUnlockTutorial`) spiega anche il Mercato Nero e marca `pinball_bm_intro_seen_v1` per evitare il popup ripetuto a inizio run.
 - **Tutorial Mercato Nero in due tappe** (flag `pinball_bm_tutorial_v2`): all'apertura dell'albero abilità in MEDIA/DIFFICILE il tutorial evidenzia il pulsante `MERCATO NERO` (`buildSkillTutorialSteps`, step `blackMarket`); quando poi si apre il mercato, `maybeShowBlackMarketPanelTutorial` (chiamata dal timer di `openBlackMarket`) evidenzia acquisto Sigillo, offerte abilità e portafoglio.
 
@@ -259,8 +262,10 @@ mySkillId: {
   id: 'mySkillId',
   title: 'NOME ITALIANO',            // tradotto via dizionario EN (aggiungi la voce!)
   maxLevel: 3,
-  currency: 'victory',               // 'victory' (PT) | 'money' ($) | 'crown' (◆)
+  currency: 'victory',               // 'victory' (PT) | 'money' ($) | 'crown' (◆) | 'crownMoney' (◆ + $)
   costs: [1, 2, 3],                  // costo per ogni livello (lunghezza = maxLevel)
+  // Solo per currency 'crownMoney' (es. CONGELAMENTO):
+  // sealCost: 2, moneyCost: 100,
   accent: '#38bdf8',                 // colore nodo/tooltip
   glow: 'rgba(56,189,248,0.48)',     // alone
   icon: `<svg ...>...</svg>`,        // icona SVG inline
@@ -289,11 +294,17 @@ mySkillId: {
 - **Ramo Sigilli (destra):** array `sealTiers` dentro `renderSkillTree` (gruppi hardcoded per livello).
 - **Ramo Soldi (basso):** array `cashTiers` dentro `renderSkillTree`.
 
+### Navigazione con freccette / gamepad
+- Nell'albero abilità e nel Mercato Nero le **frecce (o D-Pad)** spostano la selezione tra i nodi/slot (navigazione geometrica: `moveNavFocus`), con evidenziazione visibile `.nav-focus` (bordo azzurro) e tooltip aggiornato.
+- **INVIO/SPAZIO (o A)** attiva l'elemento selezionato: seleziona l'abilità in coda o compra lo slot del mercato.
+- Il Mercato Nero include anche gli **slot vuoti** (`data-bm-slot="empty"`): selezionabili, mostrano "SLOT VUOTO".
+
 ### Visibilità / prerequisiti
 `isSkillVisible(skillId)` (~4350) decide se un nodo è mostrato:
 - Abilità Vittoria: visibile se almeno un "genitore" in `runVictoryTree.parents` è posseduto, oppure se è `extraBalls` (radice), oppure se hai già ≥1 livello.
 - Abilità Sigilli: regole dedicate (serve un sigillo posseduto; alcuni richiedono `greenOrbsUnlock`/`royalMultiplier`/ecc.).
 - Abilità Soldi: regole dedicate (serve `money >= 8` o un'abilità soldi posseduta; poi dipendenze specifiche).
+- **`freezeBall` (CONGELAMENTO)**: visibile solo se il miglior punteggio (PB o run corrente) ha raggiunto **10.000.000** (`hasReachedFreezeUnlockScore`); costa **2 ◆ + $100** (`currency: 'crownMoney'`, `getSkillPrice`/`canAffordSkill`). Comprare il congelamento **rimuove `overheatCore`** e rimborsa i PT spesi (le due abilità sono in conflitto).
 - `slingshotOverdrive`/`rampMastery`/`spinnerTuning`/`perfectMomentum` compaiono solo se possiedi rispettivamente `slingshotUnlock`/`rampUnlock`/`spinnerGears`/`perfectTiming`.
 → Se la tua abilità ha prerequisiti, aggiungi le regole anche qui.
 
@@ -323,16 +334,28 @@ mySkillId: {
 ### Quale modificatore esce
 `pickGimmickId(ante)` + `getEncounterGimmick(ante, manche)`:
 - Solo il boss III (`m === 3`) è "speciale".
-- `GIMMICK_WEIGHT_BONUS` dà più probabilità a E.T. e Ludopatico (×1.8).
-- "Pity": se negli ultimi 3 boss speciali non è uscito né E.T. né Ludopatico, il 4° è forzato alternandoli.
-- Il risultato è **memoizzato** in `gimmickPickCache` con chiave `"ante:3"` per restare stabile per tutto lo scontro.
-- Per cambiare le probabilità/varietà: modifica `BOSS_GIMMICKS`, `GIMMICK_WEIGHT_BONUS`, `GIMMICK_RARE_IDS`.
+- **Nessuna ripetizione nella stessa run**: si escludono tutti i malus già usciti negli Ante precedenti (`gimmickPickCache`). Con 15 malus e al massimo 8 Boss III (6 a Difficile) bastano sempre.
+- A ogni nuovo scontro l'estrazione è **uniforme** tra i malus non ancora usciti.
+- In una **nuova partita** `gimmickPickCache.clear()` (in `startNewRun`) riporta le probabilità pari per tutti.
+- Il risultato è **memoizzato** in `gimmickPickCache` con chiave `"ante:3"` per restare stabile per tutto lo scontro e sopravvive al salvataggio/ripresa della run (`gimmickPicks`).
+- In **Difficile**, **dalla V Ante in poi** viene estratto anche un secondo malus (`"ante:3#2"`): `getCurrentEncounter` restituisce `enc.gimmicks` (array), `enc.gimmick` = primo, `enc.gimmick2` = secondo. Gli effetti si sommano (es. obiettivi con più `targetMult`, più palline rubate, due minigiochi, due maledizioni di gioco tramite `hasActiveCurse`). Questi boss danno **+7 PT e +2 Sigilli**.
+- L'override Admin (`adminGimmickOverride`) bypassa l'estrazione per i test e forza un solo malus.
+- Per aggiungere/rimuovere malus: modifica `BOSS_GIMMICKS` / `BOSS_CURSES`.
 
 ### Ludopatico (GAMBLER) — ruba solo ciò che esiste
 - `getExistingGamblerKinds()` (~2190) ritorna SOLO gli oggetti presenti sul tavolo: `bumper` e `tunnel` sempre; `ramp` solo se `rampUnlock >= 1`; `slingshot` solo se `slingshotUnlock > 0`.
 - `pickGamblerRemovals()` sceglie fino a 2 oggetti tra quelli esistenti (mai le palette né la molla).
 - L'effetto "rimozione" è applicato nei `build*()` tramite `isRemovedByGambler(kind)` (es. `buildRamps` ritorna vuoto se `'ramp'` è stato rubato; `buildBumpers` taglia a 2 funghi se `'bumper'`; il tunnel si disattiva in `updatePhysics`).
 - La descrizione mostrata usa `describeGimmick()` che elenca `gameState.gamblerRemoved` (quindi coerente con ciò che è stato rubato).
+
+### Minigiochi retrò del Boss III (Space Invaders, Pac-Man, Tetris, Bubble Bobble)
+Malus "animati" con sprite pixel art e SFX dedicati. Stato in `miniBoss` (`initBossMinigame(enc)` da `startEncounter`/`resumeSavedRun`), aggiornati a fine `updatePhysics` (`updateBossMinigame`) e disegnati in `drawTable` (`drawBossMinigame`, sopra il tavolo/la pallina):
+- `SPACE_INVADERS`: navicella veloce che pattuglia verticalmente il bordo sinistro e spara spesso (cadenza ~0,7–1,15s) verso la pallina; colpo = **−250 Punti** e respinta.
+- `PACMAN`: gira per tutto il tavolo su un circuito di waypoint (non solo in orizzontale) e mangia le sfere bianche vicine (cooldown lungo), con suono "chomp".
+- `TETRIS`: tetramini colorati che cadono; **ogni cella** del blocco spinge la pallina, ma **non** collidono con gli oggetti del tavolo.
+- `BUBBLE_BOBBLE`: braccio dall'alto che insegue e afferra la pallina, poi la spara in un punto casuale.
+- SFX: `playInvaderShot/Hit`, `playPacChomp`, `playTetrisDrop`, `playBubbleGrab` (classe `RetroAudio`).
+- Test rapido: Admin → **MALUS BOSS III (TEST)** → seleziona il malus (★ = minigioco) → **TEST ▶** (forza l'override e salta al Boss III dell'Ante corrente). Roadmap e tuning in `BOSS-III-MINIGIOCHI.md`.
 
 ### Sprite del Boss Finale
 `BOSS_SPRITE_LOOKS` (~2339) + `renderBossSprite` + `getBossSpriteLook` (mappa gimmick → volto; E.T. = alien, GLUTTON = glutton). Si "arrabbia"/urla con `triggerBossAnger()` (chiamato sui buoni tiri). Disegnato ogni frame in `drawBossSprite`.
@@ -366,7 +389,7 @@ Classe `RetroAudio` (~riga 20) basata su Web Audio API. Espone metodi come `play
 
 ## 16. Pannello Admin (segreto)
 
-Si apre con **5 click sul logo PINBALL** nel menu (`#modal-admin`). Permette: saltare a boss/antica, rinominare il boss corrente, forzare obiettivo, aggiungere risorse (PT/◆/$), azzerare highscore/progressi, sbloccare/azzerare abilità. Handler in fondo a `script.js` (~7900–8100). Include un dump di debug con `perfectTimingTable` ecc.
+Si apre con **5 click sul logo PINBALL** nel menu (`#modal-admin`). Permette: saltare a boss/antica, rinominare il boss corrente, forzare obiettivo, **testare un malus specifico del Boss III** (`#admin-gimmick` + `#btn-admin-apply-gimmick`, override runtime `adminGimmickOverride`), aggiungere risorse (PT/◆/$), azzerare highscore/progressi, sbloccare/azzerare abilità. Handler in fondo a `script.js` (~7900–8100). Include un dump di debug con `perfectTimingTable` ecc.
 
 ---
 
@@ -393,6 +416,25 @@ Si apre con **5 click sul logo PINBALL** nel menu (`#modal-admin`). Permette: sa
 - **Cambiare fisica/palette/gravità:** §8 (`flippers`, `gravity` in `updatePhysics`, `restitution` dei muri).
 - **Cambiare i punti per colpo:** cerca `addChips(` in `updatePhysics`/gestori collisioni.
 - **Aggiungere una lingua:** §11 sezione D.
+
+---
+
+## 19. 🎮 Controlli e Gamepad (console)
+
+- Modale comandi nel menu: pulsante **`#btn-menu-controls`** ("CONTROLLI", accanto a VOLUMI) → **`#modal-controls`** (`openControlsModal` / `closeControlsModal`). Mostra anche lo stato del controller (`#gamepad-status`).
+- Polling: **`pollGamepad()`** viene chiamata a ogni frame da `gameLoop`. Mappa in **`GAMEPAD_BUTTONS`** (standard mapping): `A=0`, `LB/RB=4/5`, `LT/RT=6/7`, `START=9`, `D-Pad=12..15`.
+  - Palette: LT/LB o D-Pad ← per la sinistra, RT/RB o D-Pad → per la destra (`setFlipperState`).
+  - Molla/TEMPO PERFETTO: **A** (premere = `lastTimingPressAt` + `startPlungerCharge`, rilasciare = `releasePlunger`).
+  - Pausa: **START** (`togglePauseMenu`).
+  - Menu: D-Pad ↑/↓ sposta il focus tra i pulsanti visibili (`moveGamepadMenuFocus`, classe `.gp-focus`), **A** conferma (`gamepadConfirm`, usa prima il pulsante evidenziato poi `findAdvanceButton`).
+- Eventi `gamepadconnected`/`gamepaddisconnected` aggiornano lo stato e mostrano un banner.
+- I comandi sono elencati anche nel tutorial iniziale (step **5. COMANDI GAMEPAD**) e nella modale Controlli.
+- **Navigazione abilità/Mercato Nero**: frecce (o D-Pad) spostano la selezione (`navScope` = `'skill'` o `'bm'`, `moveNavFocus`, `initNavFocus`, `.nav-focus`); INVIO/SPAZIO o A attivano (`activateNavFocus`). Nel mercato anche gli slot vuoti sono selezionabili, cosi` come il pulsante `#bm-back` (INDIETRO): **B** o **ESC** chiudono direttamente il mercato. `moveNavFocus` fa wrap quando non c'e` nulla in quella direzione (da sotto si arriva a INDIETRO, che sta in alto a sinistra).
+- **Pulsanti HUD in partita** (`ABILITÀ` / `VOLUMI` / `AUDIO: ON`): **BACK**, **Y**, **D-Pad ↑** o **levetta sinistra in alto** (260 ms) attivano la modalità HUD (`hudFocusEl`, `moveHudFocus`, `getHudFocusables` → `#btn-open-tree-hud`, `#btn-open-settings-hud`, `#btn-toggle-sound`, `#btn-skip-boss` + varianti mobile). D-Pad ←/→ o levetta scelgono, **A** attiva, D-Pad ↓/B oppure levetta giù escono; uscita automatica dopo 5 s di inattività. In questa modalità le palette restano ferme.
+- **Navigazione con levetta**: `readStickDirection(axisX, axisY)` (deadzone 0.55, ripetizione 190 ms) muove focus nei menu (`moveGamepadMenuFocus`), nell'albero/mercato (`moveNavFocus`) e nei pulsanti HUD; utile perché alcuni pad hanno il D-Pad scomodo.
+- **Mercato Nero sopra l'albero**: `navMode` e il keydown handler danno priorità al mercato (`blackMarketOpen ? 'bm' : skillTreeOpen ? 'skill' : null`), altrimenti le frecce muovevano l'albero sottostante.
+- **Pannello VOLUMI** (`#modal-audio-settings`): D-Pad ↑/↓ sposta il cursore tra i 3 slider e i pulsanti (`getAudioFocusables`/`moveAudioFocus`, `.gp-focus`), D-Pad ←/→ oppure **levetta sinistra (asse X, deadzone 0.35, ripetizione 100ms)** regolano il volume (−5/+5, `adjustAudioFocus` → evento `input` → `syncAudioSliders`). **A** attiva il pulsante selezionato, **B/START** chiude.
+- Per aggiungere un tasto: estendi `GAMEPAD_BUTTONS` e gestiscilo in `pollGamepad`; aggiungi la riga corrispondente in `#modal-controls` e nel tutorial.
 
 ---
 

@@ -1163,3 +1163,31 @@
       animation: skillTutRingPulse 1.15s ease-in-out infinite;
       filter: drop-shadow(0 0 7px rgba(253, 224, 71, 0.85));
     }
+
+    /* Evidenzia il pulsante selezionato con il gamepad (D-Pad) */
+    .gp-focus {
+      outline: 3px solid #fde047;
+      outline-offset: 2px;
+      box-shadow: 0 0 14px rgba(253, 224, 71, 0.65), 2px 2px 0 #000;
+    }
+
+    /* Cursori volume: bordo ben visibile quando selezionati col pad */
+    input.retro-slider.gp-focus {
+      outline: 3px solid #7dd3fc;
+      outline-offset: 7px;
+      box-shadow: 0 0 16px rgba(125, 211, 252, 0.8);
+    }
+
+    /* Selezione dei nodi abilit� / slot Mercato Nero con freccette o gamepad */
+    .nav-focus {
+      outline: 3px solid #7dd3fc !important;
+      outline-offset: 2px;
+      box-shadow: 0 0 18px rgba(125, 211, 252, 0.9), 3px 3px 0 #000 !important;
+      z-index: 5;
+      filter: none !important;
+      opacity: 1 !important;
+    }
+
+    #bm-offers .bm-slot-empty {
+      cursor: pointer;
+    }
