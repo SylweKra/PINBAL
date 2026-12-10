@@ -6258,6 +6258,8 @@
       requestAnimationFrame(() => {
         resetTreeViewport();
         drawTreeConnections();
+        // Tutorial contestuale: primi PT (pallina in più) e primo Sigillo ◆.
+        requestAnimationFrame(() => maybeShowSkillTutorial());
       });
     }
 
@@ -6566,6 +6568,218 @@
       if (gameState.phase === 'TUTORIAL') {
         gameState.phase = 'PLAYING';
       }
+    }
+
+    /**
+     * =========================================================================
+     * TUTORIAL CONTESTUALE DELLA COSTELLAZIONE DELLE ABILITÀ
+     *  - Primi Punti Vittoria   -> evidenzia PALLINE INIZIALI (pallina in più)
+     *  - Primo Sigillo ◆ vinto  -> evidenzia le abilità acquistabili col Sigillo
+     * Ogni suggerimento viene mostrato una sola volta e poi salvato in locale.
+     * =========================================================================
+     */
+    const SKILL_TUTORIAL_KEY = 'pinball_skill_tutorial_v1';
+    const SKILL_TUT_STATE = { active: false, current: null, queue: [] };
+    const SKILL_TUT_SVG_NS = 'http://www.w3.org/2000/svg';
+
+    function loadSkillTutorialFlags() {
+      try {
+        const raw = localStorage.getItem(SKILL_TUTORIAL_KEY);
+        const parsed = raw ? JSON.parse(raw) : null;
+        return parsed && typeof parsed === 'object' ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function markSkillTutorialSeen(key) {
+      if (!key) return;
+      try {
+        const flags = loadSkillTutorialFlags();
+        flags[key] = 1;
+        localStorage.setItem(SKILL_TUTORIAL_KEY, JSON.stringify(flags));
+      } catch (e) {}
+    }
+
+    function querySkillTutorialNode(skillId) {
+      const container = document.getElementById('skill-tree-nodes');
+      if (!container) return null;
+      return container.querySelector(`[data-skill-id="${skillId}"]`);
+    }
+
+    function getAffordableCrownSkillIds() {
+      const totals = getPendingTotals();
+      return Object.keys(SKILL_DEFINITIONS).filter((id) => {
+        const def = SKILL_DEFINITIONS[id];
+        if (!def || def.currency !== 'crown') return false;
+        if (!isSkillVisible(id)) return false;
+        const lvl = getEffectiveSkillLevel(id);
+        if (lvl >= def.maxLevel) return false;
+        return totals.availCrowns >= def.costs[lvl];
+      });
+    }
+
+    function buildSkillTutorialSteps() {
+      const flags = loadSkillTutorialFlags();
+      const steps = [];
+      const totals = getPendingTotals();
+
+      // 1) Primi Punti Vittoria sufficienti per la pallina in più (radice del ramo PT).
+      const extraDef = SKILL_DEFINITIONS.extraBalls;
+      const extraLvl = getEffectiveSkillLevel('extraBalls');
+      if (!flags.extraBall && extraDef && extraLvl === 0 && totals.availVictory >= extraDef.costs[0]) {
+        steps.push({
+          key: 'extraBall',
+          title: 'LA PALLINA IN PIÙ',
+          body: 'Hai abbastanza Punti Vittoria per sbloccare PALLINE INIZIALI: il nodo illuminato qui a fianco ti fa partire con una pallina in più contro ogni Boss. Selezionalo e conferma l\'acquisto con il pulsante in basso.',
+          getTargets: () => [
+            querySkillTutorialNode('extraBalls'),
+            document.getElementById('tree-points-display')?.closest('.grit-box')
+          ]
+        });
+      }
+
+      // 2) Primo Sigillo ◆ vinto contro un Boss finale: evidenzia le abilità acquistabili.
+      const crownIds = getAffordableCrownSkillIds();
+      if (!flags.seal && crownIds.length > 0) {
+        steps.push({
+          key: 'seal',
+          title: 'LE ABILITÀ DEI SIGILLI',
+          body: 'Hai vinto il tuo primo SIGILLO ◆! Le abilità illuminate si acquistano con i Sigilli: scegline una, selezionala e conferma l\'acquisto con il pulsante in basso.',
+          getTargets: () => [
+            document.getElementById('tree-crowns-display')?.closest('.grit-box'),
+            ...crownIds.map((id) => querySkillTutorialNode(id))
+          ]
+        });
+      }
+
+      return steps.filter((step) => (step.getTargets() || []).some(Boolean));
+    }
+
+    function createSkillTutSvgRect(attrs) {
+      const rect = document.createElementNS(SKILL_TUT_SVG_NS, 'rect');
+      Object.keys(attrs).forEach((k) => rect.setAttribute(k, attrs[k]));
+      return rect;
+    }
+
+    function positionSkillTutorialHighlights() {
+      if (!SKILL_TUT_STATE.active) return;
+      const step = SKILL_TUT_STATE.current;
+      if (!step) return;
+
+      const maskHoles = document.getElementById('skill-tutorial-mask-holes');
+      const rings = document.getElementById('skill-tutorial-rings');
+      const card = document.getElementById('skill-tutorial-card');
+      if (!maskHoles || !rings || !card) return;
+
+      maskHoles.innerHTML = '';
+      rings.innerHTML = '';
+
+      const pad = 8;
+      let union = null;
+      (step.getTargets() || []).forEach((el) => {
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        if (r.width <= 0 || r.height <= 0) return;
+        const x = Math.max(2, r.left - pad);
+        const y = Math.max(2, r.top - pad);
+        const w = Math.min(window.innerWidth - x - 2, r.width + pad * 2);
+        const h = Math.min(window.innerHeight - y - 2, r.height + pad * 2);
+        if (w <= 0 || h <= 0) return;
+
+        maskHoles.appendChild(createSkillTutSvgRect({ x, y, width: w, height: h, rx: 8, fill: 'black' }));
+        rings.appendChild(createSkillTutSvgRect({
+          x, y, width: w, height: h, rx: 8,
+          fill: 'none', stroke: '#fde047', 'stroke-width': 3, class: 'skill-tut-ring'
+        }));
+
+        if (!union) {
+          union = { left: x, top: y, right: x + w, bottom: y + h };
+        } else {
+          union.left = Math.min(union.left, x);
+          union.top = Math.min(union.top, y);
+          union.right = Math.max(union.right, x + w);
+          union.bottom = Math.max(union.bottom, y + h);
+        }
+      });
+
+      if (!union) return;
+
+      const cw = card.offsetWidth || 340;
+      const ch = card.offsetHeight || 200;
+      const margin = 18;
+      let cx = union.left + (union.right - union.left) / 2 - cw / 2;
+      let cy;
+      if (union.bottom + margin + ch <= window.innerHeight - 8) {
+        cy = union.bottom + margin;
+      } else if (union.top - margin - ch >= 8) {
+        cy = union.top - margin - ch;
+      } else {
+        cy = Math.max(8, (window.innerHeight - ch) / 2);
+      }
+      cx = Math.max(8, Math.min(window.innerWidth - cw - 8, cx));
+      card.style.left = `${Math.round(cx)}px`;
+      card.style.top = `${Math.round(cy)}px`;
+    }
+
+    function showSkillTutorialStep() {
+      const step = SKILL_TUT_STATE.queue.shift();
+      if (!step) {
+        dismissSkillTutorial(false);
+        return;
+      }
+      SKILL_TUT_STATE.current = step;
+      SKILL_TUT_STATE.active = true;
+
+      const overlay = document.getElementById('skill-tutorial-overlay');
+      const titleEl = document.getElementById('skill-tutorial-title');
+      const bodyEl = document.getElementById('skill-tutorial-body');
+      const badgeEl = document.getElementById('skill-tutorial-badge');
+      if (!overlay || !titleEl || !bodyEl) return;
+
+      if (badgeEl) badgeEl.textContent = tr('CONSIGLIO');
+      titleEl.textContent = tr(step.title);
+      bodyEl.textContent = tr(step.body);
+      overlay.classList.remove('hidden');
+      refreshI18n(true);
+
+      positionSkillTutorialHighlights();
+      requestAnimationFrame(positionSkillTutorialHighlights);
+    }
+
+    function advanceSkillTutorial() {
+      const step = SKILL_TUT_STATE.current;
+      if (step) markSkillTutorialSeen(step.key);
+      if (SKILL_TUT_STATE.queue.length > 0) {
+        showSkillTutorialStep();
+      } else {
+        dismissSkillTutorial(false);
+      }
+    }
+
+    function dismissSkillTutorial(markQueued = true) {
+      if (markQueued) {
+        if (SKILL_TUT_STATE.current) markSkillTutorialSeen(SKILL_TUT_STATE.current.key);
+        SKILL_TUT_STATE.queue.forEach((s) => markSkillTutorialSeen(s.key));
+      }
+      SKILL_TUT_STATE.current = null;
+      SKILL_TUT_STATE.queue = [];
+      SKILL_TUT_STATE.active = false;
+
+      document.getElementById('skill-tutorial-overlay')?.classList.add('hidden');
+      const maskHoles = document.getElementById('skill-tutorial-mask-holes');
+      const rings = document.getElementById('skill-tutorial-rings');
+      if (maskHoles) maskHoles.innerHTML = '';
+      if (rings) rings.innerHTML = '';
+    }
+
+    function maybeShowSkillTutorial() {
+      if (SKILL_TUT_STATE.active) return;
+      if (gameState.phase !== 'SKILL_TREE') return;
+      const steps = buildSkillTutorialSteps();
+      if (steps.length === 0) return;
+      SKILL_TUT_STATE.queue = steps;
+      showSkillTutorialStep();
     }
 
     function startNewRun() {
@@ -9361,6 +9575,7 @@
      */
     const ADVANCE_BUTTON_IDS = [
       'btn-tutorial-next',
+      'btn-skill-tutorial-next',
       'btn-confirm-skills',
       'btn-next-round',
       'btn-open-skill-tree',
@@ -9374,6 +9589,8 @@
     function isAnyModalOpen() {
       const tutorialOpen = !document.getElementById('tutorial-overlay')?.classList.contains('hidden');
       if (tutorialOpen) return true;
+      const skillTutorialOpen = !document.getElementById('skill-tutorial-overlay')?.classList.contains('hidden');
+      if (skillTutorialOpen) return true;
       return [...document.querySelectorAll('[id^="modal-"]')].some(
         (m) => !m.classList.contains('hidden')
       );
@@ -9859,6 +10076,16 @@
       closeTutorial();
     });
 
+    document.getElementById('btn-skill-tutorial-next').addEventListener('click', () => {
+      audio.playMechanicalClick(1.1);
+      advanceSkillTutorial();
+    });
+
+    document.getElementById('btn-skill-tutorial-skip').addEventListener('click', () => {
+      audio.playMechanicalClick(0.9);
+      dismissSkillTutorial(true);
+    });
+
     document.getElementById('btn-exit-game').addEventListener('click', () => {
       audio.init();
       audio.playMechanicalClick(0.8);
@@ -10112,6 +10339,9 @@
       }
       if (tutorialState.active) {
         positionTutorialOverlay();
+      }
+      if (SKILL_TUT_STATE.active) {
+        positionSkillTutorialHighlights();
       }
     });
 

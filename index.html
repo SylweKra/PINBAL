@@ -896,6 +896,40 @@
     </div>
   </div>
 
+  <!-- ===================================================================== -->
+  <!-- OVERLAY TUTORIAL CONTESTUALE DELLA COSTELLAZIONE (SIGILLI / PALLINE)  -->
+  <!-- ===================================================================== -->
+  <div id="skill-tutorial-overlay" class="hidden fixed inset-0 z-[80]">
+    <svg class="fixed inset-0 w-full h-full pointer-events-none">
+      <defs>
+        <mask id="skill-tutorial-mask">
+          <rect x="0" y="0" width="100%" height="100%" fill="white"></rect>
+          <g id="skill-tutorial-mask-holes"></g>
+        </mask>
+      </defs>
+      <rect x="0" y="0" width="100%" height="100%" fill="rgba(0, 0, 0, 0.86)" mask="url(#skill-tutorial-mask)"></rect>
+      <g id="skill-tutorial-rings"></g>
+    </svg>
+
+    <div id="skill-tutorial-card" class="fixed z-[90] grit-box crt-bezel w-[310px] sm:w-[360px] p-4 sm:p-5 border-2 border-[#fde047] bg-[#110f0c] shadow-[6px_6px_0_#000]">
+      <div class="flex items-center justify-between gap-2 mb-1.5">
+        <span id="skill-tutorial-badge" class="font-pixel text-[11px] text-[#fde047] tracking-widest">CONSIGLIO</span>
+        <button id="btn-skill-tutorial-skip" type="button" class="font-pixel text-[10px] text-[#8a8275] hover:text-[#e0d8cc] underline">
+          SALTA
+        </button>
+      </div>
+      <h3 id="skill-tutorial-title" class="font-yellow-legible text-lg sm:text-xl text-[#fde047] mb-2">
+        CONSIGLIO
+      </h3>
+      <p id="skill-tutorial-body" class="text-sm sm:text-base text-[#e0d8cc] leading-snug mb-4">
+        ...
+      </p>
+      <button id="btn-skill-tutorial-next" type="button" class="btn-blood w-full py-2.5 font-arcade font-bold text-xs sm:text-sm tracking-wider">
+        HO CAPITO ▶
+      </button>
+    </div>
+  </div>
+
   <!-- Scena zoomata sul boss quando ti deride (faccia pixel art per TUTTI i boss) -->
   <div id="boss-taunt-scene" class="hidden" aria-hidden="true">
     <div id="boss-taunt-lines" aria-hidden="true"></div>

@@ -44,6 +44,7 @@ Le modali sono `div` con classe `hidden` che vengono mostrate togliendo `hidden`
 | Dettaglio malus | `#modal-curse-detail` | `#curse-modal-title`, `#curse-modal-desc` |
 | Intro Boss Finale | `#modal-final-boss-intro` | `#fbi-boss-name`, `#fbi-curse-name`, `#fbi-curse-desc`, `#fbi-target-score`, `#btn-start-final-boss` |
 | Tutorial | `#tutorial-overlay` | `#tutorial-title`, `#tutorial-body`, `#tutorial-step-badge`, `#btn-tutorial-next`, `#btn-tutorial-skip` |
+| Tutorial Costellazione | `#skill-tutorial-overlay` | `#skill-tutorial-card`, `#skill-tutorial-title`, `#skill-tutorial-body`, `#skill-tutorial-mask-holes`, `#skill-tutorial-rings`, `#btn-skill-tutorial-next`, `#btn-skill-tutorial-skip` |
 | Admin (segreto) | `#modal-admin` | 5 click sul logo nel menu → apri admin |
 
 **Canvas del gioco:** `<canvas id="pinball-canvas">`. Larghezza/altezza logica gestita in JS (`TABLE_W`, `TABLE_H`, vedi §8).
@@ -90,7 +91,8 @@ Cerca queste intestazioni-`=====` o i nomi per orientarti:
 | `updateHUD` (~3748) | Aggiorna TUTTI i numeri/testi dell'HUD (incluse le chiamate `tr(...)`). |
 | Albero abilità (~4172–5122) | `getEffectiveSkillLevel`, `getPendingTotals`, `generateRandomizedVictoryTree`, `isSkillVisible`, `updateTreeTooltip`, `toggleSelectSkill`, `confirmPendingSkills`, `refundOrDeselectSkill`, `renderSkillTree`, `openSkillTree`. |
 | Avvio scontro (~5122) | `startEncounter`, `startNewRun`, `triggerRoundVictorySlowMo`, `openRoundSummary`, `openAnteVictoryModal`, `triggerGameOver`, `dismissFinalBossIntro`, `skipCurrentBossWithCash`. |
-| Tutorial (~5262) | `getTutorialSteps`, `renderTutorialStep`. |
+| Tutorial (~5262) | `getTutorialSteps`, `renderTutorialStep`, `positionTutorialOverlay`. |
+| Tutorial Costellazione (~5480) | `buildSkillTutorialSteps`, `maybeShowSkillTutorial`, `positionSkillTutorialHighlights`, `advanceSkillTutorial`, `dismissSkillTutorial`: oscura la pagina abilità e illumina i nodi acquistabili. `extraBall` scatta ai primi 2 PT (pallina in più), `seal` al primo Sigillo ◆. Flag one-shot in `localStorage` `pinball_skill_tutorial_v1`. |
 | Effetti visivi (~5606) | `showBanner`, `spawnParticles`, `spawnShockwave`, `spawnFloatingText`. |
 | Fisica runtime (~5775–6200) | `updateExtraBalls`, `updatePhysics` (gravità, collisioni, flipper). |
 | `gameLoop` (~7575) | Loop principale: `updatePhysics` → particelle → `drawTable` → `drawBossSprite` → `requestAnimationFrame`. |

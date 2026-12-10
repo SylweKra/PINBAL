@@ -174,6 +174,13 @@
     '5. TUTTO PRONTO!': '5. ALL SET!',
     'Non perdere tutte le palline prima di raggiungere l\'obiettivo del Boss. Clicca su INIZIA PARTITA e buona fortuna!': 'Don\'t lose all your balls before reaching the Boss target. Click START GAME and good luck!',
 
+    // === Tutorial contestuale della Costellazione (Sigilli / Palline) ===
+    'CONSIGLIO': 'TIP', 'HO CAPITO ▶': 'GOT IT ▶',
+    'LA PALLINA IN PIÙ': 'THE EXTRA BALL',
+    'Hai abbastanza Punti Vittoria per sbloccare PALLINE INIZIALI: il nodo illuminato qui a fianco ti fa partire con una pallina in più contro ogni Boss. Selezionalo e conferma l\'acquisto con il pulsante in basso.': 'You have enough Victory Points to unlock STARTING BALLS: the highlighted node next to it lets you start every Boss with an extra ball. Select it and confirm the purchase with the button below.',
+    'LE ABILITÀ DEI SIGILLI': 'SEAL SKILLS',
+    'Hai vinto il tuo primo SIGILLO ◆! Le abilità illuminate si acquistano con i Sigilli: scegline una, selezionala e conferma l\'acquisto con il pulsante in basso.': 'You won your first SEAL ◆! The highlighted skills are bought with Seals: pick one, select it and confirm the purchase with the button below.',
+
     // === Introduzione Boss Finale ===
     '· BOSS FINALE III': '· FINAL BOSS III',
 

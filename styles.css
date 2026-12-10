@@ -1151,3 +1151,15 @@
       opacity: 0.12;
       cursor: default;
     }
+    /* ===================================================================== */
+    /* TUTORIAL CONTESTUALE DELLA COSTELLAZIONE (SIGILLI / PALLINE)          */
+    /* ===================================================================== */
+    @keyframes skillTutRingPulse {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 1; }
+    }
+
+    .skill-tut-ring {
+      animation: skillTutRingPulse 1.15s ease-in-out infinite;
+      filter: drop-shadow(0 0 7px rgba(253, 224, 71, 0.85));
+    }
