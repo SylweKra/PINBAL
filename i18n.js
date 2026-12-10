@@ -180,6 +180,14 @@
     'Hai abbastanza Punti Vittoria per sbloccare PALLINE INIZIALI: il nodo illuminato qui a fianco ti fa partire con una pallina in più contro ogni Boss. Selezionalo e conferma l\'acquisto con il pulsante in basso.': 'You have enough Victory Points to unlock STARTING BALLS: the highlighted node next to it lets you start every Boss with an extra ball. Select it and confirm the purchase with the button below.',
     'LE ABILITÀ DEI SIGILLI': 'SEAL SKILLS',
     'Hai vinto il tuo primo SIGILLO ◆! Le abilità illuminate si acquistano con i Sigilli: scegline una, selezionala e conferma l\'acquisto con il pulsante in basso.': 'You won your first SEAL ◆! The highlighted skills are bought with Seals: pick one, select it and confirm the purchase with the button below.',
+    'NUOVA DIFFICOLTÀ': 'NEW DIFFICULTY',
+    'DIFFICOLTÀ MEDIA SBLOCCATA': 'MEDIUM DIFFICULTY UNLOCKED',
+    'Hai completato una partita in FACILE! Ora puoi scegliere MEDIA (o DIFFICILE). In queste difficoltà si sblocca anche il MERCATO NERO: compra Sigilli ◆ a $50 oppure massimizza con i soldi le abilità che possiedi.': 'You completed a run on EASY! Now you can pick MEDIUM (or HARD). These difficulties also unlock the BLACK MARKET: buy Seals ◆ for $50 or max out your skills with cash.',
+    'MERCATO NERO': 'BLACK MARKET',
+    'IL MERCATO NERO': 'THE BLACK MARKET',
+    'Qui puoi fare due cose: comprare SIGILLI ◆ a $50 l\'uno oppure usare i soldi per portare al LIVELLO MASSIMO le abilità che possiedi. Premi MERCATO NERO per entrare.': 'Here you can do two things: buy SEALS ◆ for $50 each or spend cash to max out the skills you own. Press BLACK MARKET to enter.',
+    'COMPRA E POTENZIA': 'BUY AND MAX OUT',
+    'In alto compri un SIGILLO ◆ per $50. Le tre offerte al centro portano al LIVELLO MASSIMO un\'abilità che possiedi (a $40 per ogni livello mancante). In basso vedi i tuoi Soldi e Sigilli.': 'At the top you buy a SEAL ◆ for $50. The three offers in the middle max out a skill you own ($40 per missing level). At the bottom you see your Cash and Seals.',
 
     // === Introduzione Boss Finale ===
     '· BOSS FINALE III': '· FINAL BOSS III',

@@ -92,7 +92,7 @@ Cerca queste intestazioni-`=====` o i nomi per orientarti:
 | Albero abilità (~4172–5122) | `getEffectiveSkillLevel`, `getPendingTotals`, `generateRandomizedVictoryTree`, `isSkillVisible`, `updateTreeTooltip`, `toggleSelectSkill`, `confirmPendingSkills`, `refundOrDeselectSkill`, `renderSkillTree`, `openSkillTree`. |
 | Avvio scontro (~5122) | `startEncounter`, `startNewRun`, `triggerRoundVictorySlowMo`, `openRoundSummary`, `openAnteVictoryModal`, `triggerGameOver`, `dismissFinalBossIntro`, `skipCurrentBossWithCash`. |
 | Tutorial (~5262) | `getTutorialSteps`, `renderTutorialStep`, `positionTutorialOverlay`. |
-| Tutorial Costellazione (~5480) | `buildSkillTutorialSteps`, `maybeShowSkillTutorial`, `positionSkillTutorialHighlights`, `advanceSkillTutorial`, `dismissSkillTutorial`: oscura la pagina abilità e illumina i nodi acquistabili. `extraBall` scatta ai primi 2 PT (pallina in più), `seal` al primo Sigillo ◆. Flag one-shot in `localStorage` `pinball_skill_tutorial_v1`. |
+| Tutorial Costellazione (~5480) | `buildSkillTutorialSteps`, `maybeShowSkillTutorial`, `positionSkillTutorialHighlights`, `advanceSkillTutorial`, `dismissSkillTutorial`: oscura la pagina abilità e illumina i nodi acquistabili. `extraBall` scatta ai primi 2 PT (pallina in più) in QUALSIASI difficoltà, `seal` al primo Sigillo ◆. Flag one-shot in `localStorage` `pinball_skill_tutorial_v2`. |
 | Effetti visivi (~5606) | `showBanner`, `spawnParticles`, `spawnShockwave`, `spawnFloatingText`. |
 | Fisica runtime (~5775–6200) | `updateExtraBalls`, `updatePhysics` (gravità, collisioni, flipper). |
 | `gameLoop` (~7575) | Loop principale: `updatePhysics` → particelle → `drawTable` → `drawBossSprite` → `requestAnimationFrame`. |
@@ -180,7 +180,10 @@ const TABLE_W = 446;  const TABLE_H = 680;   // dimensioni logiche
 - `scoreMult` moltiplica l'obiettivo (0.5 = obiettivi dimezzati).
 - `onlyFinalBosses` = solo Boss Finali (difficoltà "hard").
 - `bonusStartBalls` = palline iniziali extra.
-- Sblocco progressivo in `loadDifficultyProgress`/`renderDifficultySelectorUI` + `openAnteVictoryModal` (sblocca medium/hard).
+- **Sblocco MEDIA**: basta concludere **una qualsiasi run in FACILE** (`recordRunEnd` sblocca `medium`, salva e imposta il flag `pinball_medium_unlock_tut_v1`). Al ritorno al menu parte il tutorial `#skill-tutorial-overlay` che evidenzia il pulsante MEDIA; i tutorial della Costellazione usano `pinball_skill_tutorial_v2` (versionato: un bump del numero li ripresenta a tutti).
+- **Sblocco DIFFICILE**: completando un'Ante in MEDIA (`openAnteVictoryModal`).
+- **Mercato Nero**: `isBlackMarketAvailable()` lo abilita **solo in MEDIA e DIFFICILE** (in FACILE il pulsante `#btn-open-black-market` resta visibile ma bloccato). Il tutorial di sblocco (`maybeShowMenuUnlockTutorial`) spiega anche il Mercato Nero e marca `pinball_bm_intro_seen_v1` per evitare il popup ripetuto a inizio run.
+- **Tutorial Mercato Nero in due tappe** (flag `pinball_bm_tutorial_v2`): all'apertura dell'albero abilità in MEDIA/DIFFICILE il tutorial evidenzia il pulsante `MERCATO NERO` (`buildSkillTutorialSteps`, step `blackMarket`); quando poi si apre il mercato, `maybeShowBlackMarketPanelTutorial` (chiamata dal timer di `openBlackMarket`) evidenzia acquisto Sigillo, offerte abilità e portafoglio.
 
 ---
 
@@ -343,6 +346,10 @@ mySkillId: {
 | `pinball_roguelike_pb_v1` | Personal Best + storico run + statistiche **Collezione** (`PB_STORAGE_KEY`): `collection.runsPlayed`, `totalSpheres`, `totalMoney`, `totalCrowns`, `furthestAnte/Manche`, `bossesDefeated` (nome→volte), `bestScoreByDiff`. |
 | `pinball_roguelike_diff_v1` | Difficoltà selezionata + sblocchi (`DIFF_STORAGE_KEY`). |
 | `pinball_roguelike_active_run_v1` | Run in corso salvata (`SAVE_RUN_STORAGE_KEY`) → pulsante "CONTINUA PARTITA". |
+| `pinball_medium_unlock_tut_v1` | Tutorial "MEDIA sbloccata" in sospeso (`MEDIUM_UNLOCK_TUT_KEY`), mostrato al ritorno al menu. |
+| `pinball_bm_intro_seen_v1` | Popup introduttivo Mercato Nero già visto. |
+| `pinball_bm_tutorial_v2` | Tappe del tutorial Mercato Nero già viste (`button`, `panel`). |
+| `pinball_skill_tutorial_v2` | Suggerimenti una-tantum della Costellazione (`extraBall`, `seal`, `mediumUnlock`, `blackMarket`, `bmPanel`). |
 | `pinball_roguelike_autofullscreen_v1` | Preferenza fullscreen automatico. |
 | `pinball_lang_v1` | Lingua (`i18n.js`). |
 | `ADMIN_NAMES_KEY` | Nomi boss personalizzati da admin. |

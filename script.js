@@ -858,6 +858,21 @@
     const PB_STORAGE_KEY = 'pinball_roguelike_pb_v1';
     const DIFF_STORAGE_KEY = 'pinball_roguelike_diff_v1';
     const SAVE_RUN_STORAGE_KEY = 'pinball_roguelike_active_run_v1';
+    // Tutorial una-tantum mostrato al ritorno al menu dopo la prima run in FACILE,
+    // quando si sblocca la difficoltà MEDIA (e con essa il Mercato Nero).
+    const MEDIUM_UNLOCK_TUT_KEY = 'pinball_medium_unlock_tut_v1';
+
+    function markMediumUnlockTutorialPending() {
+      try { localStorage.setItem(MEDIUM_UNLOCK_TUT_KEY, '1'); } catch (e) {}
+    }
+
+    function clearMediumUnlockTutorialPending() {
+      try { localStorage.removeItem(MEDIUM_UNLOCK_TUT_KEY); } catch (e) {}
+    }
+
+    function hasPendingMediumUnlockTutorial() {
+      try { return localStorage.getItem(MEDIUM_UNLOCK_TUT_KEY) === '1'; } catch (e) { return false; }
+    }
 
     const DIFFICULTY_CONFIG = {
       easy: {
@@ -1609,6 +1624,15 @@
     }
 
     function recordRunEnd(finalScore, enc) {
+      // Basta UNA partita giocata in FACILE per sbloccare la difficoltà MEDIA
+      // (e di conseguenza il Mercato Nero, attivo solo in MEDIA/DIFFICILE).
+      if (gameState.difficulty === 'easy' && !difficultyProgress.unlocked.medium) {
+        difficultyProgress.unlocked.medium = true;
+        saveDifficultyProgress(difficultyProgress);
+        markMediumUnlockTutorialPending();
+        renderDifficultySelectorUI();
+      }
+
       const pb = loadPersonalBestData();
       const killerText = tr('ANTE {0} · BOSS {1} ({2})', enc.anteRoman, enc.roman, tr(enc.name));
       const isNewRecord = finalScore > pb.bestScore;
@@ -5089,8 +5113,31 @@
     }
 
     const BM_INTRO_KEY = 'pinball_bm_intro_seen_v1';
+    // Tutorial guidato del Mercato Nero in due tappe:
+    //   button -> pulsante MERCATO NERO nell'albero abilità
+    //   panel  -> schermata interna (acquisto Sigillo + offerte abilità)
+    const BM_TUT_KEY = 'pinball_bm_tutorial_v2';
     let bmZoomTimer = null;
     let bmPanelTimer = null;
+
+    function loadBmTutorialFlags() {
+      try {
+        const raw = localStorage.getItem(BM_TUT_KEY);
+        const parsed = raw ? JSON.parse(raw) : null;
+        return parsed && typeof parsed === 'object' ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function markBmTutorialSeen(key) {
+      if (!key) return;
+      try {
+        const flags = loadBmTutorialFlags();
+        flags[key] = 1;
+        localStorage.setItem(BM_TUT_KEY, JSON.stringify(flags));
+      } catch (e) {}
+    }
 
     function bmIntroSeen() { try { return localStorage.getItem(BM_INTRO_KEY) === '1'; } catch (e) { return false; } }
     function markBmIntroSeen() { try { localStorage.setItem(BM_INTRO_KEY, '1'); } catch (e) {} }
@@ -5108,7 +5155,7 @@
     }
 
     function showBlackMarketLockedHint() {
-      showBanner(tp('MERCATO NERO BLOCCATO: supera la DIFFICOLTÀ FACILE per sbloccarlo!', 'BLACK MARKET LOCKED: beat EASY difficulty to unlock it!'));
+      showBanner(tp('MERCATO NERO BLOCCATO: disponibile solo in MEDIA e DIFFICILE!', 'BLACK MARKET LOCKED: available in MEDIUM and HARD only!'));
     }
 
     function pickupBlackMarketOffers() {
@@ -5612,6 +5659,8 @@
           renderBlackMarket();
           if (panel) { panel.style.opacity = '1'; panel.style.pointerEvents = 'auto'; }
           try { audio.playUpgrade(); } catch (e) {}
+          // Spiega il pannello interno la prima volta (acquisto Sigillo + offerte abilità).
+          maybeShowBlackMarketPanelTutorial();
         }, 1200);
       }, 400);
     }
@@ -6578,7 +6627,7 @@
      * Ogni suggerimento viene mostrato una sola volta e poi salvato in locale.
      * =========================================================================
      */
-    const SKILL_TUTORIAL_KEY = 'pinball_skill_tutorial_v1';
+    const SKILL_TUTORIAL_KEY = 'pinball_skill_tutorial_v2';
     const SKILL_TUT_STATE = { active: false, current: null, queue: [] };
     const SKILL_TUT_SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -6650,6 +6699,23 @@
             document.getElementById('tree-crowns-display')?.closest('.grit-box'),
             ...crownIds.map((id) => querySkillTutorialNode(id))
           ]
+        });
+      }
+
+      // 3) Mercato Nero (solo MEDIA/DIFFICILE): spiega le due funzioni del mercato
+      //    direttamente nell'albero abilità, evidenziando il pulsante d'ingresso.
+      const bmFlags = loadBmTutorialFlags();
+      if (isBlackMarketAvailable() && !bmFlags.button) {
+        steps.push({
+          key: 'blackMarket',
+          badge: 'MERCATO NERO',
+          title: 'IL MERCATO NERO',
+          body: 'Qui puoi fare due cose: comprare SIGILLI ◆ a $50 l\'uno oppure usare i soldi per portare al LIVELLO MASSIMO le abilità che possiedi. Premi MERCATO NERO per entrare.',
+          getTargets: () => [document.getElementById('btn-open-black-market')],
+          onSeen: () => {
+            markBmTutorialSeen('button');
+            markBmIntroSeen();
+          }
         });
       }
 
@@ -6737,7 +6803,7 @@
       const badgeEl = document.getElementById('skill-tutorial-badge');
       if (!overlay || !titleEl || !bodyEl) return;
 
-      if (badgeEl) badgeEl.textContent = tr('CONSIGLIO');
+      if (badgeEl) badgeEl.textContent = tr(step.badge || 'CONSIGLIO');
       titleEl.textContent = tr(step.title);
       bodyEl.textContent = tr(step.body);
       overlay.classList.remove('hidden');
@@ -6747,9 +6813,17 @@
       requestAnimationFrame(positionSkillTutorialHighlights);
     }
 
+    function markSkillTutorialStepSeen(step) {
+      if (!step) return;
+      markSkillTutorialSeen(step.key);
+      if (typeof step.onSeen === 'function') {
+        try { step.onSeen(); } catch (e) {}
+      }
+    }
+
     function advanceSkillTutorial() {
       const step = SKILL_TUT_STATE.current;
-      if (step) markSkillTutorialSeen(step.key);
+      markSkillTutorialStepSeen(step);
       if (SKILL_TUT_STATE.queue.length > 0) {
         showSkillTutorialStep();
       } else {
@@ -6759,8 +6833,8 @@
 
     function dismissSkillTutorial(markQueued = true) {
       if (markQueued) {
-        if (SKILL_TUT_STATE.current) markSkillTutorialSeen(SKILL_TUT_STATE.current.key);
-        SKILL_TUT_STATE.queue.forEach((s) => markSkillTutorialSeen(s.key));
+        markSkillTutorialStepSeen(SKILL_TUT_STATE.current);
+        SKILL_TUT_STATE.queue.forEach((s) => markSkillTutorialStepSeen(s));
       }
       SKILL_TUT_STATE.current = null;
       SKILL_TUT_STATE.queue = [];
@@ -6779,6 +6853,78 @@
       const steps = buildSkillTutorialSteps();
       if (steps.length === 0) return;
       SKILL_TUT_STATE.queue = steps;
+      showSkillTutorialStep();
+    }
+
+    /**
+     * Tutorial una-tantum nel menu: dopo la prima run in FACILE si sblocca MEDIA
+     * e, con essa, il Mercato Nero (disponibile solo in MEDIA e DIFFICILE).
+     */
+    function buildMediumUnlockTutorialStep() {
+      if (!hasPendingMediumUnlockTutorial()) return null;
+      const mediumBtn = document.getElementById('btn-diff-medium');
+      if (!mediumBtn || mediumBtn.disabled) return null;
+      return {
+        key: 'mediumUnlock',
+        badge: 'NUOVA DIFFICOLTÀ',
+        title: 'DIFFICOLTÀ MEDIA SBLOCCATA',
+        body: 'Hai completato una partita in FACILE! Ora puoi scegliere MEDIA (o DIFFICILE). In queste difficoltà si sblocca anche il MERCATO NERO: compra Sigilli ◆ a $50 oppure massimizza con i soldi le abilità che possiedi.',
+        getTargets: () => [
+          document.getElementById('btn-diff-medium'),
+          document.getElementById('btn-diff-medium')?.closest('.grit-box')
+        ],
+        onSeen: () => {
+          clearMediumUnlockTutorialPending();
+          // Il Mercato Nero è appena stato spiegato: evita il popup ripetuto a inizio run.
+          markBmIntroSeen();
+          renderDifficultySelectorUI();
+        }
+      };
+    }
+
+    function maybeShowMenuUnlockTutorial() {
+      if (SKILL_TUT_STATE.active) return;
+      const overlayMenu = document.getElementById('modal-overlay');
+      const mainMenu = document.getElementById('main-menu-view');
+      if (!overlayMenu || overlayMenu.classList.contains('hidden')) return;
+      if (!mainMenu || mainMenu.classList.contains('hidden')) return;
+      const step = buildMediumUnlockTutorialStep();
+      if (!step) return;
+      SKILL_TUT_STATE.queue = [step];
+      showSkillTutorialStep();
+    }
+
+    /**
+     * Seconda tappa del tutorial Mercato Nero: appena il pannello interno è visibile
+     * spiega le due cose che si possono fare (comprare un Sigillo ◆ / maxare le abilità).
+     */
+    function buildBlackMarketPanelTutorialStep() {
+      const flags = loadBmTutorialFlags();
+      if (flags.panel) return null;
+      const sealBtn = document.getElementById('bm-buy-seal');
+      const offersEl = document.getElementById('bm-offers');
+      if (!sealBtn || !offersEl) return null;
+      return {
+        key: 'bmPanel',
+        badge: 'MERCATO NERO',
+        title: 'COMPRA E POTENZIA',
+        body: 'In alto compri un SIGILLO ◆ per $50. Le tre offerte al centro portano al LIVELLO MASSIMO un\'abilità che possiedi (a $40 per ogni livello mancante). In basso vedi i tuoi Soldi e Sigilli.',
+        getTargets: () => [
+          document.getElementById('bm-buy-seal'),
+          document.getElementById('bm-offers'),
+          document.getElementById('bm-wallet')
+        ],
+        onSeen: () => markBmTutorialSeen('panel')
+      };
+    }
+
+    function maybeShowBlackMarketPanelTutorial() {
+      if (SKILL_TUT_STATE.active) return;
+      const modal = document.getElementById('modal-black-market');
+      if (!modal || modal.classList.contains('hidden')) return;
+      const step = buildBlackMarketPanelTutorialStep();
+      if (!step) return;
+      SKILL_TUT_STATE.queue = [step];
       showSkillTutorialStep();
     }
 
@@ -6830,8 +6976,8 @@
 
       if (isNewUserWithoutBestScore) {
         startNewPlayerTutorial();
-      } else if (gameState.difficulty === 'medium' && !bmIntroSeen()) {
-        // Prima run in difficoltà Media: spiega il Mercato Nero
+      } else if ((gameState.difficulty === 'medium' || gameState.difficulty === 'hard') && !bmIntroSeen()) {
+        // Prima run in difficoltà Media/Difficile: spiega il Mercato Nero
         setTimeout(() => {
           if (gameState.phase === 'PLAYING') showBmIntro();
         }, 900);
@@ -10059,6 +10205,7 @@
       document.getElementById('gameover-view').classList.add('hidden');
       document.getElementById('main-menu-view').classList.remove('hidden');
       document.getElementById('modal-overlay').classList.remove('hidden');
+      requestAnimationFrame(() => requestAnimationFrame(maybeShowMenuUnlockTutorial));
     });
 
     document.getElementById('btn-tutorial-next').addEventListener('click', () => {
@@ -10110,6 +10257,7 @@
       document.getElementById('modal-pause').classList.add('hidden');
       document.getElementById('main-menu-view').classList.remove('hidden');
       document.getElementById('modal-overlay').classList.remove('hidden');
+      requestAnimationFrame(() => requestAnimationFrame(maybeShowMenuUnlockTutorial));
     });
 
     document.getElementById('btn-open-collection').addEventListener('click', () => {
@@ -10364,6 +10512,8 @@
       initCollectibles();
       updateHUD();
       requestAnimationFrame(gameLoop);
+      // Se il tutorial di sblocco MEDIA era rimasto in sospeso, mostralo nel menu.
+      setTimeout(maybeShowMenuUnlockTutorial, 700);
     } catch (err) {
       console.error('Errore inizializzazione gioco:', err);
     }
